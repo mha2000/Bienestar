@@ -9,7 +9,7 @@ No modifiques código ni configuración hasta que se apruebe el plan.
 
 ## Antes
 
-1. Lee CLAUDE.md, docs/arquitectura.md y docs/requisitos.md.
+1. Lee CLAUDE.md, docs/arquitectura.md y .claude/skills/requisitos/SKILL.md.
 2. Revisa el código afectado.
 3. Pregunta lo que no esté claro. No supongas los pendientes.
 

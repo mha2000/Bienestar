@@ -230,7 +230,7 @@ El Portafolio PMO se prueba con el archivo `PORTAFOLIO_CNT_PMO_2026.xlsm`.
    - Cómo se atienden las solicitudes de las personas sobre sus datos.
    - Diseña pensando en la Ley 21.719 de Chile (vigencia: 15 de octubre de 2027) y pide validación legal.
 4. Escribe criterios de aceptación comprobables con una prueba.
-5. Guarda el resultado en docs/requisitos.md y espera aprobación.
+5. Guarda el resultado en .claude/skills/requisitos/SKILL.md y espera aprobación.
 
 ## El documento incluye
 
