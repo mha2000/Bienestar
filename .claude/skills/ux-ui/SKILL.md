@@ -37,6 +37,7 @@ Ejemplo a consultar según la pantalla (agrega el nombre a la dirección base):
 
 ## Antes de programar
 
+- Arma el mapa de pantallas por rol y regístralo en la sección «Pantallas por rol» de .claude/skills/requisitos/matriz-permisos.md.
 - Define el flujo por rol: qué ve, qué hace y qué pasa si falla, según .claude/skills/requisitos/matriz-permisos.md.
 - Presenta un boceto de cada pantalla y espera aprobación.
 - No inventes campos, acciones ni reglas.
@@ -56,7 +57,24 @@ Sin confirmar. Revísalos con el usuario antes de dar por aprobado un diseño.
 - Validación junto a cada campo, conservando lo ya escrito.
 - Estados claros: éxito, error, sin datos y procesando.
 - Confirmación antes de anular, cargar datos o ejecutar procesos irreversibles, indicando el efecto.
-- Listas con paginación, filtros y orden.
+- Listas con paginación, filtros y orden resueltos en el servidor.
+
+## Exportación
+
+- Se genera en el servidor y solo con el permiso E de la matriz.
+- Respeta el alcance del usuario y los filtros aplicados.
+- Neutraliza los valores que Excel pueda ejecutar como fórmula.
+
+## Sesión
+
+- Expira tras 30 minutos sin actividad.
+- Avisa 2 minutos antes y permite continuar, sin perder lo escrito.
+
+## Librerías gráficas
+
+- Bootstrap, jQuery y demás librerías se incluyen con Maven (WebJars), no por CDN, para versionarlas y escanearlas.
+- Bootstrap 5 no necesita jQuery: úsalo solo si otra librería lo exige.
+- Comprueba que Dependency-Check las detecta.
 
 ## Accesibilidad
 
