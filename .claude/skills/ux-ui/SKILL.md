@@ -27,7 +27,7 @@ Ejemplo a consultar según la pantalla (agrega el nombre a la dirección base):
 - Listas: tablas.html, tablas-datatables.html.
 - Navegación: ficha.html, menu-lateral.html, encabezados.html.
 - Mensajes y acciones: alertas.html, modal.html, toast.html, botones.html.
-- Ingreso: login.html.
+- Ingreso con reCAPTCHA: login-recaptcha-v2.html (v2) o login.html (v3). Muestra un mensaje claro si la verificación falla.
 - Si la referencia y Bootstrap se contradicen, avisa y pregunta.
 
 ## Antes de programar

@@ -37,6 +37,7 @@ Fuente única de versiones, decisiones y pendientes. Las skills en .claude/skill
 - Autenticación (08-12-2026): en esta versión, usuario y contraseña propios del sistema; la conexión a LDAP queda para una versión posterior.
 - Pantallas (08-12-2026): se hacen con Thymeleaf y Bootstrap.
 - Referencia gráfica (08-12-2026): https://staticv3.mineduc.cl/
+- Inicio de sesión (08-12-2026): usa reCAPTCHA.
 
 ## Fuera de alcance
 
@@ -59,7 +60,7 @@ Fuente única de versiones, decisiones y pendientes. Las skills en .claude/skill
 - Manifiestos (YAML, Kustomize o Helm), réplicas, escalado y estrategia de despliegue.
 - Quién decide una reversa.
 - Versión de Bootstrap (la referencia gráfica usa 5.3.0; confirmar si se usa esa o un parche posterior).
-- Si el inicio de sesión lleva reCAPTCHA, como en el ejemplo de la referencia.
+- Versión de reCAPTCHA (v2 o v3), quién entrega las claves y qué pasa si el servicio de Google no responde.
 - Si la referencia vigente es static3 o static4 (el sitio muestra ambos nombres).
 - Si los recursos de la referencia gráfica se enlazan desde ese servidor o se copian al proyecto.
 - Si las pantallas actualizan partes sin recargar (por ejemplo, con HTMX).
