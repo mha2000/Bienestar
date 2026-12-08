@@ -23,7 +23,7 @@ Diseña o revisa sin escribir código. Usa el stack de CLAUDE.md y no propongas 
 
 ## Modelo de datos
 
-- Parte de docs/requisitos.md. No inventes entidades ni reglas.
+- Parte de .claude/skills/requisitos/SKILL.md. No inventes entidades ni reglas.
 - Por cada entidad: propósito, módulo dueño, atributos, tipos, obligatorios y valores únicos.
 - Relaciones y cardinalidad, con diagrama ER en Mermaid.
 - Un módulo no accede a las tablas de otro.
@@ -31,7 +31,7 @@ Diseña o revisa sin escribir código. Usa el stack de CLAUDE.md y no propongas 
 - Auditoría: quién y cuándo creó o modificó.
 - Datos personales y sensibles: márcalos e indica protección y plazo de conservación.
 - Eliminación física o lógica, según cada caso.
-- Guarda el modelo en docs/modelo-datos.md y espera aprobación antes de crear migraciones Flyway.
+- Guarda el modelo en .claude/skills/arquitectura/SKILL.md y espera aprobación antes de crear migraciones Flyway.
 
 ## Datos
 
