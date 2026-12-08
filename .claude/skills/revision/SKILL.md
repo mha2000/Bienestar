@@ -1,0 +1,28 @@
+---
+name: revision
+description: Revisa cambios antes de integrarlos.
+---
+
+# Revisión
+
+Revisa e informa. No integres ni apruebes cambios.
+
+## Orden
+
+1. Controles automáticos según CLAUDE.md. Comprueba que realmente bloquean y que su estado se ve en el pull request.
+2. /code-review y /security-review. Si no puedes ejecutarlos, pídelo.
+3. Otra persona revisa el pull request en GitHub y aprueba.
+
+## Qué revisar
+
+- Cumple el plan, es acotado y explica cómo se probó.
+- Límites entre módulos.
+- Migraciones nuevas y compatibles; las del módulo de doble factor, separadas.
+- Sin secretos ni datos sensibles en código, commits o logs.
+- Permisos, auditoría y exposición de Actuator.
+- Las pruebas verifican comportamiento, no solo cobertura.
+- La reversa sigue siendo posible.
+
+Los cambios de autenticación o doble factor requieren revisión de seguridad. Recomienda proteger la rama principal.
+
+Ordena los hallazgos por gravedad, con archivo, problema y corrección. Indica qué no pudiste verificar.

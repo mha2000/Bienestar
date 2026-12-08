@@ -1,0 +1,52 @@
+# Reglas del proyecto
+
+Fuente única de versiones, decisiones y pendientes. Las skills en .claude/skills/ remiten aquí.
+
+## Stack
+
+| Componente | Versión o herramienta |
+|---|---|
+| Java | 21 |
+| Spring Boot | 4.1.3 |
+| Spring Modulith | 2.1.2 (importar su BOM) |
+| PostgreSQL | 16 |
+| JUnit Jupiter | 6 |
+| Compilación | Maven |
+
+- Pruebas: Mockito, AssertJ, Testcontainers. Cobertura: JaCoCo.
+- Repositorio: Git en GitHub. CI/CD: Jenkins Freestyle.
+- Calidad y seguridad: Sonar, Dependency-Check, Trivy.
+- Despliegue: Kubernetes con Portainer, desde Jenkins.
+- Secretos: Vault. Monitoreo: Prometheus, Grafana Alloy, Loki, Grafana.
+- No fijar a mano las versiones que gestiona Spring Boot sin justificarlo. No cambiar versiones sin aprobación.
+
+## Criterios de bloqueo
+
+- Quality Gate de Sonar, con cobertura mínima de 80 % sobre todo el proyecto.
+- Dependency-Check y Trivy: bloquean vulnerabilidades altas y críticas.
+
+## Reglas generales
+
+- Nada de secretos en el código, los commits ni los logs.
+- Nadie integra su propio cambio sin la aprobación de otra persona.
+- No desplegar en producción sin aprobación de DevOps.
+
+## Fuera de alcance
+
+- Respaldos y recuperación de la base de datos. Es el mayor riesgo abierto: necesita un responsable antes de producción.
+
+## Pendientes (no suponer respuestas)
+
+- Directorio LDAP que se usará.
+- Servidor de correo para el segundo factor.
+- Recuperación de acceso si se pierde el segundo factor.
+- Repositorio de artefactos para el módulo de doble factor (Nexus o Artifactory).
+- Registro de imágenes.
+- Cómo valida Jenkins Freestyle los pull requests y reporta a GitHub.
+- Si Jenkins llama a Portainer por API o por webhook.
+- Cómo llegan los secretos de Vault a los pods.
+- Flujo y nombres de ramas.
+- Retención de logs.
+- Plazos de corrección por severidad y quién aprueba excepciones.
+- Manifiestos (YAML, Kustomize o Helm), réplicas, escalado y estrategia de despliegue.
+- Quién decide una reversa.

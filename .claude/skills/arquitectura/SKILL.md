@@ -1,0 +1,54 @@
+---
+name: arquitectura
+description: Diseña o revisa la arquitectura de un proyecto Java del equipo antes de programar.
+---
+
+# Arquitectura
+
+Diseña o revisa sin escribir código. Usa el stack de CLAUDE.md y no propongas otro sin explicar por qué.
+
+## Pasos
+
+1. Lee CLAUDE.md, docs/requisitos.md y el código actual.
+2. Pregunta lo que falte.
+3. Describe módulos, datos, interfaces, riesgos y etapas.
+4. Guarda en docs/arquitectura.md, con los pendientes y lo que está fuera de alcance, y espera aprobación.
+
+## Estructura
+
+- Monolito modular: un módulo por área de negocio, con acceso solo por interfaces públicas.
+- Capas: API, negocio, datos e integraciones.
+- API documentada con OpenAPI.
+- Sin estado en la memoria de un pod: sesiones, códigos y contadores se comparten entre réplicas.
+
+## Datos
+
+- Migraciones con Flyway, compatibles con la versión anterior.
+- Dependencias: spring-boot-starter-flyway y flyway-database-postgresql.
+
+## Seguridad
+
+- Spring Security con LDAP sobre conexión cifrada (LDAPS) y doble factor.
+- Secretos en Vault.
+- Actuator no se expone públicamente: solo los endpoints necesarios y por acceso interno.
+- Auditoría de ingresos, fallos y cambios del segundo factor, sin registrar códigos ni claves.
+
+## Módulo de doble factor
+
+- Reutilizable, en repositorio propio, versionado y con pipeline propio.
+- Starter de Spring Boot, sin lógica de negocio.
+- Mecanismos: aplicación autenticadora y correo.
+- Enrolamiento: se activa solo después de validar un primer código, con el usuario ya autenticado.
+- Claves del autenticador cifradas en la base de datos, con la llave en Vault.
+- Códigos por correo guardados como hash, de un solo uso y con caducidad corta.
+- Límite de intentos y de reenvíos; no aceptar un código ya usado.
+- Cambiar o quitar el segundo factor exige volver a autenticarse y se notifica al usuario.
+- Migraciones propias, con ubicación e historial separados de los de cada aplicación.
+- Librerías probadas, sin criptografía propia.
+- Revisión de seguridad antes de cada versión mayor.
+
+## Monitoreo
+
+- Métricas con Prometheus.
+- Logs estructurados en JSON, recogidos por Alloy hacia Loki.
+- Tableros y alertas en Grafana.
