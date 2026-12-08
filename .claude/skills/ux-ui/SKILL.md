@@ -7,6 +7,12 @@ description: Diseña y revisa las pantallas Thymeleaf; úsala antes de crear o m
 
 Las pantallas se hacen con Thymeleaf y Bootstrap. Parte de .claude/skills/requisitos/SKILL.md y de los pendientes de CLAUDE.md.
 
+## Referencia gráfica
+
+- Sigue https://staticv3.mineduc.cl/ en colores, tipografía, encabezado, pie y componentes.
+- Revísala antes de bocetar. Si no puedes abrirla, pide capturas o los archivos; no inventes el estilo.
+- Si la referencia y Bootstrap se contradicen, avisa y pregunta.
+
 ## Antes de programar
 
 - Define el flujo por rol: qué ve, qué hace y qué pasa si falla.
@@ -18,7 +24,6 @@ Las pantallas se hacen con Thymeleaf y Bootstrap. Parte de .claude/skills/requis
 Sin confirmar. Revísalos con el usuario antes de dar por aprobado un diseño.
 
 - Uso principal en computador, adaptable a tablet y celular.
-- Estilo estándar de Bootstrap, sin identidad de marca definida.
 - Recarga normal de página, sin HTMX.
 
 ## Diseño

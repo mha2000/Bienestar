@@ -36,6 +36,7 @@ Fuente única de versiones, decisiones y pendientes. Las skills en .claude/skill
 
 - Autenticación (08-12-2026): en esta versión, usuario y contraseña propios del sistema; la conexión a LDAP queda para una versión posterior.
 - Pantallas (08-12-2026): se hacen con Thymeleaf y Bootstrap.
+- Referencia gráfica (08-12-2026): https://staticv3.mineduc.cl/
 
 ## Fuera de alcance
 
@@ -57,8 +58,8 @@ Fuente única de versiones, decisiones y pendientes. Las skills en .claude/skill
 - Plazos de corrección por severidad y quién aprueba excepciones.
 - Manifiestos (YAML, Kustomize o Helm), réplicas, escalado y estrategia de despliegue.
 - Quién decide una reversa.
-- Versión de Bootstrap y cómo se sirve.
-- Identidad visual: manual de marca, logo, colores o sistema de referencia.
+- Versión de Bootstrap (debe ser compatible con la referencia gráfica).
+- Si los recursos de la referencia gráfica se enlazan desde ese servidor o se copian al proyecto.
 - Si las pantallas actualizan partes sin recargar (por ejemplo, con HTMX).
 - Navegadores y tamaños de pantalla soportados.
 - Nivel de accesibilidad (propuesto: WCAG 2.2 AA).
