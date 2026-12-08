@@ -150,7 +150,7 @@ Mauricio pidió que la cartera muestre **todos los proyectos filtrados para el A
 | **Prioridad · origen** | Debe tener · Mauricio (F14: correcciones del Product Owner para el desarrollo, 29-11-2026). |
 | **Relación** | Complementa RF-05-03 (mismo ID de un año a otro, sin guiones) y RF-05-15 (más de un año de gestión por proyecto). |
 
-Cómo funciona (detalle técnico en `02_arquitectura.md`, sección 8):
+Cómo funciona:
 
 1. El Administrador abre la pantalla de cierre del año y elige el año que cierra.
 2. El sistema muestra una **vista previa**: qué proyectos se traspasan y cuáles quedan en el año cerrado.
@@ -190,7 +190,7 @@ El Portafolio PMO se prueba con el archivo `PORTAFOLIO_CNT_PMO_2026.xlsm`.
 
 - Los 35 requisitos marcados "Sí" o "Parcial" cumplen su criterio de aceptación.
 - Los 83 proyectos completos y las 37 filas de backlog de ProyectosAGP_16 están migrados, y el reporte de rechazados explica cada caso (al menos ID-9008-3, sin nombre, unidad ni estado).
-- La Jefatura del AGP y un JP pueden trabajar una semana en el sistema sin volver a la hoja Proyectos. *Propuesta de Miguel por validar con el Product Owner (D-24, 30-11-2026):* como no es viable entregar el sistema en un servidor, esta semana se **simula** en el equipo de Miguel con un guion por rol, una prueba automática del guion y la comparación del Excel exportado con la hoja Proyectos (`08_paso7_uso_real.md`).
+- La Jefatura del AGP y un JP pueden trabajar una semana en el sistema sin volver a la hoja Proyectos. *Propuesta de Miguel por validar con el Product Owner (D-24, 30-11-2026):* como no es viable entregar el sistema en un servidor, esta semana se **simula** en el equipo de Miguel con un guion por rol, una prueba automática del guion y la comparación del Excel exportado con la hoja Proyectos.
 - El cierre de 2026 y la apertura de 2027 se ejecutaron en un ambiente de prueba con los datos migrados.
 
 ## 9. Supuestos
@@ -211,7 +211,7 @@ El Portafolio PMO se prueba con el archivo `PORTAFOLIO_CNT_PMO_2026.xlsm`.
 6. **La CNT en la estructura (D-10):** está entre DIPLAP y el AGP, pero por ahora queda fuera. Si se incorpora, hay que revisar el modelo de tres niveles de RF-01-01.
 7. **Semana de uso simulada (D-24):** confirmar que reemplaza la semana de uso real como criterio de término (sección 8).
 8. **Nombre AGP y nombre PMO (D-23):** confirmar que guardar ambos nombres cumple RF-04-01.
-9. **«Requieren atención»:** validar los criterios y el plazo de 30 días (`05_decisiones.md`, decisiones del nuevo diseño).
+9. **«Requieren atención»:** validar los criterios y el plazo de 30 días (decisiones del nuevo diseño).
 
 
 ## Pasos
