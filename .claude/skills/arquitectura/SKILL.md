@@ -9,10 +9,10 @@ Diseña o revisa sin escribir código. Usa el stack de CLAUDE.md y no propongas 
 
 ## Pasos
 
-1. Lee CLAUDE.md, .claude/skills/requisitos/SKILL.md y el código actual.
+1. Lee CLAUDE.md, .claude/skills/requisitos/requisitos-proyecto.md y el código actual.
 2. Pregunta lo que falte.
 3. Describe módulos, datos, interfaces, riesgos y etapas.
-4. Guarda en .claude/skills/arquitectura/SKILL.md, con los pendientes y lo que está fuera de alcance, y espera aprobación.
+4. Guarda en .claude/skills/arquitectura/diseno-proyecto.md, con los pendientes y lo que está fuera de alcance, y espera aprobación.
 
 ## Estructura
 
@@ -24,7 +24,7 @@ Diseña o revisa sin escribir código. Usa el stack de CLAUDE.md y no propongas 
 
 ## Modelo de datos
 
-- Parte de .claude/skills/requisitos/SKILL.md. No inventes entidades ni reglas.
+- Parte de .claude/skills/requisitos/requisitos-proyecto.md. No inventes entidades ni reglas.
 - Por cada entidad: propósito, módulo dueño, atributos, tipos, obligatorios y valores únicos.
 - Relaciones y cardinalidad, con diagrama ER en Mermaid.
 - Un módulo no accede a las tablas de otro.
@@ -32,22 +32,22 @@ Diseña o revisa sin escribir código. Usa el stack de CLAUDE.md y no propongas 
 - Auditoría: quién y cuándo creó o modificó.
 - Datos personales y sensibles: márcalos e indica protección y plazo de conservación.
 - Eliminación física o lógica, según cada caso.
-- Guarda el modelo en .claude/skills/arquitectura/SKILL.md y espera aprobación antes de crear migraciones Flyway.
+- Guarda el modelo en .claude/skills/arquitectura/diseno-proyecto.md y espera aprobación antes de crear migraciones Flyway.
 
 ## Datos
 
 - Migraciones con Flyway, compatibles con la versión anterior.
 - Dependencias: spring-boot-starter-flyway y flyway-database-postgresql.
-- Auditoría de cambios desde el primer día (RF-14-01): registrar quién cambió cada dato, cuándo y el valor anterior, incluidas las anulaciones (RF-14-03) y el cierre de año.
+- Auditoría de cambios desde el primer día: registrar quién cambió cada dato, cuándo y el valor anterior, incluidas las anulaciones y los procesos masivos.
 
 ## Seguridad
 
-- Autenticación con Spring Security (decisión en CLAUDE.md):
-  - Esta versión: usuario y contraseña propios del sistema. Contraseñas con hash mediante un PasswordEncoder de Spring Security, nunca en texto plano.
-  - Versión posterior: LDAP sobre conexión cifrada (LDAPS) (RF-02-07).
-  - Doble factor: ver «Módulo de doble factor»; si se usa ya en esta versión es un pendiente de CLAUDE.md.
+- Autenticación con Spring Security (valores en CLAUDE.md):
+  - Base: usuario y contraseña propios del sistema. Contraseñas con hash mediante un PasswordEncoder de Spring Security, nunca en texto plano.
+  - Evolución: LDAP sobre conexión cifrada (LDAPS).
+  - Doble factor: ver «Módulo de doble factor»; si el proyecto lo usa es un pendiente de CLAUDE.md.
 - Inicio de sesión con reCAPTCHA: el servidor valida la respuesta con Google antes de dar acceso. Clave secreta en Vault. El pod necesita salida hacia Google. No reemplaza el límite de intentos. Si Google no responde (error o tiempo de espera agotado), permite el ingreso con usuario y contraseña, registra el hecho y alerta; una respuesta inválida o con puntaje bajo sí se rechaza. La caída la determina el servidor, nunca un aviso del navegador; si no, un robot podría omitir la verificación.
-- Máximo 3 intentos fallidos de clave (bloqueo, puntaje y mensaje: decisiones en CLAUDE.md). El contador se guarda en la base de datos, se reinicia al ingresar bien y cada bloqueo queda auditado. El mensaje no revela si el usuario existe.
+- Máximo 3 intentos fallidos de clave (bloqueo, puntaje y mensaje: ver CLAUDE.md). El contador se guarda en la base de datos, se reinicia al ingresar bien y cada bloqueo queda auditado. El mensaje no revela si el usuario existe.
 - Autorización según .claude/skills/requisitos/matriz-permisos.md: rol y alcance validados en el servidor, denegado por defecto.
 - Secretos en Vault.
 - Actuator no se expone públicamente: solo los endpoints necesarios y por acceso interno.
