@@ -16,6 +16,8 @@ Revisa e informa. No integres ni apruebes cambios.
 ## Qué revisar
 
 - Cumple el plan, es acotado y explica cómo se probó.
+- El pull request cita el requisito y hay una prueba que lo cubre (requisito → prueba → cambio).
+- No incluye planillas, volcados ni datos reales.
 - Límites entre módulos.
 - Google Analytics sin datos personales ni de negocio.
 - Pantallas según la skill ux-ui: consistencia, accesibilidad, CSRF y sin th:utext con datos del usuario.

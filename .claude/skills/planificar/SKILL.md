@@ -16,6 +16,7 @@ No modifiques código ni configuración hasta que se apruebe el plan.
 ## El plan incluye
 
 - Objetivo y cómo se comprueba.
+- Requisitos que cubre (RF-nn-nn) y criterio de terminado de CLAUDE.md.
 - Módulos afectados y sus límites.
 - Pantallas afectadas, con boceto (ver skill ux-ui).
 - Migraciones Flyway, compatibles con la versión anterior.

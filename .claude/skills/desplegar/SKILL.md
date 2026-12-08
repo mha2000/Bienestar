@@ -13,6 +13,7 @@ Nunca lances el job de producción ni cambies ese clúster por tu cuenta. Lo hac
 2. Pruebas, Quality Gate y escaneos en verde, o con excepción aprobada.
 3. Cambios de base de datos, manifiestos, configuración y secretos listados.
 4. Plan de despliegue y reversa, con versión actual y nueva.
+   Si es la primera entrega: migración aprobada, soporte definido y usuarios capacitados (skill operacion).
 5. Para producción: existe un responsable de respaldos. Si no, decláralo como riesgo a DevOps.
 
 ## Manifiestos

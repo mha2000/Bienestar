@@ -13,6 +13,8 @@ Versiones y criterios de bloqueo: ver CLAUDE.md. Usa el JUnit que gestiona Sprin
 - Integración: Testcontainers con PostgreSQL 16 y migraciones Flyway; clases *IT.
 - Declara maven-failsafe-plugin en el pom.xml; sin él las clases *IT no se ejecutan.
 - Límites: Spring Modulith.
+- Trazabilidad: cada prueba de aceptación cita su requisito (RF-nn-nn) en @DisplayName o @Tag.
+- Datos de prueba inventados o anonimizados, nunca archivos reales.
 - Exportación según permiso, alcance y filtros, sin fórmulas ejecutables. Paginación en el servidor. Aviso y expiración de sesión.
 - Permisos: cubre cada fila de .claude/skills/requisitos/matriz-permisos.md, permitido y denegado.
 - Pantallas: con MockMvc, verifica vista, validaciones, permisos por rol y CSRF. Revisa a mano teclado y contraste.

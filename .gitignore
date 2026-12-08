@@ -1,0 +1,10 @@
+# Planillas y volcados con datos reales: nunca al repositorio
+*.xlsx
+*.xlsm
+*.xls
+*.csv
+*.dump
+*.backup
+# Excepción: datos de prueba anonimizados
+!**/src/test/resources/**/*.xlsx
+!**/src/test/resources/**/*.csv

@@ -40,6 +40,29 @@ Arquetipo para proyectos del Ministerio de Educación de Chile (Mineduc).
 - Nada de secretos en el código, los commits ni los logs.
 - Nadie integra su propio cambio sin la aprobación de otra persona.
 - No desplegar en producción sin aprobación de DevOps.
+- Nunca subir al repositorio planillas, volcados ni archivos con datos reales. Las pruebas usan datos anonimizados.
+
+## Aprobaciones por etapa
+
+Roles propuestos; confirma y anota el nombre en cada proyecto.
+
+| Etapa | Aprueba | Nombre |
+|---|---|---|
+| Requisitos y matriz de permisos | Responsable del producto | <nombre> |
+| Arquitectura y modelo de datos | Área de arquitectura | <nombre> |
+| Pantallas | Responsable del producto, con usuarios | <nombre> |
+| Plan de un cambio | Líder técnico | <nombre> |
+| Código | Otra persona del equipo | <nombre> |
+| Pruebas de aceptación | Responsable del producto | <nombre> |
+| Migración de datos | Responsable del producto | <nombre> |
+| Producción | DevOps | <nombre> |
+
+## Criterio de terminado por tarea
+
+- Cumple sus criterios de aceptación, con pruebas que citan el requisito.
+- Pull request que cita el requisito, aprobado por otra persona.
+- Controles de CLAUDE.md en verde.
+- Documentación actualizada y sin datos reales ni secretos.
 
 ## Valores por defecto
 
