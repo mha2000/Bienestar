@@ -10,7 +10,24 @@ Las pantallas se hacen con Thymeleaf y Bootstrap. Parte de .claude/skills/requis
 ## Referencia gráfica
 
 - Sigue https://staticv3.mineduc.cl/ en colores, tipografía, encabezado, pie y componentes.
-- Revísala antes de bocetar. Si no puedes abrirla, pide capturas o los archivos; no inventes el estilo.
+- Revísala antes de bocetar. Si no puedes abrirla, usa el navegador del usuario (Claude in Chrome) o pide capturas; no inventes el estilo.
+
+Revisado el 08-12-2026 (versión 3.2.0 del sitio):
+
+- Bootstrap 5.3.0, Bootstrap Icons, jQuery 3.5.1 y una hoja propia (css/main.css).
+- Tipografía Museo Sans. Azules principales: #0058a4 y #0f69c4.
+- Encabezado con logo del Ministerio, ruta «Estás en » Inicio » …» y pie institucional.
+- Alertas: éxito, información, advertencia y error, con ícono y botón de cierre.
+- Botones azules con ícono; modales para acciones puntuales.
+- Tablas con DataTables (buscar, mostrar N registros, exportar) o con paginación de Spring.
+
+Ejemplo a consultar según la pantalla (agrega el nombre a la dirección base):
+
+- Formularios: formulario-horizontal.html, formulario-grid.html, formulario-panel-grid.html.
+- Listas: tablas.html, tablas-datatables.html.
+- Navegación: ficha.html, menu-lateral.html, encabezados.html.
+- Mensajes y acciones: alertas.html, modal.html, toast.html, botones.html.
+- Ingreso: login.html.
 - Si la referencia y Bootstrap se contradicen, avisa y pregunta.
 
 ## Antes de programar

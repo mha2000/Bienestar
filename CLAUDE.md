@@ -58,7 +58,9 @@ Fuente única de versiones, decisiones y pendientes. Las skills en .claude/skill
 - Plazos de corrección por severidad y quién aprueba excepciones.
 - Manifiestos (YAML, Kustomize o Helm), réplicas, escalado y estrategia de despliegue.
 - Quién decide una reversa.
-- Versión de Bootstrap (debe ser compatible con la referencia gráfica).
+- Versión de Bootstrap (la referencia gráfica usa 5.3.0; confirmar si se usa esa o un parche posterior).
+- Si el inicio de sesión lleva reCAPTCHA, como en el ejemplo de la referencia.
+- Si la referencia vigente es static3 o static4 (el sitio muestra ambos nombres).
 - Si los recursos de la referencia gráfica se enlazan desde ese servidor o se copian al proyecto.
 - Si las pantallas actualizan partes sin recargar (por ejemplo, con HTMX).
 - Navegadores y tamaños de pantalla soportados.
