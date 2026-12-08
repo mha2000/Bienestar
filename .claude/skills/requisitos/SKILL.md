@@ -75,7 +75,7 @@ La columna "En el desarrollo" es una **propuesta del analista** para validar con
 | RF-03-08 | El sistema debe mantener el catálogo de empresas proveedoras con RUT único y validado (dígito verificador y formato normalizado), nombre, contacto, correo y teléfono. Las OC eligen la empresa desde este catálogo, y una OC sin empresa adjudicada deja el campo vacío, sin textos de reemplazo. | Debe tener | **Sí** | Mantenedor de empresas (C/M). |
 | RF-03-09 | El sistema debe permitir agregar campos propios a la ficha de proyecto y a las demás entidades, por unidad, sin cambios de programación. | Debería tener | **Después** |  |
 | RF-03-10 | El sistema debe permitir definir, por tipo de proyecto, qué estados recorre y qué cambios de estado están permitidos. | Debería tener | **Después** |  |
-| RF-03-11 | El sistema debe ejecutar el cierre del año de gestión y la apertura del siguiente: los proyectos del año que cierra que están en estado Diseño, Compra, Construcción o Producción se traspasan al año nuevo con el mismo ID, y los demás quedan solo en el año cerrado. | Debe tener | **Sí** | Requisito nuevo pedido por el Product Owner (sección 5). *Ampliado por D-16:* se traspasan todos los estados menos Cerrado y Cancelado. |
+| RF-03-11 | El sistema debe ejecutar el cierre del año de gestión y la apertura del siguiente: los proyectos del año que cierra se traspasan al año nuevo con el mismo ID, salvo los que están en estado Cerrado o Cancelado, que quedan solo en el año cerrado. | Debe tener | **Sí** | Requisito nuevo pedido por el Product Owner (sección 5). Estados que se traspasan según D-16 (29-11-2026). |
 
 ### MOD-04 Carga de datos y migración (PMO) (—)
 
@@ -85,7 +85,7 @@ La columna "En el desarrollo" es una **propuesta del analista** para validar con
 | RF-04-02 | El sistema debe cargar el Portafolio PMO desde su archivo Excel y mostrar un reporte de diferencias: iniciativas nuevas, iniciativas con cambios e iniciativas que ya no aparecen. | Debe tener | **Sí** |  |
 | RF-04-03 | El sistema debe conservar los proyectos que la PMO quita del Portafolio al renovarlo cada año, y marcarlos como "no está en el Portafolio vigente". | Debe tener | **Sí** |  |
 | RF-04-04 | El sistema debe leer los archivos de carga por nombre de encabezado y no por posición de columna. Si falta una columna, informa el error y no carga datos corridos. | Debe tener | **Sí** |  |
-| RF-04-05 | El sistema debe migrar los datos de ProyectosAGP: hojas Proyectos, Backlog de proyectos, seguimiento, OC, Pagos, QA, Parámetros y Empresas, con los volúmenes de la planilla de producción vigente (ProyectosAGP_15: 83 proyectos, 37 filas de backlog, 749 registros de seguimiento, 51 OC, 145 filas de pagos, 3 registros de QA y 18 empresas). | Debe tener | **Parcial** | Solo las hojas Proyectos, Backlog de proyectos, Parámetros y Empresas. |
+| RF-04-05 | El sistema debe migrar los datos de ProyectosAGP: hojas Proyectos, Backlog de proyectos, seguimiento, OC, Pagos, QA, Parámetros y Empresas, con los volúmenes de la planilla de producción vigente (ProyectosAGP_15: 83 proyectos, 37 filas de backlog, 749 registros de seguimiento, 51 OC, 145 filas de pagos, 3 registros de QA y 18 empresas). | Debe tener | **Parcial** | Solo las hojas Proyectos, Backlog de proyectos, Parámetros y Empresas. Los volúmenes citados son de ProyectosAGP_15; la migración y las pruebas usan ProyectosAGP_16 (sección 7). |
 | RF-04-06 | El sistema debe aplicar en la migración las correcciones de los diagnósticos (ID únicos, textos normalizados, fechas válidas y cada pago asociado a su OC) y entregar un reporte de los registros rechazados con su motivo. | Debe tener | **Parcial** | ID únicos, textos normalizados y fechas válidas; lo de pagos queda para después. |
 | RF-04-07 | El sistema debe permitir cargas masivas desde una plantilla Excel, con validación previa y sin cargas parciales: si un registro falla, se informa antes de grabar. | Debe tener | **Sí** |  |
 | RF-04-08 | El sistema debe migrar los registros de tipo Riesgo de la hoja seguimiento con su ID riesgo/evento, probabilidad, impacto, criticidad, tratamiento y gestión del riesgo. | Debería tener | **Después** | Va con el seguimiento (MOD-06). |
@@ -145,8 +145,8 @@ Mauricio pidió que la cartera muestre **todos los proyectos filtrados para el A
 
 | | |
 |---|---|
-| **Requisito** | El sistema debe ejecutar el cierre del año de gestión y la apertura del siguiente: los proyectos del año que cierra que están en estado Diseño, Compra, Construcción o Producción se traspasan al año nuevo con el mismo ID, y los demás quedan solo en el año cerrado. |
-| **Criterio de aceptación** | Al cerrar 2026, un proyecto en Construcción aparece en la cartera 2027 con el mismo ID y conserva su historial de 2026; un proyecto Cerrado en 2026 no aparece en la cartera 2027. |
+| **Requisito** | El sistema debe ejecutar el cierre del año de gestión y la apertura del siguiente: los proyectos del año que cierra se traspasan al año nuevo con el mismo ID, salvo los que están en estado Cerrado o Cancelado, que quedan solo en el año cerrado. |
+| **Criterio de aceptación** | Al cerrar 2026, un proyecto en Construcción aparece en la cartera 2027 con el mismo ID y conserva su historial de 2026; un proyecto Cerrado o Cancelado en 2026 no aparece en la cartera 2027. |
 | **Prioridad · origen** | Debe tener · Mauricio (F14: correcciones del Product Owner para el desarrollo, 29-11-2026). |
 | **Relación** | Complementa RF-05-03 (mismo ID de un año a otro, sin guiones) y RF-05-15 (más de un año de gestión por proyecto). |
 
@@ -180,7 +180,7 @@ La migración inicial y las pruebas usan la planilla de producción **ProyectosA
 | Hoja | Volumen | Uso en el desarrollo |
 |---|---|---|
 | Proyectos | 84 filas con ID: 83 proyectos completos (35 vigentes) y la fila ID-9008-3, que solo trae el ID y el código de Google Analytics. 10 unidades, 5 JP | Cartera (MOD-05). ID-9008-3 sirve como caso de prueba: debe quedar en el reporte de rechazados. |
-| Backlog de proyectos | 37 filas, 34 sin ID_PMO (*revisado en el paso 5: son 32 sin ID_PMO; 5 filas lo traen*) | Backlog (MOD-05) |
+| Backlog de proyectos | 37 filas: 32 sin ID_PMO y 5 con ID_PMO (revisado en el paso 5) | Backlog (MOD-05) |
 | Parámetros | 9 estados con subestados, 22 hitos, 10 tipos de compra | Catálogos (MOD-03) |
 | Empresas | 18 empresas + 1 fila de reemplazo (RUT 9-9) que no se migra | Empresas (MOD-03) |
 
