@@ -25,6 +25,7 @@ Diseña o revisa sin escribir código. Usa el stack de CLAUDE.md y no propongas 
 
 - Migraciones con Flyway, compatibles con la versión anterior.
 - Dependencias: spring-boot-starter-flyway y flyway-database-postgresql.
+- Auditoría de cambios desde el primer día (RF-14-01): registrar quién cambió cada dato, cuándo y el valor anterior, incluidas las anulaciones (RF-14-03) y el cierre de año.
 
 ## Seguridad
 
