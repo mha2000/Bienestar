@@ -53,7 +53,7 @@ La columna "En el desarrollo" es una **propuesta del analista** para validar con
 
 | ID | Requisito (HU 3.2 v1.2) | Prioridad | En el desarrollo | Nota |
 |---|---|---|---|---|
-| RF-02-01 | El sistema debe ofrecer cinco roles: Administrador, Jefatura de unidad, Jefe de proyecto, Vista e Integración, con los permisos de la matriz de la HU 3.1. | Debe tener | **Sí** | Los 5 roles van por semilla; la asignación a usuarios es C/M. |
+| RF-02-01 | El sistema debe ofrecer cinco roles: Administrador, Jefatura de unidad, Jefe de proyecto, Vista e Integración, con los permisos de la matriz de permisos (matriz-permisos.md). | Debe tener | **Sí** | Los 5 roles van por semilla; la asignación a usuarios es C/M. |
 | RF-02-02 | El sistema debe asignar cada rol con un alcance: institución, división, unidad o proyectos asignados. | Debe tener | **Sí** |  |
 | RF-02-03 | El sistema debe permitir que un usuario tenga más de un rol, por ejemplo Jefatura de unidad y Jefe de proyecto. | Debe tener | **Sí** |  |
 | RF-02-04 | El sistema debe asignar el rol Vista, de solo lectura, a los actores que participan en el proceso sin registrar datos (PMO, unidad usuaria, jefatura superior, UAP/Jurídica, empresa, mantención evolutiva, QA-CNT y Seguridad). | Debe tener | **Sí** |  |
@@ -197,7 +197,7 @@ El Portafolio PMO se prueba con el archivo `PORTAFOLIO_CNT_PMO_2026.xlsm`.
 
 - La columna "En el desarrollo" de la sección 3 es una propuesta del analista.
 - El desarrollo llega hasta el MOD-05 (confirmado por Miguel el 29-11-2026).
-- El cierre de año lo ejecuta el Administrador, porque en la HU 3.1 solo él modifica el MOD-03 (*confirmado en D-17*).
+- El cierre de año lo ejecuta el Administrador, porque solo él modifica el MOD-03 (*confirmado en D-17*).
 - Los campos útiles de la sección 4 son los de la hoja Proyectos vigente más las fechas de hitos.
 - En el desarrollo los usuarios entran con usuario y contraseña del propio sistema; el ingreso con la cuenta institucional, por LDAP, queda para una versión posterior (*confirmado el 08-12-2026*).
 
@@ -230,6 +230,7 @@ El Portafolio PMO se prueba con el archivo `PORTAFOLIO_CNT_PMO_2026.xlsm`.
    - Cómo se atienden las solicitudes de las personas sobre sus datos.
    - Diseña pensando en la Ley 21.719 de Chile (vigencia: 15 de octubre de 2027) y pide validación legal.
 4. Escribe criterios de aceptación comprobables con una prueba.
+   Define roles, alcances y permisos en matriz-permisos.md, en esta misma carpeta.
 5. Guarda el resultado en .claude/skills/requisitos/SKILL.md y espera aprobación.
 
 ## El documento incluye

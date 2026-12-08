@@ -48,6 +48,7 @@ Diseña o revisa sin escribir código. Usa el stack de CLAUDE.md y no propongas 
   - Doble factor: ver «Módulo de doble factor»; si se usa ya en esta versión es un pendiente de CLAUDE.md.
 - Inicio de sesión con reCAPTCHA: el servidor valida la respuesta con Google antes de dar acceso. Clave secreta en Vault. El pod necesita salida hacia Google. No reemplaza el límite de intentos. Si Google no responde (error o tiempo de espera agotado), permite el ingreso con usuario y contraseña, registra el hecho y alerta; una respuesta inválida o con puntaje bajo sí se rechaza. La caída la determina el servidor, nunca un aviso del navegador; si no, un robot podría omitir la verificación.
 - Máximo 3 intentos fallidos de clave (bloqueo, puntaje y mensaje: decisiones en CLAUDE.md). El contador se guarda en la base de datos, se reinicia al ingresar bien y cada bloqueo queda auditado. El mensaje no revela si el usuario existe.
+- Autorización según .claude/skills/requisitos/matriz-permisos.md: rol y alcance validados en el servidor, denegado por defecto.
 - Secretos en Vault.
 - Actuator no se expone públicamente: solo los endpoints necesarios y por acceso interno.
 - Auditoría de ingresos, fallos y cambios del segundo factor, sin registrar códigos ni claves.

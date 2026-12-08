@@ -33,7 +33,7 @@ Ejemplo a consultar según la pantalla (agrega el nombre a la dirección base):
 
 ## Antes de programar
 
-- Define el flujo por rol: qué ve, qué hace y qué pasa si falla.
+- Define el flujo por rol: qué ve, qué hace y qué pasa si falla, según .claude/skills/requisitos/matriz-permisos.md.
 - Presenta un boceto de cada pantalla y espera aprobación.
 - No inventes campos, acciones ni reglas.
 
