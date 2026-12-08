@@ -38,6 +38,7 @@ Fuente única de versiones, decisiones y pendientes. Las skills en .claude/skill
 - Pantallas (08-12-2026): se hacen con Thymeleaf y Bootstrap.
 - Referencia gráfica (08-12-2026): https://staticv3.mineduc.cl/
 - Inicio de sesión (08-12-2026): usa reCAPTCHA v3 (por puntaje). NUNCA desafíos de identificar imágenes (autos, bicicletas, semáforos).
+- Intentos de clave (08-12-2026): máximo 3 fallidos.
 
 ## Fuera de alcance
 
@@ -60,6 +61,7 @@ Fuente única de versiones, decisiones y pendientes. Las skills en .claude/skill
 - Manifiestos (YAML, Kustomize o Helm), réplicas, escalado y estrategia de despliegue.
 - Quién decide una reversa.
 - Versión de Bootstrap (la referencia gráfica usa 5.3.0; confirmar si se usa esa o un parche posterior).
+- Valores propuestos sin confirmar: bloqueo de 15 minutos tras el tercer fallo con desbloqueo automático o por el Administrador; puntaje mínimo de reCAPTCHA 0,5; con puntaje bajo, rechazar y permitir reintentar tras 30 segundos.
 - reCAPTCHA: quién entrega las claves, puntaje mínimo, qué se hace con un puntaje bajo (sin imágenes) y qué pasa si Google no responde.
 - Si la referencia vigente es static3 o static4 (el sitio muestra ambos nombres).
 - Si los recursos de la referencia gráfica se enlazan desde ese servidor o se copian al proyecto.
