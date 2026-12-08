@@ -13,6 +13,7 @@ Versiones y criterios de bloqueo: ver CLAUDE.md. El equipo venía de JUnit 5; us
 - Integración: Testcontainers con PostgreSQL 16 y migraciones Flyway; clases *IT.
 - Declara maven-failsafe-plugin en el pom.xml; sin él las clases *IT no se ejecutan.
 - Límites: Spring Modulith.
+- Pantallas: con MockMvc, verifica vista, validaciones, permisos por rol y CSRF. Revisa a mano teclado y contraste.
 - Seguridad: permisos, inicio de sesión con usuario y contraseña (LDAP en la versión posterior), enrolamiento, códigos vencidos o reutilizados e intentos agotados.
 - En pruebas con contexto de Spring usa @MockitoBean.
 

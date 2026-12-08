@@ -17,6 +17,7 @@ No modifiques código ni configuración hasta que se apruebe el plan.
 
 - Objetivo y cómo se comprueba.
 - Módulos afectados y sus límites.
+- Pantallas afectadas, con boceto (ver skill ux-ui).
 - Migraciones Flyway, compatibles con la versión anterior.
 - Pruebas unitarias y de integración.
 - Seguridad: autenticación, permisos, doble factor, secretos y datos personales.

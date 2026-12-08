@@ -17,7 +17,8 @@ Diseña o revisa sin escribir código. Usa el stack de CLAUDE.md y no propongas 
 ## Estructura
 
 - Monolito modular: un módulo por área de negocio, con acceso solo por interfaces públicas.
-- Capas: API, negocio, datos e integraciones.
+- Capas: web o API, negocio, datos e integraciones.
+- Pantallas con Thymeleaf (ver skill ux-ui).
 - API documentada con OpenAPI.
 - Sin estado en la memoria de un pod: sesiones, códigos y contadores se comparten entre réplicas.
 
