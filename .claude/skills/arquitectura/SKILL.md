@@ -29,7 +29,10 @@ Diseña o revisa sin escribir código. Usa el stack de CLAUDE.md y no propongas 
 
 ## Seguridad
 
-- Spring Security con LDAP sobre conexión cifrada (LDAPS) y doble factor.
+- Autenticación con Spring Security (decisión en CLAUDE.md):
+  - Esta versión: usuario y contraseña propios del sistema. Contraseñas con hash mediante un PasswordEncoder de Spring Security, nunca en texto plano.
+  - Versión posterior: LDAP sobre conexión cifrada (LDAPS) (RF-02-07).
+  - Doble factor: ver «Módulo de doble factor»; si se usa ya en esta versión es un pendiente de CLAUDE.md.
 - Secretos en Vault.
 - Actuator no se expone públicamente: solo los endpoints necesarios y por acceso interno.
 - Auditoría de ingresos, fallos y cambios del segundo factor, sin registrar códigos ni claves.

@@ -31,13 +31,18 @@ Fuente única de versiones, decisiones y pendientes. Las skills en .claude/skill
 - Nadie integra su propio cambio sin la aprobación de otra persona.
 - No desplegar en producción sin aprobación de DevOps.
 
+## Decisiones
+
+- Autenticación (08-12-2026): en esta versión, usuario y contraseña propios del sistema; la conexión a LDAP queda para una versión posterior.
+
 ## Fuera de alcance
 
 - Respaldos y recuperación de la base de datos. Es el mayor riesgo abierto: necesita un responsable antes de producción.
 
 ## Pendientes (no suponer respuestas)
 
-- Directorio LDAP que se usará.
+- Directorio LDAP que se usará (versión posterior).
+- Si esta versión usa doble factor junto con el usuario y la contraseña.
 - Servidor de correo para el segundo factor.
 - Recuperación de acceso si se pierde el segundo factor.
 - Repositorio de artefactos para el módulo de doble factor (Nexus o Artifactory).

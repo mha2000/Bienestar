@@ -59,7 +59,7 @@ La columna "En el desarrollo" es una **propuesta del analista** para validar con
 | RF-02-04 | El sistema debe asignar el rol Vista, de solo lectura, a los actores que participan en el proceso sin registrar datos (PMO, unidad usuaria, jefatura superior, UAP/Jurídica, empresa, mantención evolutiva, QA-CNT y Seguridad). | Debe tener | **Sí** |  |
 | RF-02-05 | El sistema debe limitar la edición del Jefe de proyecto a los proyectos donde está asignado como JP. | Debe tener | **Sí** |  |
 | RF-02-06 | El sistema debe permitir desactivar un usuario sin perder su historial y, antes de desactivar a un JP, exigir que sus proyectos vigentes queden reasignados a otro JP. | Debería tener | **Sí** | Parte del mantenedor de usuarios. |
-| RF-02-07 | El sistema debe permitir el inicio de sesión con la cuenta institucional del usuario. | Debería tener | **Después** | Ingreso con cuenta institucional en fase 2. |
+| RF-02-07 | El sistema debe permitir el inicio de sesión con la cuenta institucional del usuario. | Debería tener | **Después** | Ingreso con cuenta institucional, por LDAP, en una versión posterior. |
 
 ### MOD-03 Parámetros, empresas y catálogos; cierre y apertura de año (Parámetros S/M · Empresas C/M)
 
@@ -199,7 +199,7 @@ El Portafolio PMO se prueba con el archivo `PORTAFOLIO_CNT_PMO_2026.xlsm`.
 - El desarrollo llega hasta el MOD-05 (confirmado por Miguel el 29-11-2026).
 - El cierre de año lo ejecuta el Administrador, porque en la HU 3.1 solo él modifica el MOD-03 (*confirmado en D-17*).
 - Los campos útiles de la sección 4 son los de la hoja Proyectos vigente más las fechas de hitos.
-- En el desarrollo los usuarios entran con usuario y contraseña del propio sistema; el ingreso con la cuenta institucional queda para la fase 2.
+- En el desarrollo los usuarios entran con usuario y contraseña del propio sistema; el ingreso con la cuenta institucional, por LDAP, queda para una versión posterior (*confirmado el 08-12-2026*).
 
 ## 10. Puntos abiertos con el Product Owner
 
