@@ -72,6 +72,8 @@ Sin confirmar. Revísalos con el usuario antes de dar por aprobado un diseño.
 ## Google Analytics
 
 - Usa GA4, cargado desde un fragmento común de Thymeleaf.
+- Mide pantallas visitadas, uso de la carga de datos, errores y dispositivos; nada más sin aprobación.
+- No lo actives en producción sin la revisión legal pendiente en CLAUDE.md.
 - NUNCA envíes datos personales (nombre, RUT, correo, usuario) en eventos, direcciones ni títulos de página.
 - Tampoco envíes nombres de proyectos ni lo que el usuario escribe en formularios o búsquedas.
 - ID de medición configurable por ambiente; activo solo en producción.
