@@ -26,7 +26,7 @@ Arquetipo para proyectos del Ministerio de Educación de Chile (Mineduc).
 - Pruebas: Mockito, AssertJ, Testcontainers. Cobertura: JaCoCo.
 - Repositorio: Git en GitHub. CI/CD: Jenkins Freestyle.
 - Calidad y seguridad: Sonar, Dependency-Check, Trivy.
-- Despliegue: Kubernetes con Portainer, desde Jenkins.
+- Despliegue: Kubernetes con Portainer, desde Jenkins. Todo sistema pasa a producción en Kubernetes.
 - Secretos: Vault. Monitoreo: Prometheus, Grafana Alloy, Loki, Grafana.
 - No fijar a mano las versiones que gestiona Spring Boot sin justificarlo. No cambiar versiones sin aprobación.
 
