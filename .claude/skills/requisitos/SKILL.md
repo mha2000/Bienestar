@@ -124,7 +124,7 @@ La columna "En el desarrollo" es una **propuesta del analista** para validar con
 |---|---|---|
 | RF-11-01 | Vista tipo planilla de la cartera, con filtros y exportación a Excel. | Sin ella no se puede reemplazar la hoja Proyectos. |
 | RF-11-02 | Ficha del proyecto en una página. | Es la pantalla de edición del MOD-05. |
-| RF-14-01 | Auditoría: quién cambió cada dato, cuándo y el valor anterior. | Se activa desde el día 1 (sección 3 de la arquitectura). |
+| RF-14-01 | Auditoría: quién cambió cada dato, cuándo y el valor anterior. | Se activa desde el día 1 (ver skill arquitectura). |
 | RF-14-03 | Anular con motivo en vez de borrar. | Regla general de todo el sistema. |
 
 ## 4. Campos útiles de la cartera (MOD-05)
