@@ -71,3 +71,4 @@ Fuente única de versiones, decisiones y pendientes. Las skills en .claude/skill
 - Navegadores y tamaños de pantalla soportados.
 - Nivel de accesibilidad (propuesto: WCAG 2.2 AA).
 - Cómo se comparten las sesiones entre réplicas.
+- Qué hacer si el navegador no puede cargar reCAPTCHA pero el servidor sí llega a Google.
