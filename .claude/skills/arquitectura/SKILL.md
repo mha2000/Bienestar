@@ -21,6 +21,18 @@ Diseña o revisa sin escribir código. Usa el stack de CLAUDE.md y no propongas 
 - API documentada con OpenAPI.
 - Sin estado en la memoria de un pod: sesiones, códigos y contadores se comparten entre réplicas.
 
+## Modelo de datos
+
+- Parte de docs/requisitos.md. No inventes entidades ni reglas.
+- Por cada entidad: propósito, módulo dueño, atributos, tipos, obligatorios y valores únicos.
+- Relaciones y cardinalidad, con diagrama ER en Mermaid.
+- Un módulo no accede a las tablas de otro.
+- Claves, restricciones e índices según las consultas.
+- Auditoría: quién y cuándo creó o modificó.
+- Datos personales y sensibles: márcalos e indica protección y plazo de conservación.
+- Eliminación física o lógica, según cada caso.
+- Guarda el modelo en docs/modelo-datos.md y espera aprobación antes de crear migraciones Flyway.
+
 ## Datos
 
 - Migraciones con Flyway, compatibles con la versión anterior.
