@@ -12,7 +12,7 @@ Diseña o revisa sin escribir código. Usa el stack de CLAUDE.md y no propongas 
 1. Lee CLAUDE.md, .claude/skills/requisitos/SKILL.md y el código actual.
 2. Pregunta lo que falte.
 3. Describe módulos, datos, interfaces, riesgos y etapas.
-4. Guarda en docs/arquitectura.md, con los pendientes y lo que está fuera de alcance, y espera aprobación.
+4. Guarda en .claude/skills/arquitectura/SKILL.md, con los pendientes y lo que está fuera de alcance, y espera aprobación.
 
 ## Estructura
 
