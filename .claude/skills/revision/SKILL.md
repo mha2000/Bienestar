@@ -17,6 +17,7 @@ Revisa e informa. No integres ni apruebes cambios.
 
 - Cumple el plan, es acotado y explica cómo se probó.
 - Límites entre módulos.
+- Google Analytics sin datos personales ni de negocio.
 - Pantallas según la skill ux-ui: consistencia, accesibilidad, CSRF y sin th:utext con datos del usuario.
 - Migraciones nuevas y compatibles; las del módulo de doble factor, separadas.
 - Sin secretos ni datos sensibles en código, commits o logs.

@@ -42,6 +42,7 @@ Fuente única de versiones, decisiones y pendientes. Las skills en .claude/skill
 - Puntaje de reCAPTCHA (08-12-2026): mínimo 0,5, ajustable con el uso real. Con puntaje bajo, rechazar y permitir reintentar en 30 segundos.
 - Claves de reCAPTCHA (08-12-2026): las entrega el responsable del proyecto; la secreta se carga en Vault, nunca en el repositorio ni en el chat.
 - Si Google no responde (08-12-2026): se permite el ingreso con usuario y contraseña, se mantiene el límite de intentos y se genera una alerta.
+- Analítica de uso (08-12-2026): Google Analytics.
 - Mensaje de ingreso fallido (08-12-2026): «No fue posible ingresar», sin revelar si el usuario existe.
 
 ## Fuera de alcance
@@ -71,4 +72,5 @@ Fuente única de versiones, decisiones y pendientes. Las skills en .claude/skill
 - Navegadores y tamaños de pantalla soportados.
 - Nivel de accesibilidad (propuesto: WCAG 2.2 AA).
 - Cómo se comparten las sesiones entre réplicas.
+- Google Analytics: quién entrega el ID de medición, qué eventos se miden y si se requiere aviso o consentimiento (revisar con el área legal).
 - Qué hacer si el navegador no puede cargar reCAPTCHA pero el servidor sí llega a Google.

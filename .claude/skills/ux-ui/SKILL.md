@@ -69,6 +69,14 @@ Sin confirmar. Revísalos con el usuario antes de dar por aprobado un diseño.
 - Ocultar un botón no es un permiso: valida el rol y su alcance en el servidor.
 - Valida en el servidor, aunque también se valide en el navegador.
 
+## Google Analytics
+
+- Usa GA4, cargado desde un fragmento común de Thymeleaf.
+- NUNCA envíes datos personales (nombre, RUT, correo, usuario) en eventos, direcciones ni títulos de página.
+- Tampoco envíes nombres de proyectos ni lo que el usuario escribe en formularios o búsquedas.
+- ID de medición configurable por ambiente; activo solo en producción.
+- La aplicación debe funcionar igual si el navegador lo bloquea.
+
 ## Antes de liberar
 
 - Prueba cada flujo con usuarios reales de cada rol y registra los hallazgos.
