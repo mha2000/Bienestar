@@ -5,7 +5,7 @@ description: Diseña y revisa las pantallas Thymeleaf; úsala antes de crear o m
 
 # UX/UI
 
-Las pantallas se hacen con Thymeleaf. Parte de .claude/skills/requisitos/SKILL.md y de los pendientes de CLAUDE.md.
+Las pantallas se hacen con Thymeleaf y Bootstrap. Parte de .claude/skills/requisitos/SKILL.md y de los pendientes de CLAUDE.md.
 
 ## Antes de programar
 
@@ -13,8 +13,17 @@ Las pantallas se hacen con Thymeleaf. Parte de .claude/skills/requisitos/SKILL.m
 - Presenta un boceto de cada pantalla y espera aprobación.
 - No inventes campos, acciones ni reglas.
 
+## Supuestos provisionales
+
+Sin confirmar. Revísalos con el usuario antes de dar por aprobado un diseño.
+
+- Uso principal en computador, adaptable a tablet y celular.
+- Estilo estándar de Bootstrap, sin identidad de marca definida.
+- Recarga normal de página, sin HTMX.
+
 ## Diseño
 
+- Usa los componentes y la grilla de Bootstrap; ajustes de estilo en una sola hoja común.
 - Plantilla común y fragmentos reutilizables para menú, tablas, formularios y mensajes.
 - Mismos nombres, botones y ubicación en todas las pantallas.
 - Validación junto a cada campo, conservando lo ya escrito.

@@ -12,7 +12,7 @@ Fuente única de versiones, decisiones y pendientes. Las skills en .claude/skill
 | PostgreSQL | 16 |
 | JUnit Jupiter | 6 |
 | Compilación | Maven |
-| Pantallas | Thymeleaf |
+| Pantallas | Thymeleaf con Bootstrap |
 
 - Pruebas: Mockito, AssertJ, Testcontainers. Cobertura: JaCoCo.
 - Repositorio: Git en GitHub. CI/CD: Jenkins Freestyle.
@@ -35,7 +35,7 @@ Fuente única de versiones, decisiones y pendientes. Las skills en .claude/skill
 ## Decisiones
 
 - Autenticación (08-12-2026): en esta versión, usuario y contraseña propios del sistema; la conexión a LDAP queda para una versión posterior.
-- Pantallas (08-12-2026): se hacen con Thymeleaf.
+- Pantallas (08-12-2026): se hacen con Thymeleaf y Bootstrap.
 
 ## Fuera de alcance
 
@@ -57,7 +57,9 @@ Fuente única de versiones, decisiones y pendientes. Las skills en .claude/skill
 - Plazos de corrección por severidad y quién aprueba excepciones.
 - Manifiestos (YAML, Kustomize o Helm), réplicas, escalado y estrategia de despliegue.
 - Quién decide una reversa.
-- Biblioteca de estilos y componentes para las pantallas.
+- Versión de Bootstrap y cómo se sirve.
+- Identidad visual: manual de marca, logo, colores o sistema de referencia.
+- Si las pantallas actualizan partes sin recargar (por ejemplo, con HTMX).
 - Navegadores y tamaños de pantalla soportados.
 - Nivel de accesibilidad (propuesto: WCAG 2.2 AA).
 - Cómo se comparten las sesiones entre réplicas.
