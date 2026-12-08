@@ -40,6 +40,8 @@ Fuente única de versiones, decisiones y pendientes. Las skills en .claude/skill
 - Inicio de sesión (08-12-2026): usa reCAPTCHA v3 (por puntaje). NUNCA desafíos de identificar imágenes (autos, bicicletas, semáforos).
 - Intentos de clave (08-12-2026): máximo 3 fallidos. Al tercero, bloqueo de 15 minutos, con desbloqueo automático o antes por el Administrador. El contador se reinicia al ingresar bien.
 - Puntaje de reCAPTCHA (08-12-2026): mínimo 0,5, ajustable con el uso real. Con puntaje bajo, rechazar y permitir reintentar en 30 segundos.
+- Claves de reCAPTCHA (08-12-2026): las entrega el responsable del proyecto; la secreta se carga en Vault, nunca en el repositorio ni en el chat.
+- Si Google no responde (08-12-2026): se permite el ingreso con usuario y contraseña, se mantiene el límite de intentos y se genera una alerta.
 - Mensaje de ingreso fallido (08-12-2026): «No fue posible ingresar», sin revelar si el usuario existe.
 
 ## Fuera de alcance
@@ -63,7 +65,6 @@ Fuente única de versiones, decisiones y pendientes. Las skills en .claude/skill
 - Manifiestos (YAML, Kustomize o Helm), réplicas, escalado y estrategia de despliegue.
 - Quién decide una reversa.
 - Versión de Bootstrap (la referencia gráfica usa 5.3.0; confirmar si se usa esa o un parche posterior).
-- reCAPTCHA: quién entrega las claves y qué pasa si Google no responde.
 - Si la referencia vigente es static3 o static4 (el sitio muestra ambos nombres).
 - Si los recursos de la referencia gráfica se enlazan desde ese servidor o se copian al proyecto.
 - Si las pantallas actualizan partes sin recargar (por ejemplo, con HTMX).

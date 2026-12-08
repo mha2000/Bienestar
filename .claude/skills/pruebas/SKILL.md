@@ -15,7 +15,7 @@ Versiones y criterios de bloqueo: ver CLAUDE.md. El equipo venía de JUnit 5; us
 - Límites: Spring Modulith.
 - Pantallas: con MockMvc, verifica vista, validaciones, permisos por rol y CSRF. Revisa a mano teclado y contraste.
 - Seguridad: permisos, inicio de sesión con usuario y contraseña (LDAP en la versión posterior), enrolamiento, códigos vencidos o reutilizados e intentos agotados.
-- reCAPTCHA: prueba respuesta válida, inválida, ausente y servicio caído, simulando a Google.
+- reCAPTCHA: simulando a Google, prueba respuesta válida (ingresa), inválida o ausente (rechaza) y servicio caído (ingresa con clave correcta y genera alerta).
 - Intentos de clave: bloqueo al tercer fallo, reinicio del contador, desbloqueo y puntaje bajo de reCAPTCHA.
 - En pruebas con contexto de Spring usa @MockitoBean.
 
