@@ -2,7 +2,14 @@
 
 Estado: **aprobado por Mauricio el 11-12-2026, incluidas D-P2-1 a D-P2-4** · Fecha: 11-12-2026 · Aprueba: Mauricio (etapa MVP)
 
-Avance: en espera de que P1 se integre en `main` (D-P2-3); no se ha escrito código.
+Avance (11-12-2026): P2.1 a P2.3 hechos y verificados con `mvn clean verify` (24 pruebas unitarias y 13 de integración en verde, regla de cobertura cumplida). Falta la prueba manual de P2.3: partir la aplicación con un `.env` propio y ver que Flyway aplica V1 y V2. Las pruebas de integración ya aplican ambas migraciones y validan el modelo JPA.
+
+Ajustes al implementar:
+
+- El disparador de `auditoria.evento` usa el código `restrict_violation`, que Spring traduce como violación de integridad.
+- `NuevoEvento` rechaza campos sensibles solo cuando llevan texto, para admitir indicadores como `debeCambiarClave`.
+- Guardar, leer y eliminar documentos exigen un usuario identificado, porque `creado_por` es obligatorio. Hasta P3 solo las pruebas tienen usuario (uno inventado).
+- Al leer un documento se comprueba su huella: si el archivo cambió en disco, la lectura falla.
 
 Parte de docs/plan-E1.md (paso P2) y del diseño aprobado (.claude/skills/arquitectura/diseno-proyecto.md).
 

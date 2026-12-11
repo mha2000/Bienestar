@@ -2,7 +2,7 @@
 
 Estado: **aprobado por Mauricio el 10-12-2026, incluidas D-1 a D-5** · Fecha: 10-12-2026 · Aprueba: Mauricio (etapa MVP)
 
-Avance: P1 verificado el 11-12-2026 con `mvn clean verify` (BUILD SUCCESS: ModulosTest y BaseDeDatosIT en verde, regla de cobertura cumplida).
+Avance: P1 verificado el 11-12-2026 con `mvn clean verify` (BUILD SUCCESS: ModulosTest y BaseDeDatosIT en verde, regla de cobertura cumplida) e integrado en `main`. P2 implementado el 11-12-2026 en la rama `feature/E1-P2-auditoria-documento`; su plan y avance están en docs/plan-E1-P2.md.
 
 Cambios del 11-12-2026 (aprobados por Mauricio): el pom exige 80 % de cobertura de líneas en `mvn verify`, sumando pruebas unitarias y de integración y excluyendo la clase de arranque `BienestarApplication`; las decisiones D-1 a D-5 quedaron registradas en CLAUDE.md.
 
