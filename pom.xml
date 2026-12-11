@@ -21,6 +21,9 @@
     <spring-modulith.version>2.1.2</spring-modulith.version>
     <jacoco.version>0.8.15</jacoco.version>
     <sonar.coverage.jacoco.xmlReportPaths>${project.build.directory}/site/jacoco/jacoco.xml,${project.build.directory}/site/jacoco-it/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
+    <!-- La clase de arranque solo llama a SpringApplication.run; ninguna prueba ejecuta main -->
+    <jacoco.excluir>cl/mineduc/bienestar/BienestarApplication.class</jacoco.excluir>
+    <sonar.coverage.exclusions>**/BienestarApplication.java</sonar.coverage.exclusions>
   </properties>
 
   <dependencyManagement>
@@ -117,11 +120,56 @@
             <id>reporte-unitarias</id>
             <phase>test</phase>
             <goals><goal>report</goal></goals>
+            <configuration>
+              <excludes><exclude>${jacoco.excluir}</exclude></excludes>
+            </configuration>
           </execution>
           <execution>
             <id>reporte-integracion</id>
             <phase>verify</phase>
             <goals><goal>report-integration</goal></goals>
+            <configuration>
+              <excludes><exclude>${jacoco.excluir}</exclude></excludes>
+            </configuration>
+          </execution>
+          <!-- Suma la cobertura de pruebas unitarias e integración para la regla de 80 % -->
+          <execution>
+            <id>unir-coberturas</id>
+            <phase>verify</phase>
+            <goals><goal>merge</goal></goals>
+            <configuration>
+              <fileSets>
+                <fileSet>
+                  <directory>${project.build.directory}</directory>
+                  <includes>
+                    <include>jacoco.exec</include>
+                    <include>jacoco-it.exec</include>
+                  </includes>
+                </fileSet>
+              </fileSets>
+              <destFile>${project.build.directory}/jacoco-total.exec</destFile>
+            </configuration>
+          </execution>
+          <execution>
+            <id>cobertura-minima</id>
+            <phase>verify</phase>
+            <goals><goal>check</goal></goals>
+            <configuration>
+              <dataFile>${project.build.directory}/jacoco-total.exec</dataFile>
+              <excludes><exclude>${jacoco.excluir}</exclude></excludes>
+              <rules>
+                <rule>
+                  <element>BUNDLE</element>
+                  <limits>
+                    <limit>
+                      <counter>LINE</counter>
+                      <value>COVEREDRATIO</value>
+                      <minimum>0.80</minimum>
+                    </limit>
+                  </limits>
+                </rule>
+              </rules>
+            </configuration>
           </execution>
         </executions>
       </plugin>

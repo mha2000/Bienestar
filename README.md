@@ -13,5 +13,8 @@ Java 21, Maven 3.9 y Docker en ejecución.
 3. Verifique: `mvn clean verify`
 4. Ejecute desde la carpeta del proyecto: `mvn spring-boot:run`
 
+**Aviso:** si la carpeta del proyecto está en OneDrive, `.env` se sincroniza a la nube aunque no vaya a Git.
+Use ahí solo claves de desarrollo, nunca de pruebas compartidas ni de producción.
+
 La base de desarrollo usa el puerto 5433. La clave de la base queda fijada al crear el volumen: cambiar
 `DB_PASSWORD` después no la modifica.

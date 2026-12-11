@@ -2,7 +2,9 @@
 
 Estado: **aprobado por Mauricio el 10-12-2026, incluidas D-1 a D-5** · Fecha: 10-12-2026 · Aprueba: Mauricio (etapa MVP)
 
-Avance: archivos de P1 escritos; falta su verificación con `mvn clean verify`.
+Avance: P1 verificado el 11-12-2026 con `mvn clean verify` (BUILD SUCCESS: ModulosTest y BaseDeDatosIT en verde, regla de cobertura cumplida).
+
+Cambios del 11-12-2026 (aprobados por Mauricio): el pom exige 80 % de cobertura de líneas en `mvn verify`, sumando pruebas unitarias y de integración y excluyendo la clase de arranque `BienestarApplication`; las decisiones D-1 a D-5 quedaron registradas en CLAUDE.md.
 
 ## 1. Objetivo y comprobación
 
@@ -41,7 +43,7 @@ Se agrega **documento** a la lista de E1 del diseño, porque consejo depende de 
 
 - La aplicación lee `.env` con la importación de configuración de Spring Boot, sin librerías adicionales. Docker Compose lee el mismo archivo.
 - Se sube al repositorio `.env.example`, con los nombres y sin valores secretos. Usted lo copia como `.env` y completa los valores.
-- Antes de crear cualquier `.env`, se agregan a `.gitignore` las líneas `.env` y `.env.*`, con la excepción `!.env.example`. Hoy `.gitignore` no lo excluye.
+- Antes de crear cualquier `.env`, se agregan a `.gitignore` las líneas `.env` y `.env.*`, con la excepción `!.env.example`. Hecho en P1.
 - Formato: `NOMBRE=valor`, sin comillas. Evite la barra invertida en los valores.
 
 | Variable | Uso | Valor en `.env.example` |
