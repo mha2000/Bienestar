@@ -28,6 +28,14 @@ bienestar:
     primer-administrador:
       login: ${ADMIN_LOGIN:}
       clave-temporal: ${ADMIN_CLAVE_TEMPORAL:}
+  recaptcha:
+    clave-sitio: ${RECAPTCHA_SITE_KEY:}
+    clave-secreta: ${RECAPTCHA_SECRET_KEY:}
+    puntaje-minimo: ${RECAPTCHA_PUNTAJE_MINIMO:0.5}
+    # Solo con el perfil local (D-P3-2); con otro perfil la aplicación no parte
+    modo-simulado: ${RECAPTCHA_MODO_SIMULADO:false}
+    tiempo-conexion: 2s
+    tiempo-lectura: 3s
   documentos:
     directorio: ${DOCUMENTOS_DIR:./almacen-documentos}
     tamano-maximo: 10MB

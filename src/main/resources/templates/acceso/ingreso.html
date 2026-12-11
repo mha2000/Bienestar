@@ -24,7 +24,9 @@
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
       </div>
 
-      <form id="formulario-ingreso" th:action="@{/ingreso}" method="post">
+      <form id="formulario-ingreso" th:action="@{/ingreso}" method="post"
+            th:attr="data-clave-sitio=${recaptchaActivo} ? ${claveSitio} : '', data-accion=${accionRecaptcha}">
+        <input type="hidden" name="recaptcha" id="recaptcha" value="">
         <div class="mb-3">
           <label for="usuario" class="form-label">Nombre de usuario</label>
           <input type="text" class="form-control" id="usuario" name="usuario" maxlength="60" required
@@ -45,5 +47,7 @@
 
 <footer th:replace="~{fragmentos :: pie}"></footer>
 <th:block th:replace="~{fragmentos :: scripts}"></th:block>
+<script th:if="${recaptchaActivo}" th:src="'https://www.google.com/recaptcha/api.js?render=' + ${claveSitio}"></script>
+<script th:src="@{/js/ingreso.js}"></script>
 </body>
 </html>

@@ -73,6 +73,13 @@ class RegistroIngresos {
         }
     }
 
+    /** D-P3-3: Google no respondió; se deja constancia junto al log de alerta. */
+    @Transactional
+    public void alertaRecaptcha() {
+        auditoria.registrar(new NuevoEvento(MODULO, "recaptcha", null, "ALERTA_RECAPTCHA", null,
+                Map.of("motivo", "NO_DISPONIBLE")));
+    }
+
     @Transactional
     public void salida(long usuarioId) {
         auditoria.registrar(new NuevoEvento(MODULO, ENTIDAD, usuarioId, "SALIR", null, null));

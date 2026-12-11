@@ -23,7 +23,11 @@ import org.springframework.test.context.TestPropertySource;
 @TestPropertySource(properties = {
     "bienestar.documentos.directorio=" + PruebaIntegracion.DIRECTORIO_DOCUMENTOS,
     "bienestar.acceso.primer-administrador.login=" + PruebaIntegracion.ADMIN_LOGIN,
-    "bienestar.acceso.primer-administrador.clave-temporal=" + PruebaIntegracion.ADMIN_CLAVE_TEMPORAL
+    "bienestar.acceso.primer-administrador.clave-temporal=" + PruebaIntegracion.ADMIN_CLAVE_TEMPORAL,
+    // Independientes del .env de quien desarrolla: sin claves reales ni modo simulado
+    "bienestar.recaptcha.clave-sitio=",
+    "bienestar.recaptcha.clave-secreta=",
+    "bienestar.recaptcha.modo-simulado=false"
 })
 public @interface PruebaIntegracion {
 

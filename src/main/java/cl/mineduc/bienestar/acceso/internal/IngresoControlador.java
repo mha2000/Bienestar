@@ -7,9 +7,15 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-/** PT-01 Ingreso. El POST lo procesa Spring Security. */
+/** PT-01 Ingreso. El POST lo procesan reCAPTCHA y Spring Security. */
 @Controller
 class IngresoControlador {
+
+    private final PropiedadesRecaptcha recaptcha;
+
+    IngresoControlador(PropiedadesRecaptcha recaptcha) {
+        this.recaptcha = recaptcha;
+    }
 
     @GetMapping(ManejadoresIngreso.RUTA_INGRESO)
     String ingreso(Authentication autenticacion, Model modelo,
@@ -20,6 +26,9 @@ class IngresoControlador {
         }
         modelo.addAttribute("salida", salida != null);
         modelo.addAttribute("expirada", expirada != null);
+        modelo.addAttribute("recaptchaActivo", recaptcha.activoEnNavegador());
+        modelo.addAttribute("claveSitio", recaptcha.claveSitio());
+        modelo.addAttribute("accionRecaptcha", PropiedadesRecaptcha.ACCION);
         return "acceso/ingreso";
     }
 }

@@ -1,8 +1,10 @@
 package cl.mineduc.bienestar;
 
+import cl.mineduc.bienestar.acceso.internal.RecaptchaControlable;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Primary;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /**
@@ -19,5 +21,12 @@ public class ConfiguracionPruebas {
     @ServiceConnection
     PostgreSQLContainer postgres() {
         return new PostgreSQLContainer("postgres:16");
+    }
+
+    /** Google simulado; reemplaza al verificador real en todas las pruebas de integración. */
+    @Bean
+    @Primary
+    RecaptchaControlable recaptchaControlable() {
+        return new RecaptchaControlable();
     }
 }

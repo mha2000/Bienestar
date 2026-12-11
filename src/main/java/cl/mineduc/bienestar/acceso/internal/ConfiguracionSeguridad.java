@@ -4,10 +4,12 @@ import static cl.mineduc.bienestar.acceso.internal.ManejadoresIngreso.PARAMETRO_
 import static cl.mineduc.bienestar.acceso.internal.ManejadoresIngreso.PARAMETRO_USUARIO;
 import static cl.mineduc.bienestar.acceso.internal.ManejadoresIngreso.RUTA_INGRESO;
 
+import java.time.Clock;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 /**
  * Todo exige sesión, salvo la pantalla de ingreso, los recursos estáticos y la página de error. CSRF activo
@@ -30,8 +32,12 @@ class ConfiguracionSeguridad {
             "frame-ancestors 'none'");
 
     @Bean
-    SecurityFilterChain cadenaDeSeguridad(HttpSecurity http, RegistroIngresos registro) throws Exception {
+    SecurityFilterChain cadenaDeSeguridad(HttpSecurity http, RegistroIngresos registro,
+            VerificadorRecaptcha verificador) throws Exception {
+        ManejadoresIngreso.Fallo fallo = new ManejadoresIngreso.Fallo(registro);
         http
+                .addFilterBefore(new FiltroRecaptcha(verificador, fallo, registro, Clock.systemUTC()),
+                        UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests(solicitudes -> solicitudes
                         .requestMatchers(RUTA_INGRESO, "/error", "/css/**", "/img/**", "/js/**", "/webjars/**",
                                 "/favicon.ico").permitAll()
@@ -42,7 +48,7 @@ class ConfiguracionSeguridad {
                         .usernameParameter(PARAMETRO_USUARIO)
                         .passwordParameter(PARAMETRO_CLAVE)
                         .successHandler(new ManejadoresIngreso.Exito(registro))
-                        .failureHandler(new ManejadoresIngreso.Fallo(registro)))
+                        .failureHandler(fallo))
                 .logout(salida -> salida
                         .logoutUrl("/salir")
                         .addLogoutHandler(new ManejadoresIngreso.Salida(registro))
