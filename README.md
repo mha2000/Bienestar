@@ -16,5 +16,10 @@ Java 21, Maven 3.9 y Docker en ejecución.
 **Aviso:** si la carpeta del proyecto está en OneDrive, `.env` se sincroniza a la nube aunque no vaya a Git.
 Use ahí solo claves de desarrollo, nunca de pruebas compartidas ni de producción.
 
+Los documentos adjuntos se guardan en la carpeta `DOCUMENTOS_DIR` (por defecto `almacen-documentos`, fuera de Git);
+las pruebas usan `target/almacen-documentos-pruebas`.
+
+Si `mvn clean` falla porque un archivo de `target` está en uso, suele ser OneDrive sincronizando: reintente.
+
 La base de desarrollo usa el puerto 5433. La clave de la base queda fijada al crear el volumen: cambiar
 `DB_PASSWORD` después no la modifica.

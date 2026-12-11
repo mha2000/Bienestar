@@ -12,6 +12,17 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: validate
+  servlet:
+    multipart:
+      # Igual al máximo de adjuntos (D-P2-2)
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+bienestar:
+  documentos:
+    directorio: ${DOCUMENTOS_DIR:./almacen-documentos}
+    tamano-maximo: 10MB
+    tipos-permitidos: application/pdf, image/jpeg, image/png
 
 logging:
   structured:

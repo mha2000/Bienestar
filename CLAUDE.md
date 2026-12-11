@@ -88,10 +88,13 @@ Roles propuestos; confirma y anota el nombre en cada proyecto.
 - 10-12-2026 · D-5: primer Administrador desde `.env` (ADMIN_LOGIN y ADMIN_CLAVE_TEMPORAL), con cambio obligatorio de clave · Mauricio
 - 10-12-2026 · En la etapa MVP, Mauricio aprueba todas las etapas salvo producción. Lo que escribe Claude lo aprueba Mauricio; lo que modifica Mauricio requiere otro revisor · Mauricio
 - 11-12-2026 · La cobertura mínima de 80 % se exige también en `mvn verify` (regla check de JaCoCo), excluida la clase de arranque BienestarApplication · Mauricio
+- 11-12-2026 · D-P2-1: documentos adjuntos en disco (DOCUMENTOS_DIR) detrás de una interfaz; el almacenamiento de producción queda pendiente · Mauricio
+- 11-12-2026 · D-P2-2: adjuntos PDF, JPEG y PNG, detectados por su contenido, hasta 10 MB · Mauricio
+- 11-12-2026 · D-P2-4: documento.certificado se crea cuando se usen los certificados, no en E1 · Mauricio
 
 ## Fuera de alcance
 
-- Respaldos y recuperación de la base de datos. Es el mayor riesgo abierto: necesita un responsable antes de producción.
+- Respaldos y recuperación de la base de datos y de los documentos adjuntos. Es el mayor riesgo abierto: necesita un responsable antes de producción.
 
 ## Pendientes (no suponer respuestas)
 
@@ -110,3 +113,7 @@ Roles propuestos; confirma y anota el nombre en cada proyecto.
 - Quién decide una reversa.
 - Revisión legal de datos personales y de Google Analytics.
 - Qué hacer si el navegador no puede cargar reCAPTCHA pero el servidor sí llega a Google.
+- Almacenamiento de documentos adjuntos en producción, con varias réplicas: volumen compartido o almacenamiento de objetos.
+- Análisis antivirus de los documentos adjuntos.
+- Pantalla de consulta de la auditoría y quién puede verla.
+- Plazos de conservación de eventos de auditoría y documentos (Ley 21.719).
