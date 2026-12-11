@@ -8,3 +8,15 @@
 # Excepción: datos de prueba anonimizados
 !**/src/test/resources/**/*.xlsx
 !**/src/test/resources/**/*.csv
+
+# Configuración local con secretos: nunca al repositorio
+.env
+.env.*
+!.env.example
+
+# Compilación y entorno de desarrollo
+target/
+.idea/
+*.iml
+.vscode/
+*.log
