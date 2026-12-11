@@ -1,2 +1,6 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Scripts de Windows con fin de línea CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf

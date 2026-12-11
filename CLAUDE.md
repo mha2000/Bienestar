@@ -11,6 +11,10 @@ Arquetipo para proyectos del Ministerio de Educación de Chile (Mineduc).
 3. Completa los requisitos (skill requisitos) y la matriz de permisos.
 4. Resuelve los pendientes antes de diseñar lo que dependa de ellos.
 
+## Herramientas de desarrollo
+
+- Servidor de lenguaje Java para Claude Code (JDT.LS), sin Python: guía en `docs/jdtls.md` y lanzador en `herramientas/jdtls/jdtls.bat`. Se instala una vez por equipo.
+
 ## Stack
 
 | Componente | Versión o herramienta |
