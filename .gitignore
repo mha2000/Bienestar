@@ -1,3 +1,12 @@
+# Compilación de Maven
+target/
+
+# Archivos que crean el IDE y el servidor de lenguaje Java (JDT.LS) al abrir el proyecto
+.project
+.classpath
+.settings/
+.factorypath
+
 # Planillas y volcados con datos reales: nunca al repositorio
 *.xlsx
 *.xlsm
