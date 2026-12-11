@@ -14,6 +14,9 @@
 .env.*
 !.env.example
 
+# Documentos adjuntos guardados en desarrollo: nunca al repositorio
+almacen-documentos/
+
 # Compilación y entorno de desarrollo
 target/
 .idea/
