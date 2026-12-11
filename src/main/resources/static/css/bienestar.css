@@ -1,0 +1,63 @@
+/* Hoja común del Sistema de Bienestar. Azules de la referencia gráfica del Mineduc (staticv3, D-P3-4).
+   Fuente del sistema hasta confirmar la licencia de Museo Sans. */
+:root {
+  --mineduc-azul: #0058a4;
+  --mineduc-azul-claro: #0f69c4;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+.encabezado {
+  border-bottom: 1px solid #dee2e6;
+}
+
+.encabezado .logo {
+  height: 80px;
+}
+
+.titulo-sistema {
+  color: var(--mineduc-azul);
+  font-size: 1.5rem;
+}
+
+.ruta {
+  background: #f1f3f5;
+  font-size: 0.875rem;
+}
+
+.ruta a,
+.btn-link {
+  color: var(--mineduc-azul);
+}
+
+.tarjeta-ingreso {
+  max-width: 380px;
+}
+
+.tarjeta-ingreso h1 {
+  color: var(--mineduc-azul);
+  font-size: 1.4rem;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--mineduc-azul);
+  --bs-btn-border-color: var(--mineduc-azul);
+  --bs-btn-hover-bg: var(--mineduc-azul-claro);
+  --bs-btn-hover-border-color: var(--mineduc-azul-claro);
+  --bs-btn-active-bg: var(--mineduc-azul);
+  --bs-btn-active-border-color: var(--mineduc-azul);
+}
+
+.pie {
+  background: var(--mineduc-azul);
+  color: #fff;
+  font-size: 0.875rem;
+}

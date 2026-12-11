@@ -33,6 +33,15 @@ bienestar:
     tamano-maximo: 10MB
     tipos-permitidos: application/pdf, image/jpeg, image/png
 
+server:
+  servlet:
+    session:
+      cookie:
+        # Los navegadores aceptan cookies Secure en http://localhost
+        http-only: true
+        secure: true
+        same-site: lax
+
 logging:
   structured:
     format:

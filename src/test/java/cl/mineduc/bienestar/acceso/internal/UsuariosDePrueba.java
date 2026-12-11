@@ -1,0 +1,80 @@
+package cl.mineduc.bienestar.acceso.internal;
+
+import jakarta.servlet.http.Cookie;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.concurrent.ThreadLocalRandom;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.transaction.support.TransactionTemplate;
+
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+
+/** Crea usuarios inventados para las pruebas de ingreso. Cada uno tiene un login distinto. */
+public final class UsuariosDePrueba {
+
+    public static final String CLAVE = "Clave-Inventada-Correcta-1";
+    public static final String SESION = "SESSION";
+
+    private final UsuarioRepositorio usuarios;
+    private final PerfilRepositorio perfiles;
+    private final PasswordEncoder codificador;
+    private final TransactionTemplate transaccion;
+    private final JdbcTemplate jdbc;
+
+    public UsuariosDePrueba(UsuarioRepositorio usuarios, PerfilRepositorio perfiles, PasswordEncoder codificador,
+            TransactionTemplate transaccion, JdbcTemplate jdbc) {
+        this.usuarios = usuarios;
+        this.perfiles = perfiles;
+        this.codificador = codificador;
+        this.transaccion = transaccion;
+        this.jdbc = jdbc;
+    }
+
+    /** Usuario activo y aprobado, con contraseña definitiva {@link #CLAVE} y perfil Supervisor. */
+    public UsuarioEntidad crear() {
+        UsuarioEntidad usuario = crearConClaveTemporal(CLAVE);
+        jdbc.update("update acceso.usuario set debe_cambiar_clave = false where id = ?", usuario.getId());
+        return usuario;
+    }
+
+    public UsuarioEntidad crearConClaveTemporal(String claveTemporal) {
+        String login = "prueba." + ThreadLocalRandom.current().nextInt(1_000_000, 9_999_999);
+        return transaccion.execute(estado -> {
+            UsuarioEntidad usuario = UsuarioEntidad.nuevoAprobado(login, "Persona Inventada " + login,
+                    codificador.encode(claveTemporal), Instant.now().truncatedTo(ChronoUnit.MICROS), null);
+            usuario.agregarPerfil(perfiles.findByNombre("Supervisor").orElseThrow());
+            return usuarios.saveAndFlush(usuario);
+        });
+    }
+
+    public void desactivar(UsuarioEntidad usuario) {
+        jdbc.update("update acceso.usuario set activo = false where id = ?", usuario.getId());
+    }
+
+    public int intentos(UsuarioEntidad usuario) {
+        return jdbc.queryForObject("select intentos_fallidos from acceso.usuario where id = ?", Integer.class,
+                usuario.getId());
+    }
+
+    public Instant bloqueadoHasta(UsuarioEntidad usuario) {
+        java.sql.Timestamp hasta = jdbc.queryForObject("select bloqueado_hasta from acceso.usuario where id = ?",
+                java.sql.Timestamp.class, usuario.getId());
+        return hasta == null ? null : hasta.toInstant();
+    }
+
+    public void terminarBloqueo(UsuarioEntidad usuario) {
+        jdbc.update("update acceso.usuario set bloqueado_hasta = now() - interval '1 second' where id = ?",
+                usuario.getId());
+    }
+
+    /** Ingresa y devuelve la cookie de la sesión nueva. */
+    public static Cookie ingresar(MockMvc mvc, String login, String clave) throws Exception {
+        MvcResult resultado = mvc.perform(post("/ingreso").param("usuario", login).param("clave", clave).with(csrf()))
+                .andReturn();
+        return resultado.getResponse().getCookie(SESION);
+    }
+}
