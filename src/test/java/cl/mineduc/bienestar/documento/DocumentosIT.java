@@ -4,6 +4,7 @@ import static cl.mineduc.bienestar.ConfiguracionPruebas.USUARIO_PRUEBA;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import cl.mineduc.bienestar.ComoUsuarioDePrueba;
 import cl.mineduc.bienestar.PruebaIntegracion;
 import cl.mineduc.bienestar.auditoria.Auditoria;
 import cl.mineduc.bienestar.auditoria.EventoAuditoria;
@@ -22,6 +23,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
 
 @PruebaIntegracion
+@ComoUsuarioDePrueba
 class DocumentosIT {
 
     private static final Path CARPETA = Path.of(PruebaIntegracion.DIRECTORIO_DOCUMENTOS);

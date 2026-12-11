@@ -18,9 +18,19 @@ import org.springframework.test.context.TestPropertySource;
 @Documented
 @SpringBootTest
 @Import(ConfiguracionPruebas.class)
-@TestPropertySource(properties = "bienestar.documentos.directorio=" + PruebaIntegracion.DIRECTORIO_DOCUMENTOS)
+@TestPropertySource(properties = {
+    "bienestar.documentos.directorio=" + PruebaIntegracion.DIRECTORIO_DOCUMENTOS,
+    "bienestar.acceso.primer-administrador.login=" + PruebaIntegracion.ADMIN_LOGIN,
+    "bienestar.acceso.primer-administrador.clave-temporal=" + PruebaIntegracion.ADMIN_CLAVE_TEMPORAL
+})
 public @interface PruebaIntegracion {
 
     /** Carpeta de documentos de las pruebas, dentro de target para que mvn clean la borre. */
     String DIRECTORIO_DOCUMENTOS = "target/almacen-documentos-pruebas";
+
+    /** Primer Administrador inventado que se crea al partir el contexto de pruebas. */
+    String ADMIN_LOGIN = "admin.prueba";
+
+    /** Contraseña temporal inventada, solo para pruebas. */
+    String ADMIN_CLAVE_TEMPORAL = "Temporal-Inventada-2026";
 }

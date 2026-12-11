@@ -12,6 +12,11 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: validate
+  session:
+    jdbc:
+      # Tablas creadas por Flyway (V4__sesion.sql)
+      initialize-schema: never
+      table-name: sesion.spring_session
   servlet:
     multipart:
       # Igual al máximo de adjuntos (D-P2-2)
@@ -19,6 +24,10 @@ spring:
       max-request-size: 10MB
 
 bienestar:
+  acceso:
+    primer-administrador:
+      login: ${ADMIN_LOGIN:}
+      clave-temporal: ${ADMIN_CLAVE_TEMPORAL:}
   documentos:
     directorio: ${DOCUMENTOS_DIR:./almacen-documentos}
     tamano-maximo: 10MB
