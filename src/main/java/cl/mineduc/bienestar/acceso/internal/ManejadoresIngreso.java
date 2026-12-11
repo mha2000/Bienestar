@@ -44,6 +44,12 @@ final class ManejadoresIngreso {
                 Authentication autenticacion) throws IOException, jakarta.servlet.ServletException {
             CuentaUsuario cuenta = (CuentaUsuario) autenticacion.getPrincipal();
             registro.exito(cuenta.getId());
+            if (cuenta.isDebeCambiarClave()) {
+                // RF-ACC-006: nada más hasta cambiar la contraseña temporal
+                clearAuthenticationAttributes(request);
+                getRedirectStrategy().sendRedirect(request, response, ClaveControlador.RUTA);
+                return;
+            }
             super.onAuthenticationSuccess(request, response, autenticacion);
         }
     }

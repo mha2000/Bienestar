@@ -9,6 +9,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 /**
@@ -38,6 +39,7 @@ class ConfiguracionSeguridad {
         http
                 .addFilterBefore(new FiltroRecaptcha(verificador, fallo, registro, Clock.systemUTC()),
                         UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(new FiltroClaveTemporal(), AuthorizationFilter.class)
                 .authorizeHttpRequests(solicitudes -> solicitudes
                         .requestMatchers(RUTA_INGRESO, "/error", "/css/**", "/img/**", "/js/**", "/webjars/**",
                                 "/favicon.ico").permitAll()

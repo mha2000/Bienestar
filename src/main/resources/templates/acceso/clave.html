@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Cambio de contraseña')}"></head>
+<body>
+<header th:replace="~{fragmentos :: encabezado}"></header>
+<nav class="ruta px-4 py-2" aria-label="Ruta">Estás en » Cambio de contraseña</nav>
+
+<main class="container py-4">
+  <div class="tarjeta-ingreso card mx-auto">
+    <div class="card-body p-4">
+      <h1 class="text-center mb-3">Cambio de contraseña</h1>
+      <div class="alert alert-info" role="status">
+        <i class="bi bi-info-circle" aria-hidden="true"></i> Debe cambiar su contraseña temporal para continuar.
+      </div>
+
+      <form th:action="@{/clave}" method="post" novalidate>
+        <div class="mb-3">
+          <label for="nueva" class="form-label">Nueva contraseña</label>
+          <input type="password" id="nueva" name="nueva" maxlength="64" required autocomplete="new-password"
+                 aria-describedby="ayuda-nueva error-nueva"
+                 th:classappend="${errores != null and errores.containsKey('nueva')} ? 'is-invalid'" class="form-control">
+          <div id="ayuda-nueva" class="form-text">Al menos 12 caracteres.</div>
+          <div id="error-nueva" class="invalid-feedback" th:if="${errores != null and errores.containsKey('nueva')}"
+               th:text="${errores['nueva']}">Mensaje</div>
+        </div>
+        <div class="mb-3">
+          <label for="confirmacion" class="form-label">Repita la nueva contraseña</label>
+          <input type="password" id="confirmacion" name="confirmacion" maxlength="64" required autocomplete="new-password"
+                 aria-describedby="error-confirmacion"
+                 th:classappend="${errores != null and errores.containsKey('confirmacion')} ? 'is-invalid'" class="form-control">
+          <div id="error-confirmacion" class="invalid-feedback"
+               th:if="${errores != null and errores.containsKey('confirmacion')}"
+               th:text="${errores['confirmacion']}">Mensaje</div>
+        </div>
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg" aria-hidden="true"></i> Guardar</button>
+      </form>
+      <form th:action="@{/salir}" method="post" class="mt-2">
+        <button type="submit" class="btn btn-outline-secondary">Cerrar sesión</button>
+      </form>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragmentos :: pie}"></footer>
+<th:block th:replace="~{fragmentos :: scripts}"></th:block>
+</body>
+</html>

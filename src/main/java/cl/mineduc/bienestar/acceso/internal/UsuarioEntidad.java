@@ -74,6 +74,14 @@ class UsuarioEntidad {
         return usuario;
     }
 
+    /** RF-ACC-006: la contraseña nueva deja de ser temporal. */
+    void cambiarClave(String nuevoHash, long usuario, Instant ahora) {
+        claveHash = nuevoHash;
+        debeCambiarClave = false;
+        actualizadoEn = ahora;
+        actualizadoPor = usuario;
+    }
+
     void agregarPerfil(PerfilEntidad perfil) {
         perfiles.add(perfil);
     }
