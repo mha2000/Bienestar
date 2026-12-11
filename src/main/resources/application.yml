@@ -13,6 +13,8 @@ spring:
     hibernate:
       ddl-auto: validate
   session:
+    # Expira tras 30 minutos sin actividad (skill ux-ui)
+    timeout: 30m
     jdbc:
       # Tablas creadas por Flyway (V4__sesion.sql)
       initialize-schema: never

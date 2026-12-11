@@ -185,13 +185,14 @@ class IngresoIT {
     }
 
     @Test
-    @DisplayName("El ingreso exige el token CSRF")
+    @DisplayName("El ingreso exige el token CSRF: sin él se rechaza como sesión expirada y no ingresa")
     void exigeCsrf() throws Exception {
         UsuarioEntidad usuario = usuarios.crear();
 
         mvc.perform(post("/ingreso").param("usuario", usuario.getLogin()).param("clave", UsuariosDePrueba.CLAVE))
-                .andExpect(status().isForbidden())
+                .andExpect(redirectedUrl("/ingreso?expirada"))
                 .andExpect(unauthenticated());
+        assertThat(auditoria.buscarPorEntidad("usuario", usuario.getId())).isEmpty();
     }
 
     @Test
@@ -217,7 +218,8 @@ class IngresoIT {
         mvc.perform(get("/ingreso").cookie(sesion)).andExpect(redirectedUrl("/"));
         mvc.perform(post("/salir").cookie(sesion).with(csrf())).andExpect(redirectedUrl("/ingreso?salida"));
 
-        mvc.perform(get("/").cookie(sesion)).andExpect(redirectedUrl("/ingreso"));
+        // El navegador borra la cookie al salir; si se reenvía la antigua, la sesión ya no existe
+        mvc.perform(get("/").cookie(sesion)).andExpect(redirectedUrl("/ingreso?expirada"));
         mvc.perform(get("/ingreso").param("salida", "")).andExpect(content().string(Matchers.containsString("Cerró su sesión")));
         assertThat(auditoria.buscarPorEntidad("usuario", usuario.getId()))
                 .extracting(EventoAuditoria::accion).containsSubsequence("INGRESAR", "SALIR");

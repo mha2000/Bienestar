@@ -55,6 +55,7 @@ class ConfiguracionSeguridad {
                         .logoutUrl("/salir")
                         .addLogoutHandler(new ManejadoresIngreso.Salida(registro))
                         .logoutSuccessUrl(RUTA_INGRESO + "?salida"))
+                .sessionManagement(sesion -> sesion.invalidSessionUrl(RUTA_INGRESO + "?expirada"))
                 .headers(encabezados -> encabezados.contentSecurityPolicy(csp -> csp.policyDirectives(CSP)));
         return http.build();
     }

@@ -130,7 +130,10 @@ class CambioClaveIT {
         Cookie sesion = UsuariosDePrueba.ingresar(mvc, usuario.getLogin(), TEMPORAL);
 
         mvc.perform(post("/clave").cookie(sesion).param("nueva", NUEVA).param("confirmacion", NUEVA))
-                .andExpect(status().isForbidden());
+                .andExpect(status().is3xxRedirection());
+        Boolean debeCambiar = jdbc.queryForObject("select debe_cambiar_clave from acceso.usuario where id = ?",
+                Boolean.class, usuario.getId());
+        assertThat(debeCambiar).isTrue();
         mvc.perform(get("/clave")).andExpect(redirectedUrl("/ingreso"));
     }
 }
