@@ -2,7 +2,7 @@
 
 Estado: **aprobado por Mauricio el 10-12-2026, incluidas D-1 a D-5** · Fecha: 10-12-2026 · Aprueba: Mauricio (etapa MVP)
 
-Avance: P1 verificado el 11-12-2026 con `mvn clean verify` (BUILD SUCCESS: ModulosTest y BaseDeDatosIT en verde, regla de cobertura cumplida) e integrado en `main`. P2 implementado el 11-12-2026 en la rama `feature/E1-P2-auditoria-documento`; su plan y avance están en docs/plan-E1-P2.md.
+Avance: P1 verificado el 11-12-2026 con `mvn clean verify` (BUILD SUCCESS: ModulosTest y BaseDeDatosIT en verde, regla de cobertura cumplida) e integrado en `main`. P2 implementado el 11-12-2026 en la rama `feature/E1-P2-auditoria-documento`; su plan y avance están en docs/plan-E1-P2.md, e integrado en `main`. P3 implementado el 11-12-2026 en la rama `feature/E1-P3-ingreso`; su plan y avance están en docs/plan-E1-P3.md.
 
 Cambios del 11-12-2026 (aprobados por Mauricio): el pom exige 80 % de cobertura de líneas en `mvn verify`, sumando pruebas unitarias y de integración y excluyendo la clase de arranque `BienestarApplication`; las decisiones D-1 a D-5 quedaron registradas en CLAUDE.md.
 
@@ -102,8 +102,8 @@ Cada paso es una rama y un pull request, y termina con `mvn clean verify`.
 |---|---|---|
 | P1 | `.gitignore`, `.env.example`, `docker-compose.yml` (PostgreSQL 16 en 5433), proyecto Maven vacío con Spring Modulith y JaCoCo | Compila, parte y conecta a la base |
 | P2 | auditoria y documento | Pruebas de inserción y de adjuntos |
-| P3 | acceso (ingreso y cambio de clave) con persona mínima | Pruebas de ingreso |
-| P4 | Usuarios, perfiles y permisos | Pruebas de la matriz |
+| P3 | acceso (ingreso y cambio de clave); persona pasa a P4 (D-P3-1) | Pruebas de ingreso |
+| P4 | Usuarios, perfiles y permisos, con persona mínima (D-P3-1) | Pruebas de la matriz |
 | P5 | consejo | Pruebas de sesiones y acuerdos |
 | P6 | catalogo | Pruebas de topes por año |
 | P7 | Pipeline en Jenkins con Sonar, Dependency-Check y Trivy | El pipeline bloquea ante un fallo |

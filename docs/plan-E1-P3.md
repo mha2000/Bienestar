@@ -2,7 +2,17 @@
 
 Estado: **aprobado por Mauricio el 11-12-2026, con los bocetos de la sección 4, D-P3-1 a D-P3-4 y los [SUGERIDO] (D-P3-5)** · Fecha: 11-12-2026 · Aprueba: Mauricio (etapa MVP)
 
-Avance: plan aprobado; no se ha escrito código.
+Avance (11-12-2026): P3.1 a P3.5 hechos y verificados con `mvn clean verify` (45 pruebas unitarias y 38 de integración en verde, regla de cobertura cumplida). Falta la prueba manual de la sección 1.
+
+Ajustes al implementar:
+
+- Spring Security revisa cuenta bloqueada y cuenta deshabilitada antes que la contraseña. El usuario ve el mismo mensaje en todos los casos; solo cambia el motivo en la auditoría.
+- Al bloquear, el contador vuelve a cero: pasado el bloqueo hay otros 3 intentos.
+- Mensaje nuevo «La contraseña es demasiado larga» cuando la contraseña tiene 64 caracteres o menos pero más de 72 bytes, por ejemplo con muchas tildes. bcrypt no admite más de 72 bytes.
+- Las reglas de contraseña se validan sin spring-boot-starter-validation, que no se agregó.
+- La caída de Google queda en la auditoría con la acción `ALERTA_RECAPTCHA`.
+- Un formulario enviado sin token CSRF ni sesión válida lleva a PT-01 con «Su sesión expiró», en vez de responder 403. La solicitud se rechaza igual.
+- Las pruebas fijan sus propios valores de reCAPTCHA, para no depender del `.env` de quien desarrolla.
 
 Parte de docs/plan-E1.md (paso P3), del diseño aprobado (.claude/skills/arquitectura/diseno-proyecto.md) y de la skill ux-ui.
 

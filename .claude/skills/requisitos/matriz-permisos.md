@@ -81,6 +81,7 @@ Cada celda: acciones y alcance, separados por «:». Sin acceso: «—».
 | Pantalla | Roles que entran | Permisos |
 |---|---|---|
 | PT-01 Ingreso | Todos | P-01 |
+| PT-17 Cambio de contraseña temporal [SUGERIDO código] | Todos, con contraseña temporal (RF-ACC-006) | P-01 |
 | PT-02 Inicio | ADM, SUP, CON, REG, COO | P-05, P-15 |
 | PT-03 Usuarios | ADM, SUP | P-01 |
 | PT-04 Perfiles | ADM, SUP | P-01 |

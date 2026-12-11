@@ -8,10 +8,17 @@ Java 21, Maven 3.9 y Docker en ejecución.
 
 ## Primera vez
 
-1. Copie `.env.example` como `.env` y defina al menos `DB_PASSWORD`.
+1. Copie `.env.example` como `.env` y defina al menos `DB_PASSWORD`, `ADMIN_LOGIN` y `ADMIN_CLAVE_TEMPORAL`
+   (12 caracteres o más).
 2. Levante la base: `docker compose up -d`
 3. Verifique: `mvn clean verify`
-4. Ejecute desde la carpeta del proyecto: `mvn spring-boot:run`
+4. Ejecute desde la carpeta del proyecto: `mvn spring-boot:run` y abra http://localhost:8080
+5. Ingrese con `ADMIN_LOGIN` y la clave temporal: el sistema pide cambiarla. El primer Administrador se crea
+   una sola vez, cuando no existe ninguno.
+
+Sin claves de reCAPTCHA v3 para localhost, use el modo simulado (solo desarrollo): `RECAPTCHA_MODO_SIMULADO=true`
+en `.env` y ejecute con el perfil local: `mvn spring-boot:run -Dspring-boot.run.profiles=local`. Con otro perfil la
+aplicación no parte en modo simulado.
 
 **Aviso:** si la carpeta del proyecto está en OneDrive, `.env` se sincroniza a la nube aunque no vaya a Git.
 Use ahí solo claves de desarrollo, nunca de pruebas compartidas ni de producción.
