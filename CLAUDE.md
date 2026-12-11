@@ -48,13 +48,13 @@ Roles propuestos; confirma y anota el nombre en cada proyecto.
 
 | Etapa | Aprueba | Nombre |
 |---|---|---|
-| Requisitos y matriz de permisos | Responsable del producto | <nombre> |
-| Arquitectura y modelo de datos | Área de arquitectura | <nombre> |
-| Pantallas | Responsable del producto, con usuarios | <nombre> |
-| Plan de un cambio | Líder técnico | <nombre> |
-| Código | Otra persona del equipo | <nombre> |
-| Pruebas de aceptación | Responsable del producto | <nombre> |
-| Migración de datos | Responsable del producto | <nombre> |
+| Requisitos y matriz de permisos | Responsable del producto | Mauricio (etapa MVP) |
+| Arquitectura y modelo de datos | Área de arquitectura | Mauricio (etapa MVP) |
+| Pantallas | Responsable del producto, con usuarios | Mauricio (etapa MVP) |
+| Plan de un cambio | Líder técnico | Mauricio (etapa MVP) |
+| Código | Otra persona del equipo | Mauricio (etapa MVP), ver «Decisiones del proyecto» |
+| Pruebas de aceptación | Responsable del producto | Mauricio (etapa MVP) |
+| Migración de datos | Responsable del producto | Mauricio (etapa MVP) |
 | Producción | DevOps | <nombre> |
 
 ## Criterio de terminado por tarea
@@ -78,7 +78,16 @@ Roles propuestos; confirma y anota el nombre en cada proyecto.
 
 ## Decisiones del proyecto
 
-- <fecha · decisión · quién la tomó>
+- 10-12-2026 · DRS v0.2 aprobado de forma provisional para generar el MVP · Mauricio
+- 10-12-2026 · Arquitectura y modelo de datos aprobados (.claude/skills/arquitectura/diseno-proyecto.md), con los agregados A-1 a A-5 · Mauricio
+- 10-12-2026 · El MVP ingresa con usuario y contraseña propios, sin doble factor (RF-ACC-002 fuera del MVP) · Mauricio
+- 10-12-2026 · D-1: Bootstrap 5.3.0, incluido con WebJars · Mauricio
+- 10-12-2026 · D-2: recarga normal de página, sin HTMX · Mauricio
+- 10-12-2026 · D-3: ramas `feature/E1-Pn-nombre` hacia `main` · Mauricio
+- 10-12-2026 · D-4: accesibilidad WCAG 2.2 AA; sin Google Analytics en E1 (PA-29) · Mauricio
+- 10-12-2026 · D-5: primer Administrador desde `.env` (ADMIN_LOGIN y ADMIN_CLAVE_TEMPORAL), con cambio obligatorio de clave · Mauricio
+- 10-12-2026 · En la etapa MVP, Mauricio aprueba todas las etapas salvo producción. Lo que escribe Claude lo aprueba Mauricio; lo que modifica Mauricio requiere otro revisor · Mauricio
+- 11-12-2026 · La cobertura mínima de 80 % se exige también en `mvn verify` (regla check de JaCoCo), excluida la clase de arranque BienestarApplication · Mauricio
 
 ## Fuera de alcance
 
@@ -86,11 +95,8 @@ Roles propuestos; confirma y anota el nombre en cada proyecto.
 
 ## Pendientes (no suponer respuestas)
 
-- Versión de Bootstrap (la referencia gráfica usa 5.3.0) y si sus recursos se enlazan o se copian.
 - Si la referencia gráfica vigente es static3 o static4.
-- Si las pantallas actualizan partes sin recargar (por ejemplo, con HTMX).
 - Navegadores y tamaños de pantalla soportados.
-- Nivel de accesibilidad (propuesto: WCAG 2.2 AA).
 - Directorio LDAP.
 - Si se usa doble factor, servidor de correo y recuperación de acceso.
 - Repositorio de artefactos (Nexus o Artifactory) y registro de imágenes.
@@ -98,7 +104,6 @@ Roles propuestos; confirma y anota el nombre en cada proyecto.
 - Si Jenkins llama a Portainer por API o por webhook.
 - Cómo llegan los secretos de Vault a los pods.
 - Cómo se comparten las sesiones entre réplicas.
-- Flujo y nombres de ramas.
 - Retención de logs.
 - Plazos de corrección por severidad y quién aprueba excepciones.
 - Manifiestos (YAML, Kustomize o Helm), réplicas, escalado y estrategia de despliegue.

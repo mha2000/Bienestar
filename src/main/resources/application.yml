@@ -1,0 +1,19 @@
+spring:
+  application:
+    name: bienestar
+  config:
+    # Lee el archivo .env de la carpeta desde la que se ejecuta. Las variables de entorno tienen prioridad.
+    import: "optional:file:.env[.properties]"
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5433}/${DB_NAME:bienestar}
+    username: ${DB_USER:bienestar}
+    password: ${DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
+logging:
+  structured:
+    format:
+      console: ecs
