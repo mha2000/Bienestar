@@ -13,7 +13,7 @@ Arquetipo para proyectos del Ministerio de Educación de Chile (Mineduc).
 
 ## Herramientas de desarrollo
 
-- Servidor de lenguaje Java para Claude Code (JDT.LS), sin Python: guía en `docs/jdtls.md` y lanzador en `herramientas/jdtls/jdtls.bat`. Se instala una vez por equipo.
+- Servidor de lenguaje Java para Claude Code (JDT.LS), sin Python: guía en `docs/jdtls.md`, lanzador en `herramientas/jdtls/jdtls.bat` e instalador en `herramientas/jdtls/instalar.ps1`. Se instala una vez por equipo.
 
 ## Stack
 

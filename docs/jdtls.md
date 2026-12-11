@@ -22,7 +22,30 @@ Esta guía instala JDT.LS en **Windows, sin Python** (la política del Mineduc n
 
 Ambas están en `https://download.eclipse.org/jdtls/milestones/<versión>/`. Usa siempre las versiones estables (*milestones*), no los *snapshots*.
 
-## Pasos (PowerShell)
+## Instalación con el script (recomendada)
+
+`herramientas\jdtls\instalar.ps1` hace los pasos 2 a 6 en el equipo donde se ejecuta: descarga, verifica el SHA-256, descomprime, cambia el lanzador y agrega al PATH. Repítelo en cada equipo donde uses Claude Code; no necesita administrador.
+
+1. Si vas a usar la 1.64.0, instala antes el JDK 25 (paso 1 de abajo).
+2. Cierra Claude Code.
+3. Desde la raíz del repositorio:
+
+```powershell
+.\herramientas\jdtls\instalar.ps1 -JavaHome 'C:\Program Files\Eclipse Adoptium\jdk-25…'
+```
+
+Para la 1.61.0 con el JDK 21 del proyecto:
+
+```powershell
+.\herramientas\jdtls\instalar.ps1 -Version 1.61.0
+```
+
+- **Sin repetir la descarga:** si ya descargaste el `.tar.gz` en otro equipo, cópialo y agrega `-Archivo <ruta>`. El script lo verifica igual.
+- **Al terminar:** abre una terminal nueva y activa el plugin (paso 7).
+- **Si Windows responde que la ejecución de scripts está deshabilitada:** no cambies la política por tu cuenta. Consulta a soporte, o sigue los pasos manuales.
+- **Si bajaste el repositorio como .zip en vez de clonarlo,** Windows puede marcar el script como descargado de internet y bloquearlo. Clónalo con Git.
+
+## Pasos manuales (PowerShell)
 
 ### 1. Solo para la 1.64.0: JDK 25 para el servidor
 
@@ -106,5 +129,5 @@ Al abrir el proyecto, JDT.LS crea `.project`, `.classpath`, `.settings/` y `.fac
 
 ## Actualizar o quitar
 
-- **Actualizar:** repite los pasos 2 a 4 con la nueva versión, verificando su SHA-256 contra el archivo `.sha256` publicado por Eclipse. Antes, revisa qué Java exige.
+- **Actualizar:** agrega la nueva versión a la tabla `$versiones` de `instalar.ps1` (nombre del archivo, SHA-256 del `.sha256` publicado por Eclipse y Java mínimo) y a la tabla de esta guía, en una rama con pull request. Luego ejecuta el script en cada equipo. Antes, revisa qué Java exige: la versión mínima está en los manifiestos de sus módulos.
 - **Quitar:** desinstala el plugin con `/plugin`, borra `%LOCALAPPDATA%\jdtls` y `%APPDATA%\jdtls`, y quita la entrada del PATH y la variable `JDTLS_JAVA_HOME`.
