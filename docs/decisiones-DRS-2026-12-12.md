@@ -1,6 +1,6 @@
 # Decisiones del 12-12-2026 sobre el DRS de Bienestar
 
-Respuestas y reglas que Mauricio definió el 12-12-2026 sobre las preguntas abiertas (sección 18) y las condiciones del Anexo D.8 del DRS v0.2. Todavía no están incorporadas en `DRS-Sistema-de-Bienestar-v0.2.md` ni en el `.docx`.
+Respuestas y reglas que Mauricio definió el 12-12-2026 sobre las preguntas abiertas (sección 18) y las condiciones del Anexo D.8 del DRS v0.2. Quedaron incorporadas en `DRS-Sistema-de-Bienestar-v0.2.md` (secciones 1, 5.2, 5.3, 6.1, RF-AFI-001, 10.6, 10.8, 18 y Anexo D.8), pero no en el `.docx`.
 
 La agrupación de reglas por proceso toma las RN de la tabla 6.1 y los flujos de la sección 5 del DRS que está en este repositorio (versión del 10-12-2026). Si la versión aprobada el 11-12-2026 cambió esas secciones, hay que contrastarla antes de pasar estas decisiones al DRS.
 
