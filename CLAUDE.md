@@ -91,6 +91,12 @@ Roles propuestos; confirma y anota el nombre en cada proyecto.
 - 11-12-2026 · D-P2-1: documentos adjuntos en disco (DOCUMENTOS_DIR) detrás de una interfaz; el almacenamiento de producción queda pendiente · Mauricio
 - 11-12-2026 · D-P2-2: adjuntos PDF, JPEG y PNG, detectados por su contenido, hasta 10 MB · Mauricio
 - 11-12-2026 · D-P2-4: documento.certificado se crea cuando se usen los certificados, no en E1 · Mauricio
+- 12-12-2026 · Respuestas a las preguntas abiertas y a las condiciones del Anexo D.8 del DRS, y reglas agrupadas por proceso, en docs/decisiones-DRS-2026-12-12.md; aún no se incorporan al DRS · Mauricio
+- 12-12-2026 · Afiliación: funcionarios a contrata o de planta, y jubilados que fueron funcionarios del Ministerio (con una marca si no estuvieron afiliados antes de jubilar); todos completan el formulario; aprueba la jefa de Bienestar, ya no el Consejo, y registra el perfil Beneficios · Mauricio
+- 12-12-2026 · Pasivo y Jubilado son la misma situación laboral y se unifican · Mauricio
+- 12-12-2026 · No puede haber boletas duplicadas; reemplaza a RN-009 · Mauricio
+- 12-12-2026 · El pago lo genera siempre Finanzas y lo envía al banco el jefe de Finanzas, con doble aprobación; reemplaza a RN-043 · Mauricio
+- 12-12-2026 · Por el momento, la misma persona del perfil Beneficios puede crear y aprobar una solicitud (excepción temporal a RN-033) · Mauricio
 
 ## Fuera de alcance
 
