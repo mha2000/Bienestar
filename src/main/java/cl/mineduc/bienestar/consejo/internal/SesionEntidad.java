@@ -88,6 +88,16 @@ class SesionEntidad {
         asistentes = (short) integrantes.stream().filter(IntegranteSesion::asistio).count();
     }
 
+    void asignarActa(long documentoId, Instant ahora, Long usuario) {
+        actaDocumentoId = documentoId;
+        tocar(ahora, usuario);
+    }
+
+    void aprobarActaEn(long sesionId, Instant ahora, Long usuario) {
+        aprobadaEnSesionId = sesionId;
+        tocar(ahora, usuario);
+    }
+
     private void tocar(Instant ahora, Long usuario) {
         actualizadoEn = ahora;
         actualizadoPor = usuario;
