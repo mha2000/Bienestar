@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragmentos :: cabeza('Perfil')}"></head>
+<body>
+<header th:replace="~{fragmentos :: encabezado}"></header>
+<nav class="ruta px-4 py-2" aria-label="Ruta">Estás en » <a th:href="@{/}">Inicio</a> » <a th:href="@{/perfiles}">Perfiles</a> »
+  <span th:text="${id == null} ? 'Nuevo perfil' : ${nombre}">Perfil</span></nav>
+
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-md-3 col-lg-2 border-end py-3">
+      <nav th:replace="~{fragmentos :: menu('perfiles')}"></nav>
+    </div>
+    <main class="col-md-9 col-lg-10 py-4 px-4"
+          th:with="editable=${id == null} ? ${#authorization.expression('hasAuthority(''PERMISO_ACC_C'')')} : ${#authorization.expression('hasAuthority(''PERMISO_ACC_M'')')}">
+      <h1 class="h3" th:text="${id == null} ? 'Nuevo perfil' : 'Perfil: ' + ${nombre}">Perfil</h1>
+
+      <div th:if="${mensaje}" class="alert alert-success alert-dismissible" role="status">
+        <i class="bi bi-check-circle" aria-hidden="true"></i> <span th:text="${mensaje}">Mensaje</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+      </div>
+      <div th:if="${errores != null and errores.containsKey('permisos')}" class="alert alert-danger" role="alert">
+        <i class="bi bi-exclamation-circle" aria-hidden="true"></i> <span th:text="${errores['permisos']}">Error</span>
+      </div>
+      <div th:unless="${editable}" class="alert alert-info" role="status">
+        <i class="bi bi-info-circle" aria-hidden="true"></i> Puede ver este perfil, pero no modificarlo.
+      </div>
+
+      <form th:action="${id == null} ? @{/perfiles} : @{/perfiles/{id}(id=${id})}" method="post">
+        <fieldset th:disabled="${!editable}">
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label for="nombre" class="form-label">Nombre</label>
+              <input type="text" id="nombre" name="nombre" maxlength="60" required class="form-control"
+                     th:value="${nombre}" th:readonly="${esAdministrador}" aria-describedby="error-nombre"
+                     th:classappend="${errores != null and errores.containsKey('nombre')} ? 'is-invalid'">
+              <div id="error-nombre" class="invalid-feedback" th:if="${errores != null and errores.containsKey('nombre')}"
+                   th:text="${errores['nombre']}">Error</div>
+            </div>
+            <div class="col-md-8">
+              <label for="descripcion" class="form-label">Descripción</label>
+              <input type="text" id="descripcion" name="descripcion" maxlength="200" class="form-control"
+                     th:value="${descripcion}" aria-describedby="error-descripcion"
+                     th:classappend="${errores != null and errores.containsKey('descripcion')} ? 'is-invalid'">
+              <div id="error-descripcion" class="invalid-feedback"
+                   th:if="${errores != null and errores.containsKey('descripcion')}" th:text="${errores['descripcion']}">Error</div>
+            </div>
+          </div>
+
+          <table class="table table-striped table-sm align-middle">
+            <caption>Permisos por módulo. Los cambios rigen desde el próximo ingreso de cada usuario.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Módulo</th>
+                <th scope="col" class="text-center">Ver</th><th scope="col" class="text-center">Crear</th>
+                <th scope="col" class="text-center">Modificar</th><th scope="col" class="text-center">Anular</th>
+                <th scope="col" class="text-center">Aprobar</th><th scope="col" class="text-center">Exportar</th>
+                <th scope="col">Alcance</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="modulo : ${modulos}">
+                <th scope="row" th:text="${modulo.codigo} + ' ' + ${modulo.nombre}">ACC Accesos</th>
+                <td class="text-center" th:each="accion : ${acciones}">
+                  <input type="checkbox" class="form-check-input" th:name="'permiso_' + ${modulo.codigo}"
+                         th:value="${accion.letra()}"
+                         th:checked="${letras[modulo.codigo] != null and #strings.contains(letras[modulo.codigo], '' + accion.letra())}"
+                         th:attr="aria-label=${accion.name().toLowerCase()} + ' en ' + ${modulo.nombre}">
+                </td>
+                <td>
+                  <select class="form-select form-select-sm" th:name="'alcance_' + ${modulo.codigo}"
+                          th:attr="aria-label='Alcance en ' + ${modulo.nombre}">
+                    <option value="T" th:selected="${alcances[modulo.codigo] == null or alcances[modulo.codigo] == 'T'}">Total</option>
+                    <option value="R" th:selected="${alcances[modulo.codigo] == 'R'}">Región</option>
+                    <option value="P" th:selected="${alcances[modulo.codigo] == 'P'}">Propio</option>
+                  </select>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </fieldset>
+
+        <div class="d-flex justify-content-end gap-2">
+          <a th:href="@{/perfiles}" class="btn btn-outline-secondary">Cerrar</a>
+          <button th:if="${editable}" type="submit" class="btn btn-primary"><i class="bi bi-check-lg" aria-hidden="true"></i> Guardar</button>
+        </div>
+      </form>
+    </main>
+  </div>
+</div>
+
+<footer th:replace="~{fragmentos :: pie}"></footer>
+<th:block th:replace="~{fragmentos :: scripts}"></th:block>
+<th:block th:replace="~{fragmentos :: avisoSesion}"></th:block>
+</body>
+</html>
