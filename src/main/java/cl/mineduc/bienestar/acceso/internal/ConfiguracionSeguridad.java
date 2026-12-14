@@ -4,6 +4,7 @@ import static cl.mineduc.bienestar.acceso.internal.ManejadoresIngreso.PARAMETRO_
 import static cl.mineduc.bienestar.acceso.internal.ManejadoresIngreso.PARAMETRO_USUARIO;
 import static cl.mineduc.bienestar.acceso.internal.ManejadoresIngreso.RUTA_INGRESO;
 
+import cl.mineduc.bienestar.acceso.Permiso;
 import java.time.Clock;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -45,6 +46,9 @@ class ConfiguracionSeguridad {
                 .authorizeHttpRequests(solicitudes -> solicitudes
                         .requestMatchers(RUTA_INGRESO, "/error", "/css/**", "/img/**", "/js/**", "/webjars/**",
                                 "/favicon.ico").permitAll()
+                        // P-01: ver usuarios y perfiles exige VER en ACC; cada acción se valida además en su método
+                        .requestMatchers("/usuarios", "/usuarios/**", "/perfiles", "/perfiles/**")
+                        .hasAuthority(Permiso.VER.autorizacion("ACC"))
                         .anyRequest().authenticated())
                 .formLogin(ingreso -> ingreso
                         .loginPage(RUTA_INGRESO)

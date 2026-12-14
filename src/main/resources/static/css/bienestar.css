@@ -38,6 +38,19 @@ main {
   color: var(--mineduc-azul);
 }
 
+.menu-lateral .list-group-item.active {
+  background: var(--mineduc-azul);
+  border-color: var(--mineduc-azul);
+}
+
+.menu-lateral .list-group-titulo {
+  color: #495057;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  padding-top: 1rem;
+}
+
 .tarjeta-ingreso {
   max-width: 380px;
 }

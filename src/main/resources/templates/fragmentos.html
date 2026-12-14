@@ -30,6 +30,24 @@
   Estás en » <a th:href="@{/}">Inicio</a> » <span th:text="${actual}">Pantalla</span>
 </nav>
 
+<!-- Menú lateral (RF-ACC-001): solo las pantallas construidas que el usuario puede ver (permiso V) -->
+<nav th:fragment="menu(actual)" class="menu-lateral" aria-label="Menú principal">
+  <div class="list-group list-group-flush">
+    <a th:href="@{/}" class="list-group-item list-group-item-action"
+       th:classappend="${actual == 'inicio'} ? 'active'" th:attr="aria-current=${actual == 'inicio'} ? 'page' : null">
+      <i class="bi bi-house" aria-hidden="true"></i> Inicio</a>
+    <th:block sec:authorize="hasAuthority('PERMISO_ACC_V')">
+      <div class="list-group-item list-group-titulo">Administración</div>
+      <a th:href="@{/usuarios}" class="list-group-item list-group-item-action"
+         th:classappend="${actual == 'usuarios'} ? 'active'" th:attr="aria-current=${actual == 'usuarios'} ? 'page' : null">
+        <i class="bi bi-people" aria-hidden="true"></i> Usuarios</a>
+      <a th:href="@{/perfiles}" class="list-group-item list-group-item-action"
+         th:classappend="${actual == 'perfiles'} ? 'active'" th:attr="aria-current=${actual == 'perfiles'} ? 'page' : null">
+        <i class="bi bi-shield-lock" aria-hidden="true"></i> Perfiles</a>
+    </th:block>
+  </div>
+</nav>
+
 <footer th:fragment="pie" class="pie px-4 py-3 mt-4">
   Ministerio de Educación · Gobierno de Chile · Sistema de Bienestar
 </footer>

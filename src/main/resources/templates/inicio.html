@@ -5,17 +5,24 @@
 <header th:replace="~{fragmentos :: encabezado}"></header>
 <nav class="ruta px-4 py-2" aria-label="Ruta">Estás en » Inicio</nav>
 
-<main class="container py-4">
-  <div th:if="${claveCambiada}" class="alert alert-success alert-dismissible" role="alert">
-    <i class="bi bi-check-circle" aria-hidden="true"></i> Su contraseña fue cambiada.
-    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-md-3 col-lg-2 border-end py-3">
+      <nav th:replace="~{fragmentos :: menu('inicio')}"></nav>
+    </div>
+    <main class="col-md-9 col-lg-10 py-4 px-4">
+      <div th:if="${claveCambiada}" class="alert alert-success alert-dismissible" role="alert">
+        <i class="bi bi-check-circle" aria-hidden="true"></i> Su contraseña fue cambiada.
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+      </div>
+      <h1 class="h3">Bienvenido(a), <span sec:authentication="principal.nombre">Nombre del usuario</span>.</h1>
+      <div class="alert alert-info mt-3" role="status">
+        <i class="bi bi-info-circle" aria-hidden="true"></i>
+        Use el menú para ir a los módulos de su perfil. Los demás módulos se agregarán a medida que estén disponibles.
+      </div>
+    </main>
   </div>
-  <h1 class="h3">Bienvenido(a), <span sec:authentication="principal.nombre">Nombre del usuario</span>.</h1>
-  <div class="alert alert-info mt-3" role="status">
-    <i class="bi bi-info-circle" aria-hidden="true"></i>
-    Los módulos de su perfil estarán disponibles en una próxima versión.
-  </div>
-</main>
+</div>
 
 <footer th:replace="~{fragmentos :: pie}"></footer>
 <th:block th:replace="~{fragmentos :: scripts}"></th:block>
