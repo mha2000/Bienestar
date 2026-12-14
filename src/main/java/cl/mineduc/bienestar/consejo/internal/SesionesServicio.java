@@ -43,11 +43,14 @@ class SesionesServicio {
     }
 
     private final SesionRepositorio repositorio;
+    private final AcuerdoRepositorio acuerdos;
     private final Auditoria auditoria;
     private final ObjectProvider<UsuarioActual> usuarioActual;
 
-    SesionesServicio(SesionRepositorio repositorio, Auditoria auditoria, ObjectProvider<UsuarioActual> usuarioActual) {
+    SesionesServicio(SesionRepositorio repositorio, AcuerdoRepositorio acuerdos, Auditoria auditoria,
+            ObjectProvider<UsuarioActual> usuarioActual) {
         this.repositorio = repositorio;
+        this.acuerdos = acuerdos;
         this.auditoria = auditoria;
         this.usuarioActual = usuarioActual;
     }
@@ -67,6 +70,11 @@ class SesionesServicio {
         SesionEntidad sesion = sesion(id);
         List<IntegranteSesion> integrantes = validar(formulario);
         int numero = numero(formulario, id);
+        long asistentes = integrantes.stream().filter(IntegranteSesion::asistio).count();
+        if (!Quorum.tiene(integrantes.size(), (int) asistentes) && acuerdos.countBySesionId(id) > 0) {
+            // S-2: los acuerdos ya adoptados exigen que la sesión conserve el quórum
+            throw new ConsejoInvalidoException("integrantes", "La sesión tiene acuerdos y no puede quedar sin quórum");
+        }
         Map<String, Object> antes = sesion.valores();
         sesion.actualizar(numero, formulario.fecha(), formulario.tipo(), integrantes, ahora(), usuario());
         repositorio.saveAndFlush(sesion);
