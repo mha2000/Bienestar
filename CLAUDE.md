@@ -104,7 +104,7 @@ Roles propuestos; confirma y anota el nombre en cada proyecto.
 - 14-12-2026 · Se aprueban los cambios del 12-12-2026 al DRS; el .md y el .docx quedan al día · Mauricio
 - 14-12-2026 · Perfiles del MVP: Supervisor pasa a Jefatura de Bienestar, Registro y validación a Beneficios (también para el apoyo) y Contador a Finanzas; se agrega Jefe de Finanzas (sección 4 del DRS y matriz de permisos 0.3) · Mauricio
 - 14-12-2026 · Las dos aprobaciones de cada pago son de la Jefatura de Bienestar y del Jefe de Finanzas (RN-054) · Mauricio
-- 14-12-2026 · Los PDF del sistema (comprobantes, liquidación, comprobante de egreso y certificados) se generan con la API PDF del Mineduc, https://webdockerdesa.mineduc.cl/api-pdf/swagger-ui.html en desarrollo, accesible desde el PC de desarrollo local; producción tiene su propia URL. La URL se configura por ambiente, nunca fija en el código. Se registra una plantilla HTML por sistema y nombre (POST /pdf) y se genera con POST /pdf/generar (JSON) o /pdf/obtener-pdf (el PDF) (INT-14) · Mauricio
+- 14-12-2026 · Los PDF del sistema (comprobantes, liquidación, comprobante de egreso y certificados) se generan con la API PDF del Mineduc, https://webdockerdesa.mineduc.cl/api-pdf/swagger-ui.html en desarrollo, accesible desde el PC de desarrollo local y usada también por QA; producción tiene su propia URL. La URL se configura por ambiente, nunca fija en el código. Se registra una plantilla HTML por sistema y nombre (POST /pdf) y se genera con POST /pdf/generar (JSON) o /pdf/obtener-pdf (el PDF) (INT-14) · Mauricio
 
 ## Fuera de alcance
 
@@ -131,4 +131,4 @@ Roles propuestos; confirma y anota el nombre en cada proyecto.
 - Pantalla de consulta de la auditoría y quién puede verla.
 - Plazos de conservación de eventos de auditoría y documentos (Ley 21.719).
 - Qué cuenta como «interés» en RN-057: registros propios, de sus cargas o de parientes declarados.
-- API PDF (INT-14): URL de producción (existe, falta entregarla) y cuál usa QA, autenticación (la documentación no declara ninguna), sintaxis de las plantillas y de los parámetros, quién registra y versiona las plantillas, límites y tiempos de respuesta, y qué hacer si no responde.
+- API PDF (INT-14): URL de producción (existe, falta entregarla), autenticación (la documentación no declara ninguna), sintaxis de las plantillas y de los parámetros, quién registra y versiona las plantillas, límites y tiempos de respuesta, y qué hacer si no responde.
