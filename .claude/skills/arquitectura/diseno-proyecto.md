@@ -64,7 +64,7 @@ Fuera del MVP: prestamo, seguro, convenio, salacuna y conciliacion.
 - [SUGERIDO] Las cargas de archivos son idempotentes por huella del archivo.
 - [SUGERIDO] Bloqueo optimista por campo `version`.
 
-Integraciones del MVP: correo (INT-03), aportes (INT-04), banco (INT-05), cartola del banco para confirmar pagos (INT-10) y Google reCAPTCHA v3 (INT-13). Detalle en la sección 12 del DRS.
+Integraciones del MVP: correo (INT-03), aportes (INT-04), banco (INT-05), cartola del banco para confirmar pagos (INT-10) Google reCAPTCHA v3 (INT-13) y la API PDF del Mineduc para generar los PDF desde plantillas HTML (INT-14). Detalle en la sección 12 del DRS.
 
 ## 4. Ingreso y autorización
 

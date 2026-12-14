@@ -229,6 +229,7 @@ En el MVP todo intercambio de datos de negocio es por archivos; los formatos exa
 | INT-11 | Contabilidad SUSESO | Salida y carga de mayor | Por definir | Código contable, monto, fecha | Fase 3 |
 | INT-12 | SIGFE | Consulta de ejecución | Archivo [SUPUESTO] por la regla de archivos | Compromisos y órdenes de compra | Fase 4 |
 | INT-13 | Google reCAPTCHA v3 | Consulta | API HTTPS del servicio | Token de verificación y puntaje | MVP |
+| INT-14 | API PDF del Mineduc (api-pdf) | Consulta | API REST HTTPS con JSON; plantillas HTML registradas por sistema y nombre | Sistema, nombre y versión de la plantilla y parámetros; devuelve el PDF | MVP (14-12-2026) |
 
 ## 8. Fuera de alcance
 

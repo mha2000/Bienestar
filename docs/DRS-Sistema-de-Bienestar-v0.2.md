@@ -19,7 +19,7 @@ Dec 10, 2026 · @Mauricio
 | 0.1 | 10-12-2026 | Primera versión a partir de los insumos de 2022, las maquetas y las respuestas del 10-12-2026 |
 | 0.2 | 10-12-2026 | Campos DBF aclarados, desafiliación y módulo Consejo (AUD-03 y AUD-04), comprobante de egreso, auditoría (Anexo D), exclusiones para la segunda parte (Anexo E) y alineación con CLAUDE.md |
 | 0.2 + cambios del 12-12-2026 | 12-12-2026 | Respuestas del 12-12-2026: preguntas de la sección 18 y condiciones del Anexo D.8; reglas de afiliación (RN-049 y RN-050) y nuevas RN-051 a RN-057; cambios en RN-009, RN-026, RN-033 y RN-043; flujos PR-02 y PR-03; catálogos de 10.8; campo nuevo en afiliado.afiliado; RF-AFI-001. Aprobado por Mauricio el 14-12-2026. Detalle en docs/decisiones-DRS-2026-12-12.md |
-| 0.2 + cambios del 14-12-2026 | 14-12-2026 | Perfiles del MVP (sección 4): Supervisor pasa a Jefatura de Bienestar, Registro y validación a Beneficios y Contador a Finanzas; nuevo perfil Jefe de Finanzas; doble aprobación de pagos por la Jefatura de Bienestar y el Jefe de Finanzas (RN-054); objetivos de respaldo (RNF-015). Aprobado por Mauricio el 14-12-2026. El .docx quedó al día con el .md el mismo día |
+| 0.2 + cambios del 14-12-2026 | 14-12-2026 | Perfiles del MVP (sección 4): Supervisor pasa a Jefatura de Bienestar, Registro y validación a Beneficios y Contador a Finanzas; nuevo perfil Jefe de Finanzas; doble aprobación de pagos por la Jefatura de Bienestar y el Jefe de Finanzas (RN-054); objetivos de respaldo (RNF-015); los PDF del sistema se generan con la API PDF del Mineduc (INT-14). Aprobado por Mauricio el 14-12-2026. El .docx quedó al día con el .md el mismo día |
 
 **Marcas usadas.** \[SUPUESTO\]: se asume por falta de dato y se justifica. \[SUGERIDO\]: no está en los insumos y requiere validación. PA-nn: pregunta abierta de la sección 18.
 
@@ -1594,6 +1594,7 @@ En el MVP todo intercambio de datos de negocio es por archivos; los formatos exa
 | INT-11 | Contabilidad SUSESO | Salida y carga de mayor | Por definir | Código contable, monto, fecha | Fase 3 |
 | INT-12 | SIGFE | Consulta de ejecución | Archivo \[SUPUESTO\] por la regla de archivos | Compromisos y órdenes de compra | Fase 4 |
 | INT-13 | Google reCAPTCHA v3 | Consulta | API HTTPS del servicio | Token de verificación y puntaje | MVP |
+| INT-14 | API PDF del Mineduc (api-pdf) | Consulta | API REST HTTPS con JSON; plantillas HTML registradas por sistema y nombre | Sistema, nombre y versión de la plantilla y parámetros; devuelve el PDF | MVP (14-12-2026) |
 
 Reglas comunes \[SUGERIDO\]: validar estructura antes de procesar, rechazar archivos repetidos, informar errores por fila, conservar el archivo original y registrar usuario y fecha. SIGPER no se integra: los datos de afiliados y cargas son independientes.
 
