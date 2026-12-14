@@ -16,6 +16,9 @@ Java 21, Maven 3.9 y Docker en ejecución.
 5. Ingrese con `ADMIN_LOGIN` y la clave temporal: el sistema pide cambiarla. El primer Administrador se crea
    una sola vez, cuando no existe ninguno.
 
+Para crear usuarios, el sistema envía la contraseña temporal por correo: defina `MAIL_HOST` y `MAIL_PORT` del servidor
+de correo de prueba local en `.env`.
+
 Sin claves de reCAPTCHA v3 para localhost, use el modo simulado (solo desarrollo): `RECAPTCHA_MODO_SIMULADO=true`
 en `.env` y ejecute con el perfil local: `mvn spring-boot:run -Dspring-boot.run.profiles=local`. Con otro perfil la
 aplicación no parte en modo simulado.

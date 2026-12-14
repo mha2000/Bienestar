@@ -155,10 +155,10 @@ erDiagram
 | persona.persona | rut? varchar(12), nombres varchar(100), apellido_paterno? varchar(60), apellido_materno? varchar(60), nombre_origen? varchar(254), fecha_nacimiento? date, sexo? char(1), correo_personal? varchar(150), correo_institucional? varchar(150) | UK rut; CHECK sexo F o M; índice por apellidos y nombres |
 | persona.direccion | persona_id →persona, tipo varchar(10), calle? varchar(254), comuna_id? →comuna, telefono? varchar(140) | CHECK tipo PARTICULAR o LABORAL |
 | persona.contacto | persona_id →persona, nombre varchar(150), correo? varchar(150), telefono? varchar(20) | - |
-| acceso.usuario | persona_id? →persona, login varchar(60), clave_hash? varchar(100), intentos_fallidos smallint, bloqueado_hasta? timestamptz, debe_cambiar_clave boolean, run? varchar(12), nombre varchar(150), cargo? varchar(100), region_id? →region, activo boolean, aprobado_en? timestamptz, aprobado_por? →usuario | UK login; UK run; CHECK intentos_fallidos >= 0. clave_hash nulo hasta que se define la contraseña |
+| acceso.usuario | persona_id? →persona, login varchar(60), clave_hash? varchar(100), intentos_fallidos smallint, bloqueado_hasta? timestamptz, debe_cambiar_clave boolean, run? varchar(12), nombre varchar(150), cargo? varchar(100), region_id? →region, activo boolean, aprobado_en? timestamptz, aprobado_por? →usuario | UK login; UK run; CHECK intentos_fallidos >= 0. clave_hash nulo hasta que se define la contraseña. run guarda el RUT de la persona del usuario (A-5) |
 | acceso.perfil | nombre varchar(60), descripcion? varchar(200) | UK nombre |
 | acceso.modulo | codigo varchar(3) PK, nombre varchar(80) | Semilla |
-| acceso.perfil_permiso | perfil_id →perfil, modulo_codigo →modulo, crear, consultar, modificar, eliminar boolean | PK (perfil_id, modulo_codigo) |
+| acceso.perfil_permiso | perfil_id →perfil, modulo_codigo →modulo, crear, consultar, modificar, eliminar, aprobar, exportar boolean, alcance char(1) | PK (perfil_id, modulo_codigo); CHECK alcance T, R o P (D-P4-1) |
 | acceso.usuario_perfil | usuario_id →usuario, perfil_id →perfil | PK (usuario_id, perfil_id) |
 | auditoria.evento | ocurrido_en timestamptz, usuario_id? bigint, modulo varchar(20), entidad varchar(60), entidad_id? bigint, accion varchar(20), antes? jsonb, despues? jsonb | Solo inserción; índices (entidad, entidad_id) y ocurrido_en |
 | documento.documento | tipo varchar(30), nombre varchar(200), mime varchar(80), tamano bigint, huella char(64), ruta varchar(300), entidad varchar(60), entidad_id bigint | Índice (entidad, entidad_id) |
