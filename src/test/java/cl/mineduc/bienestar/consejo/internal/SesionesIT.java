@@ -128,6 +128,8 @@ class SesionesIT {
         assertThat(antes).containsEntry("numero", 1).containsEntry("asistentes", 2);
         assertThat(eventos.get(1).despues()).containsEntry("numero", 2).containsEntry("asistentes", 3);
 
+        sesiones.actualizar(id, formulario(anio, null, 4, 3));
+        assertThat(sesiones.buscar(id).numero()).as("sin número conserva el actual").isEqualTo(2);
         long otra = sesiones.crear(formulario(anio, 1, 3, 2));
         assertThatThrownBy(() -> sesiones.actualizar(otra, formulario(anio, 2, 3, 2)))
                 .hasMessage("Ya existe la sesión N.º 2 de " + anio);

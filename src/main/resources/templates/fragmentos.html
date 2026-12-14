@@ -36,6 +36,12 @@
     <a th:href="@{/}" class="list-group-item list-group-item-action"
        th:classappend="${actual == 'inicio'} ? 'active'" th:attr="aria-current=${actual == 'inicio'} ? 'page' : null">
       <i class="bi bi-house" aria-hidden="true"></i> Inicio</a>
+    <th:block sec:authorize="hasAuthority('PERMISO_CSJ_V')">
+      <div class="list-group-item list-group-titulo">Consejo</div>
+      <a th:href="@{/consejo/sesiones}" class="list-group-item list-group-item-action"
+         th:classappend="${actual == 'consejo'} ? 'active'" th:attr="aria-current=${actual == 'consejo'} ? 'page' : null">
+        <i class="bi bi-journal-text" aria-hidden="true"></i> Sesiones y acuerdos</a>
+    </th:block>
     <th:block sec:authorize="hasAuthority('PERMISO_ACC_V')">
       <div class="list-group-item list-group-titulo">Administración</div>
       <a th:href="@{/usuarios}" class="list-group-item list-group-item-action"

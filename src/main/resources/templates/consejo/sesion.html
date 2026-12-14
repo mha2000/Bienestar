@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragmentos :: cabeza('Sesión del Consejo')}"></head>
+<body>
+<header th:replace="~{fragmentos :: encabezado}"></header>
+<nav class="ruta px-4 py-2" aria-label="Ruta">Estás en » <a th:href="@{/}">Inicio</a> » <a th:href="@{/consejo/sesiones}">Consejo</a> »
+  <span th:text="${id == null} ? 'Nueva sesión' : 'Sesión ' + ${sesion.nombreCorto()}">Sesión</span></nav>
+
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-md-3 col-lg-2 border-end py-3">
+      <nav th:replace="~{fragmentos :: menu('consejo')}"></nav>
+    </div>
+    <main class="col-md-9 col-lg-10 py-4 px-4"
+          th:with="editable=${id == null} ? ${#authorization.expression('hasAuthority(''PERMISO_CSJ_C'')')} : ${#authorization.expression('hasAuthority(''PERMISO_CSJ_M'')')},
+                   modifica=${#authorization.expression('hasAuthority(''PERMISO_CSJ_M'')')},
+                   e=${errores != null ? errores : {:}}">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <h1 class="h3" th:text="${id == null} ? 'Nueva sesión' : 'Sesión N.º ' + ${sesion.numero} + ' de ' + ${sesion.anio} + ' · ' + ${sesion.tipo.nombre()}">Sesión</h1>
+        <span th:if="${id != null}" class="badge fs-6"
+              th:text="'Acta: ' + (${sesion.aprobadaEnSesionId != null} ? 'Aprobada' : (${sesion.actaDocumentoId != null} ? 'Pendiente de aprobación' : 'Sin acta'))"
+              th:classappend="${sesion.aprobadaEnSesionId != null} ? 'text-bg-success' : (${sesion.actaDocumentoId != null} ? 'text-bg-warning' : 'text-bg-secondary')">Acta</span>
+      </div>
+
+      <div th:if="${mensaje}" class="alert alert-success alert-dismissible" role="status">
+        <i class="bi bi-check-circle" aria-hidden="true"></i> <span th:text="${mensaje}">Mensaje</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+      </div>
+      <div th:if="${error}" class="alert alert-danger" role="alert">
+        <i class="bi bi-exclamation-circle" aria-hidden="true"></i> <span th:text="${error}">Error</span>
+      </div>
+      <div th:unless="${editable}" class="alert alert-info" role="status">
+        <i class="bi bi-info-circle" aria-hidden="true"></i> Puede ver esta sesión, pero no modificarla.
+      </div>
+
+      <form th:action="${id == null} ? @{/consejo/sesiones} : @{/consejo/sesiones/{id}(id=${id})}" method="post">
+        <fieldset th:disabled="${!editable}">
+          <h2 class="h5 mt-3">Datos</h2>
+          <div class="row g-3">
+            <div class="col-md-3">
+              <label for="fecha" class="form-label">Fecha</label>
+              <input type="date" id="fecha" name="fecha" class="form-control" required th:value="${datos['fecha']}"
+                     aria-describedby="error-fecha" th:classappend="${e.containsKey('fecha')} ? 'is-invalid'">
+              <div id="error-fecha" class="invalid-feedback" th:if="${e.containsKey('fecha')}" th:text="${e['fecha']}">Error</div>
+            </div>
+            <div class="col-md-2">
+              <label for="numero" class="form-label">Número</label>
+              <input type="number" id="numero" name="numero" min="1" class="form-control" th:value="${datos['numero']}"
+                     aria-describedby="ayuda-numero error-numero" th:classappend="${e.containsKey('numero')} ? 'is-invalid'">
+              <div id="ayuda-numero" class="form-text">Único en el año de la fecha.</div>
+              <div id="error-numero" class="invalid-feedback" th:if="${e.containsKey('numero')}" th:text="${e['numero']}">Error</div>
+            </div>
+            <div class="col-md-3">
+              <label for="tipo" class="form-label">Tipo</label>
+              <select id="tipo" name="tipo" class="form-select" required aria-describedby="error-tipo"
+                      th:classappend="${e.containsKey('tipo')} ? 'is-invalid'">
+                <option th:each="t : ${tipos}" th:value="${t.name()}" th:text="${t.nombre()}"
+                        th:selected="${datos['tipo'] == t.name()}">Ordinaria</option>
+              </select>
+              <div id="error-tipo" class="invalid-feedback" th:if="${e.containsKey('tipo')}" th:text="${e['tipo']}">Error</div>
+            </div>
+          </div>
+
+          <h2 class="h5 mt-4">Integrantes y asistencia
+            <small th:if="${id != null}" class="text-body-secondary fs-6"
+                   th:text="'(' + ${sesion.asistentes} + ' de ' + ${sesion.cantidadIntegrantes} + ' · ' + (${sesion.quorum} ? 'Con quórum' : 'Sin quórum') + ')'">(3 de 5)</small></h2>
+          <p class="form-text mt-0" th:if="${id == null}">Se proponen los integrantes de la sesión anterior; marque quién asistió.</p>
+          <div id="error-integrantes" class="alert alert-danger py-2" role="alert" th:if="${e.containsKey('integrantes')}"
+               th:text="${e['integrantes']}">Error</div>
+          <table class="table align-middle" id="tabla-integrantes" aria-describedby="error-integrantes">
+            <thead>
+              <tr>
+                <th scope="col">Nombre</th>
+                <th scope="col">Representación</th>
+                <th scope="col" class="text-center">Asistió</th>
+                <th scope="col" class="text-center" th:if="${editable}"><span class="visually-hidden">Quitar</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="fila, st : ${integrantes}" class="fila-integrante">
+                <td><input type="text" class="form-control" maxlength="120" th:name="'integrantes[' + ${st.index} + '].nombre'"
+                           th:value="${fila.nombre}" th:attr="aria-label='Nombre del integrante ' + ${st.count}"></td>
+                <td><input type="text" class="form-control" maxlength="80" th:name="'integrantes[' + ${st.index} + '].representacion'"
+                           th:value="${fila.representacion}" th:attr="aria-label='Representación del integrante ' + ${st.count}"></td>
+                <td class="text-center"><input type="checkbox" class="form-check-input" value="si"
+                           th:name="'integrantes[' + ${st.index} + '].asistio'" th:checked="${fila.asistio}"
+                           th:attr="aria-label='Asistió el integrante ' + ${st.count}"></td>
+                <td class="text-center" th:if="${editable}">
+                  <button type="button" class="btn btn-link text-danger p-0 quitar-integrante" title="Quitar">
+                    <i class="bi bi-x-lg" aria-hidden="true"></i><span class="visually-hidden">Quitar integrante</span></button></td>
+              </tr>
+            </tbody>
+          </table>
+          <button type="button" th:if="${editable}" id="agregar-integrante" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> Agregar integrante</button>
+          <p class="form-text" th:if="${editable}">Para quitar un integrante sin JavaScript, borre su nombre y su representación.</p>
+        </fieldset>
+
+        <div class="d-flex justify-content-end gap-2 mt-3">
+          <a th:href="@{/consejo/sesiones}" class="btn btn-outline-secondary">Cerrar</a>
+          <button th:if="${editable}" type="submit" class="btn btn-primary"><i class="bi bi-check-lg" aria-hidden="true"></i> Guardar</button>
+        </div>
+      </form>
+
+      <th:block th:if="${id != null}">
+        <section id="acta" class="border-top mt-4 pt-3" aria-labelledby="titulo-acta">
+          <h2 class="h5" id="titulo-acta">Acta firmada</h2>
+          <div th:if="${errorActa}" class="alert alert-danger" role="alert">
+            <i class="bi bi-exclamation-circle" aria-hidden="true"></i> <span th:text="${errorActa}">Error</span>
+          </div>
+          <p th:if="${acta == null}">La sesión no tiene acta adjunta.</p>
+          <p th:if="${acta != null}">
+            <i class="bi bi-file-earmark-text" aria-hidden="true"></i>
+            <span th:text="${acta.nombre} + ' (' + ${acta.tamano / 1024 + 1} + ' KB)'">acta.pdf (240 KB)</span>
+            <a th:href="@{/consejo/sesiones/{id}/acta(id=${id})}" class="ms-2"><i class="bi bi-download" aria-hidden="true"></i> Descargar</a>
+          </p>
+          <form th:if="${modifica}" th:action="@{/consejo/sesiones/{id}/acta(id=${id})}" method="post" enctype="multipart/form-data"
+                class="row g-2 align-items-end mb-3"
+                th:attr="data-confirmar=${acta != null} ? 'El acta actual se reemplaza por el archivo nuevo; la anterior queda como eliminada.' : null">
+            <div class="col-md-6">
+              <label for="archivo" class="form-label" th:text="${acta == null} ? 'Adjuntar acta (PDF, JPEG o PNG, hasta 10 MB)' : 'Reemplazar acta (PDF, JPEG o PNG, hasta 10 MB)'">Adjuntar acta</label>
+              <input type="file" id="archivo" name="archivo" class="form-control" accept=".pdf,.jpg,.jpeg,.png" required>
+            </div>
+            <div class="col-md-3">
+              <button type="submit" class="btn btn-outline-primary"><i class="bi bi-upload" aria-hidden="true"></i>
+                <span th:text="${acta == null} ? 'Adjuntar' : 'Reemplazar'">Adjuntar</span></button>
+            </div>
+          </form>
+          <p th:if="${aprobadaEn != null}">
+            <i class="bi bi-check2-circle text-success" aria-hidden="true"></i>
+            Acta aprobada en la <a th:href="@{/consejo/sesiones/{s}(s=${aprobadaEn.id})}" th:text="'sesión ' + ${aprobadaEn.nombreCorto()}">sesión 2/2026</a>
+            <span th:text="'(' + ${#temporals.format(aprobadaEn.fecha, 'dd-MM-yyyy')} + ')'">(10-12-2026)</span>.
+          </p>
+          <form th:if="${modifica and acta != null}" th:action="@{/consejo/sesiones/{id}/aprobacion(id=${id})}" method="post"
+                class="row g-2 align-items-end">
+            <div class="col-md-6">
+              <label for="aprobadaEn" class="form-label">Aprobada en</label>
+              <select id="aprobadaEn" name="aprobadaEn" class="form-select" required>
+                <option value="" th:if="${aprobadaEn == null}">Elija la sesión posterior</option>
+                <option th:each="o : ${opcionesAprobacion}" th:value="${o.id}" th:text="${o.nombre}"
+                        th:selected="${sesion.aprobadaEnSesionId == o.id}">Sesión 2/2026</option>
+              </select>
+              <div class="form-text" th:if="${#lists.isEmpty(opcionesAprobacion)}">Aún no hay una sesión posterior con quórum.</div>
+            </div>
+            <div class="col-md-3">
+              <button type="submit" class="btn btn-outline-primary" th:disabled="${#lists.isEmpty(opcionesAprobacion)}">
+                <i class="bi bi-check2-square" aria-hidden="true"></i> Registrar aprobación</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="border-top mt-4 pt-3" aria-labelledby="titulo-acuerdos">
+          <div class="d-flex justify-content-between align-items-center">
+            <h2 class="h5" id="titulo-acuerdos">Acuerdos</h2>
+            <th:block sec:authorize="hasAuthority('PERMISO_CSJ_C')">
+              <a th:if="${sesion.quorum}" th:href="@{/consejo/sesiones/{id}/acuerdos/nuevo(id=${id})}" class="btn btn-primary btn-sm">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i> Nuevo acuerdo</a>
+              <span th:unless="${sesion.quorum}" class="text-body-secondary">
+                <button type="button" class="btn btn-primary btn-sm" disabled aria-describedby="sin-quorum">
+                  <i class="bi bi-plus-lg" aria-hidden="true"></i> Nuevo acuerdo</button>
+                <span id="sin-quorum" class="ms-2">La sesión no tiene quórum</span></span>
+            </th:block>
+          </div>
+          <table class="table table-striped align-middle mt-2">
+            <thead>
+              <tr><th scope="col">N.º</th><th scope="col">Materia</th><th scope="col">Texto</th><th scope="col">Enlaces</th></tr>
+            </thead>
+            <tbody>
+              <tr th:each="a : ${acuerdos}">
+                <td><a th:href="@{/consejo/acuerdos/{a}(a=${a.id})}" th:text="${a.numero}">1</a></td>
+                <td th:text="${a.materia}">Materia</td>
+                <td th:text="${#strings.abbreviate(a.texto, 80)}">Texto</td>
+                <td th:text="${enlaces.get(a.id)}">0</td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(acuerdos)}"><td colspan="4">La sesión no tiene acuerdos.</td></tr>
+            </tbody>
+          </table>
+        </section>
+      </th:block>
+    </main>
+  </div>
+</div>
+
+<footer th:replace="~{fragmentos :: pie}"></footer>
+<th:block th:replace="~{fragmentos :: scripts}"></th:block>
+<th:block th:replace="~{fragmentos :: confirmacion}"></th:block>
+<th:block th:replace="~{fragmentos :: avisoSesion}"></th:block>
+<script th:src="@{/js/sesion-consejo.js}"></script>
+</body>
+</html>

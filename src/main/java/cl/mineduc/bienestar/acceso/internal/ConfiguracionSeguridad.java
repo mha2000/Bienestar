@@ -49,6 +49,9 @@ class ConfiguracionSeguridad {
                         // P-01: ver usuarios y perfiles exige VER en ACC; cada acción se valida además en su método
                         .requestMatchers("/usuarios", "/usuarios/**", "/perfiles", "/perfiles/**")
                         .hasAuthority(Permiso.VER.autorizacion("ACC"))
+                        // P-03: el Consejo exige VER en CSJ; cada acción se valida además en su método
+                        .requestMatchers("/consejo", "/consejo/**")
+                        .hasAuthority(Permiso.VER.autorizacion("CSJ"))
                         .anyRequest().authenticated())
                 .formLogin(ingreso -> ingreso
                         .loginPage(RUTA_INGRESO)

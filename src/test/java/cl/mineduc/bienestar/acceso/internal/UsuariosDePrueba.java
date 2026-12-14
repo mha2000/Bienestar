@@ -4,6 +4,7 @@ import jakarta.servlet.http.Cookie;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.concurrent.ThreadLocalRandom;
+import org.springframework.context.ApplicationContext;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
@@ -78,6 +79,17 @@ public final class UsuariosDePrueba {
     public void terminarBloqueo(UsuarioEntidad usuario) {
         jdbc.update("update acceso.usuario set bloqueado_hasta = now() - interval '1 second' where id = ?",
                 usuario.getId());
+    }
+
+    /**
+     * Ingresa con un usuario nuevo del perfil indicado y devuelve la cookie de su sesión. Lo usan las pruebas de
+     * pantallas de otros módulos, que no ven los repositorios de acceso.
+     */
+    public static Cookie ingresarComo(ApplicationContext contexto, MockMvc mvc, String perfil) throws Exception {
+        UsuariosDePrueba usuarios = new UsuariosDePrueba(contexto.getBean(UsuarioRepositorio.class),
+                contexto.getBean(PerfilRepositorio.class), contexto.getBean(PasswordEncoder.class),
+                contexto.getBean(TransactionTemplate.class), contexto.getBean(JdbcTemplate.class));
+        return ingresar(mvc, usuarios.crear(perfil).getLogin(), CLAVE);
     }
 
     /** Ingresa y devuelve la cookie de la sesión nueva. */

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragmentos :: cabeza('Acuerdo del Consejo')}"></head>
+<body>
+<header th:replace="~{fragmentos :: encabezado}"></header>
+<nav class="ruta px-4 py-2" aria-label="Ruta">Estás en » <a th:href="@{/}">Inicio</a> » <a th:href="@{/consejo/sesiones}">Consejo</a> »
+  <a th:href="@{/consejo/sesiones/{s}(s=${sesion.id})}" th:text="'Sesión ' + ${sesion.nombreCorto()}">Sesión 1/2026</a> »
+  <span th:text="${id == null} ? 'Nuevo acuerdo' : 'Acuerdo N.º ' + ${datos['numero']}">Acuerdo</span></nav>
+
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-md-3 col-lg-2 border-end py-3">
+      <nav th:replace="~{fragmentos :: menu('consejo')}"></nav>
+    </div>
+    <main class="col-md-9 col-lg-10 py-4 px-4"
+          th:with="editable=${id == null} ? ${#authorization.expression('hasAuthority(''PERMISO_CSJ_C'')')} : ${#authorization.expression('hasAuthority(''PERMISO_CSJ_M'')')},
+                   e=${errores != null ? errores : {:}}">
+      <h1 class="h3" th:text="(${id == null} ? 'Nuevo acuerdo' : 'Acuerdo N.º ' + ${datos['numero']}) + ' · Sesión ' + ${sesion.nombreCorto()} + ' (' + ${#temporals.format(sesion.fecha, 'dd-MM-yyyy')} + ')'">Acuerdo</h1>
+
+      <div th:if="${mensaje}" class="alert alert-success alert-dismissible" role="status">
+        <i class="bi bi-check-circle" aria-hidden="true"></i> <span th:text="${mensaje}">Mensaje</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+      </div>
+      <div th:if="${e.containsKey('sesion')}" class="alert alert-danger" role="alert">
+        <i class="bi bi-exclamation-circle" aria-hidden="true"></i> <span th:text="${e['sesion']}">Error</span>
+      </div>
+      <div th:unless="${editable}" class="alert alert-info" role="status">
+        <i class="bi bi-info-circle" aria-hidden="true"></i> Puede ver este acuerdo, pero no modificarlo.
+      </div>
+
+      <form th:action="${id == null} ? @{/consejo/sesiones/{s}/acuerdos(s=${sesion.id})} : @{/consejo/acuerdos/{id}(id=${id})}" method="post">
+        <fieldset th:disabled="${!editable}">
+          <div class="row g-3">
+            <div class="col-md-2">
+              <label for="numero" class="form-label">Número</label>
+              <input type="number" id="numero" name="numero" min="1" max="999" class="form-control" th:value="${datos['numero']}"
+                     aria-describedby="error-numero" th:classappend="${e.containsKey('numero')} ? 'is-invalid'">
+              <div id="error-numero" class="invalid-feedback" th:if="${e.containsKey('numero')}" th:text="${e['numero']}">Error</div>
+            </div>
+            <div class="col-md-5">
+              <label for="materia" class="form-label">Materia</label>
+              <input type="text" id="materia" name="materia" maxlength="30" class="form-control" required th:value="${datos['materia']}"
+                     aria-describedby="error-materia" th:classappend="${e.containsKey('materia')} ? 'is-invalid'">
+              <div id="error-materia" class="invalid-feedback" th:if="${e.containsKey('materia')}" th:text="${e['materia']}">Error</div>
+            </div>
+            <div class="col-12">
+              <label for="texto" class="form-label">Texto</label>
+              <textarea id="texto" name="texto" rows="6" maxlength="4000" class="form-control" required
+                        th:text="${datos['texto']}" aria-describedby="error-texto"
+                        th:classappend="${e.containsKey('texto')} ? 'is-invalid'"></textarea>
+              <div id="error-texto" class="invalid-feedback" th:if="${e.containsKey('texto')}" th:text="${e['texto']}">Error</div>
+            </div>
+          </div>
+        </fieldset>
+        <div class="d-flex justify-content-end gap-2 mt-3">
+          <a th:href="@{/consejo/sesiones/{s}(s=${sesion.id})}" class="btn btn-outline-secondary">Cerrar</a>
+          <button th:if="${editable}" type="submit" class="btn btn-primary"><i class="bi bi-check-lg" aria-hidden="true"></i> Guardar</button>
+        </div>
+      </form>
+
+      <section th:if="${id != null}" class="border-top mt-4 pt-3" aria-labelledby="titulo-enlaces">
+        <h2 class="h5" id="titulo-enlaces">Enlaces</h2>
+        <p th:if="${#lists.isEmpty(enlaces)}">Sin enlaces registrados.</p>
+        <table th:unless="${#lists.isEmpty(enlaces)}" class="table table-striped align-middle">
+          <thead><tr><th scope="col">Registro</th><th scope="col">Detalle</th></tr></thead>
+          <tbody>
+            <tr th:each="en : ${enlaces}">
+              <td th:text="${en.tipo}">Regla de beneficio</td>
+              <td><a th:if="${en.ruta != null}" th:href="@{${en.ruta}}" th:text="${en.descripcion}">Detalle</a>
+                <span th:if="${en.ruta == null}" th:text="${en.descripcion}">Detalle</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+</div>
+
+<footer th:replace="~{fragmentos :: pie}"></footer>
+<th:block th:replace="~{fragmentos :: scripts}"></th:block>
+<th:block th:replace="~{fragmentos :: avisoSesion}"></th:block>
+</body>
+</html>

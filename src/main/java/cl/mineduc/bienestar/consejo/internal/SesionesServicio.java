@@ -58,7 +58,7 @@ class SesionesServicio {
     @Transactional
     public long crear(FormularioSesion formulario) {
         List<IntegranteSesion> integrantes = validar(formulario);
-        int numero = numero(formulario, null);
+        int numero = numero(formulario, null, null);
         SesionEntidad sesion = repositorio.saveAndFlush(SesionEntidad.nueva(numero, formulario.fecha(),
                 formulario.tipo(), integrantes, ahora(), usuario()));
         auditoria.registrar(NuevoEvento.creacion(MODULO, ENTIDAD, sesion.getId(), sesion.valores()));
@@ -69,7 +69,7 @@ class SesionesServicio {
     public void actualizar(long id, FormularioSesion formulario) {
         SesionEntidad sesion = sesion(id);
         List<IntegranteSesion> integrantes = validar(formulario);
-        int numero = numero(formulario, id);
+        int numero = numero(formulario, id, sesion);
         long asistentes = integrantes.stream().filter(IntegranteSesion::asistio).count();
         if (!Quorum.tiene(integrantes.size(), (int) asistentes) && acuerdos.countBySesionId(id) > 0) {
             // S-2: los acuerdos ya adoptados exigen que la sesión conserve el quórum
@@ -120,10 +120,11 @@ class SesionesServicio {
                 s.getAprobadaEnSesionId(), s.getVersion());
     }
 
-    private int numero(FormularioSesion formulario, Long id) {
+    /** Sin número: al modificar se conserva el actual si el año no cambia; si no, el siguiente del año (S-1). */
+    private int numero(FormularioSesion formulario, Long id, SesionEntidad actual) {
         short anio = (short) formulario.fecha().getYear();
         if (formulario.numero() == null) {
-            return repositorio.ultimoNumero(anio) + 1;
+            return actual != null && actual.getAnio() == anio ? actual.getNumero() : repositorio.ultimoNumero(anio) + 1;
         }
         int numero = formulario.numero();
         if (numero < 1) {
