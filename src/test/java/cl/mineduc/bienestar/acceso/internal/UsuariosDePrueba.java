@@ -34,19 +34,28 @@ public final class UsuariosDePrueba {
         this.jdbc = jdbc;
     }
 
-    /** Usuario activo y aprobado, con contraseña definitiva {@link #CLAVE} y perfil Supervisor. */
+    /** Usuario activo y aprobado, con contraseña definitiva {@link #CLAVE} y perfil Beneficios. */
     public UsuarioEntidad crear() {
-        UsuarioEntidad usuario = crearConClaveTemporal(CLAVE);
+        return crear("Beneficios");
+    }
+
+    /** Usuario activo y aprobado, con contraseña definitiva {@link #CLAVE} y el perfil indicado. */
+    public UsuarioEntidad crear(String perfil) {
+        UsuarioEntidad usuario = crearConClaveTemporal(CLAVE, perfil);
         jdbc.update("update acceso.usuario set debe_cambiar_clave = false where id = ?", usuario.getId());
         return usuario;
     }
 
     public UsuarioEntidad crearConClaveTemporal(String claveTemporal) {
+        return crearConClaveTemporal(claveTemporal, "Beneficios");
+    }
+
+    public UsuarioEntidad crearConClaveTemporal(String claveTemporal, String perfil) {
         String login = "prueba." + ThreadLocalRandom.current().nextInt(1_000_000, 9_999_999);
         return transaccion.execute(estado -> {
             UsuarioEntidad usuario = UsuarioEntidad.nuevoAprobado(login, "Persona Inventada " + login,
                     codificador.encode(claveTemporal), Instant.now().truncatedTo(ChronoUnit.MICROS), null);
-            usuario.agregarPerfil(perfiles.findByNombre("Supervisor").orElseThrow());
+            usuario.agregarPerfil(perfiles.findByNombre(perfil).orElseThrow());
             return usuarios.saveAndFlush(usuario);
         });
     }

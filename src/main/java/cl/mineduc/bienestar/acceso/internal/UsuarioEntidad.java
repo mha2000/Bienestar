@@ -118,4 +118,8 @@ class UsuarioEntidad {
     List<String> nombresDePerfiles() {
         return perfiles.stream().map(PerfilEntidad::getNombre).sorted().toList();
     }
+
+    Set<PerfilEntidad> getPerfiles() {
+        return Set.copyOf(perfiles);
+    }
 }
