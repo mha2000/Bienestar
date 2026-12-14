@@ -18,7 +18,8 @@ Dec 10, 2026 · @Mauricio
 | --- | --- | --- |
 | 0.1 | 10-12-2026 | Primera versión a partir de los insumos de 2022, las maquetas y las respuestas del 10-12-2026 |
 | 0.2 | 10-12-2026 | Campos DBF aclarados, desafiliación y módulo Consejo (AUD-03 y AUD-04), comprobante de egreso, auditoría (Anexo D), exclusiones para la segunda parte (Anexo E) y alineación con CLAUDE.md |
-| 0.2 + cambios del 12-12-2026 | 12-12-2026 | Respuestas del 12-12-2026: preguntas de la sección 18 y condiciones del Anexo D.8; reglas de afiliación (RN-049 y RN-050) y nuevas RN-051 a RN-057; cambios en RN-009, RN-026, RN-033 y RN-043; flujos PR-02 y PR-03; catálogos de 10.8; campo nuevo en afiliado.afiliado; RF-AFI-001. Pendiente de aprobación. Detalle en docs/decisiones-DRS-2026-12-12.md |
+| 0.2 + cambios del 12-12-2026 | 12-12-2026 | Respuestas del 12-12-2026: preguntas de la sección 18 y condiciones del Anexo D.8; reglas de afiliación (RN-049 y RN-050) y nuevas RN-051 a RN-057; cambios en RN-009, RN-026, RN-033 y RN-043; flujos PR-02 y PR-03; catálogos de 10.8; campo nuevo en afiliado.afiliado; RF-AFI-001. Aprobado por Mauricio el 14-12-2026. Detalle en docs/decisiones-DRS-2026-12-12.md |
+| 0.2 + cambios del 14-12-2026 | 14-12-2026 | Perfiles del MVP (sección 4): Supervisor pasa a Jefatura de Bienestar, Registro y validación a Beneficios y Contador a Finanzas; nuevo perfil Jefe de Finanzas; doble aprobación de pagos por la Jefatura de Bienestar y el Jefe de Finanzas (RN-054); objetivos de respaldo (RNF-015). Aprobado por Mauricio el 14-12-2026. El .docx no se ha actualizado |
 
 **Marcas usadas.** \[SUPUESTO\]: se asume por falta de dato y se justifica. \[SUGERIDO\]: no está en los insumos y requiere validación. PA-nn: pregunta abierta de la sección 18.
 
@@ -141,44 +142,53 @@ SUSESO, Ley de Compras, dictámenes de Contraloría, protección a la maternidad
 
 ## 4. Roles, perfiles y permisos
 
-Los permisos se configuran en el sistema: cada perfil recibe Crear (C), Consultar (R), Modificar (U) y Eliminar (D) por módulo. Los perfiles iniciales son Administrador, Supervisor y Contador.
+Los permisos se configuran en el sistema: cada perfil recibe Crear (C), Consultar (R), Modificar (U) y Eliminar (D) por módulo; las aprobaciones se indican en 4.2. Los perfiles internos del MVP, definidos el 14-12-2026 a partir de PA-03 y PA-32, son Administrador, Jefatura de Bienestar, Beneficios, Finanzas y Jefe de Finanzas.
 
 | Perfil | Origen | Propósito |
 | --- | --- | --- |
 | Administrador | Confirmado | Usuarios, perfiles, catálogos y parámetros |
-| Supervisor | Confirmado | Revisión y aprobación de solicitudes |
-| Contador | Confirmado | Pagos, aportes, descuentos y conciliación |
-| Registro y validación | \[SUGERIDO\] por el grupo de 5 personas (PA-03) | Ingreso y revisión de antecedentes |
+| Jefatura de Bienestar | 14-12-2026 (antes Supervisor; PA-03, PA-32) | Valida el proceso: aprueba la afiliación, aprueba, genera y anula beneficios, firma las resoluciones y da una de las dos aprobaciones de cada pago |
+| Beneficios | 14-12-2026 (antes Registro y validación; PA-03, PA-32) | Las tres personas que ingresan información y el apoyo que cubre ausencias, corrige, busca, consulta y llama al afiliado: registra afiliados y cargas, y crea, modifica y aprueba solicitudes |
+| Finanzas | 14-12-2026 (antes Contador; PA-32) | Genera los pagos, actualiza las cuentas de transferencia, aportes, descuentos y conciliación; no elimina registros (RN-057) |
+| Jefe de Finanzas | 14-12-2026 (PA-32, RN-046) | Aprueba las cuentas bancarias, da la otra aprobación de cada pago y envía al banco el listado de transferencias |
 | Coordinación regional | Insumos | Consulta de su región y gestión de sala cuna regional |
-| Afiliado | Insumos (fase 2) | Sus datos, solicitudes y certificados |
+| Afiliado | Insumos (fase 2, PA-02) | Sus datos, solicitudes y certificados |
 
-### 4.1 Matriz de permisos inicial \[SUGERIDO\]
+### 4.1 Matriz de permisos inicial
 
-Valores por defecto, editables por el Administrador (PA-03). Un guion indica sin acceso.
+Valores por defecto, editables por el Administrador. Un guion indica sin acceso. Las columnas de Jefatura de Bienestar, Beneficios y Finanzas conservan los permisos sugeridos de los perfiles que reemplazan, con los cambios del 12-12-2026 y del 14-12-2026.
 
-| Módulo | Administrador | Supervisor | Contador | Registro y validación | Coordinación regional | Afiliado |
-| --- | --- | --- | --- | --- | --- | --- |
-| ACC | CRUD | R | - | - | - | - |
-| CAT | CRUD | R | R | R | R | - |
-| CSJ | R | CRU | R | CR | - | - |
-| AFI | CRUD | CRU | R | CRU | R (región) | R (propio) |
-| CAR | CRUD | CRU | R | CRU | R (región) | R (propias) |
-| BEN | R | CRU | R | CRU | R (región) | CR (propias) |
-| PAG | R | R | CRUD | R | - | R (propios) |
-| DES | R | R | CRUD | R | - | R (propios) |
-| PRE | R | CRU | RU | CR | - | CR (propios) |
-| SEG | R | R | CRUD | R | - | - |
-| CON | CRUD | CRU | RU | CR | R (región) | CR (propios) |
-| CNB | - | R | CRUD | - | - | - |
-| SCJ | R | CRU | RU | CR | CRU (región) | CR (propias) |
-| CER | CRUD | CR | R | CR | - | CR (propios) |
-| REP | R | R | R | R | R (región) | - |
+| Módulo | Administrador | Jefatura de Bienestar | Beneficios | Finanzas | Jefe de Finanzas | Coordinación regional | Afiliado |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| ACC | CRUD | R | - | - | - | - | - |
+| CAT | CRUD | R | R | R | - | R | - |
+| CSJ | R | CRU | CR | R | - | - | - |
+| AFI | CRUD | CRU | CRU | R; U solo cuenta de transferencia | R | R (región) | R (propio) |
+| CAR | CRUD | CRU | CRU | R | - | R (región) | R (propias) |
+| BEN | R | CRUD | CRU | R | - | R (región) | CR (propias) |
+| PAG | R | R | R | CRU | R | - | R (propios) |
+| DES | R | R | R | CRU | - | - | R (propios) |
+| PRE | R | CRU | CR | RU | - | - | CR (propios) |
+| SEG | R | R | R | CRU | - | - | - |
+| CON | CRUD | CRU | CR | RU | - | R (región) | CR (propios) |
+| CNB | - | R | - | CRU | - | - | - |
+| SCJ | R | CRU | CR | RU | - | CRU (región) | CR (propias) |
+| CER | CRUD | CR | CR | R | - | - | CR (propios) |
+| REP | R | R | R | R | - | R (región) | - |
 
 ### 4.2 Reglas de acceso
 
-- Un usuario puede ser a la vez afiliado y usuario interno, y tener además perfil de sala cuna.
+- Un usuario puede ser a la vez afiliado y usuario interno, y tener además perfil de sala cuna. Si tiene varios perfiles, se suman sus permisos.
 - El acceso exige usuario y contraseña propios del sistema (MVP), estar autorizado en el sistema y haber sido aprobado por Bienestar.
-- &#91;SUGERIDO\] Quien registra una solicitud no puede aprobarla ni autorizar su pago (separación de funciones).
+- Aprobaciones (14-12-2026):
+  - La Jefatura de Bienestar aprueba la afiliación (RN-050), aprueba, genera y anula beneficios (PA-32) y firma las resoluciones con FirmaGob (PA-05).
+  - Beneficios aprueba solicitudes; por el momento puede aprobar las que creó (excepción temporal a RN-033).
+  - Cada pago requiere dos aprobaciones, de la Jefatura de Bienestar y del Jefe de Finanzas, que son personas distintas de quien generó la nómina; después el Jefe de Finanzas la envía al banco (RN-054).
+  - El Jefe de Finanzas aprueba las cuentas bancarias (RN-046).
+  - La Jefatura de Bienestar aprueba las cargas (RN-012, RF-CAR-002).
+- \[SUGERIDO\] El perfil Jefe de Finanzas solo agrega sus aprobaciones; para operar pagos, aportes y conciliación se le asigna también el perfil Finanzas.
+- Nadie aprueba una solicitud en la que tenga interés, y Finanzas no elimina registros (RN-057).
+- Fuera de la excepción temporal, quien registra no aprueba ni autoriza el pago de lo registrado (RN-033).
 
 ## 5. Procesos de negocio
 
@@ -358,10 +368,10 @@ Prioridad MoSCoW: **M** debe estar en el MVP; **S** debe entregarse en una fase 
 | RN-051 | Un afiliado puede pedir N beneficios en el año, y el total no puede superar su tope anual | Respuesta del 12-12-2026 (PA-10) |
 | RN-052 | Un ex afiliado no puede pedir beneficios, y el beneficio se pide hasta el 31 de diciembre de cada año | Respuesta del 12-12-2026 (D.8-2) |
 | RN-053 | La cuota social se descuenta toda o nada, en pesos; si se acumulan varias, se pagan todas juntas; mientras esté impaga, el afiliado no recibe beneficios nuevos. El aporte institucional y el del afiliado se separan solo en la cuenta contable | Respuesta del 12-12-2026 (PA-31) |
-| RN-054 | Los pagos requieren doble aprobación. El listado de transferencias lleva al menos RUT del afiliado, cuenta, tipo de cuenta y monto | Respuesta del 12-12-2026 (PA-32) |
+| RN-054 | Los pagos requieren doble aprobación, de la Jefatura de Bienestar y del Jefe de Finanzas (14-12-2026). El listado de transferencias lleva al menos RUT del afiliado, cuenta, tipo de cuenta y monto | Respuesta del 12-12-2026 (PA-32) |
 | RN-055 | La cuenta de transferencia está en el perfil del afiliado; en el MVP se cargan todas de una vez y Finanzas puede actualizarlas. Todo cambio se avisa al afiliado y, si lo hizo el propio afiliado, también a Finanzas | Respuesta del 12-12-2026 (PA-32) |
 | RN-056 | Los plazos de atención son variables y se configuran en los parámetros que define el Consejo | Respuesta del 12-12-2026 (PA-15) |
-| RN-057 | Nadie aprueba una solicitud en la que tenga interés, y el perfil Contador no elimina registros | Respuesta del 12-12-2026 (D.8-4) |
+| RN-057 | Nadie aprueba una solicitud en la que tenga interés, y el perfil Finanzas (antes Contador) no elimina registros | Respuesta del 12-12-2026 (D.8-4) |
 
 ### 6.2 ACC: accesos, usuarios y perfiles
 
@@ -503,7 +513,7 @@ Prioridad MoSCoW: **M** debe estar en el MVP; **S** debe entregarse en una fase 
 
 | Campo | Detalle |
 | --- | --- |
-| Prioridad / Actor | M / Registro y validación |
+| Prioridad / Actor | M / Beneficios |
 | Descripción | El sistema debe registrar la solicitud de incorporación y su resolución |
 | Precondiciones | Persona no afiliada vigente |
 | Flujo principal | 1. Ingresar los antecedentes del formulario de afiliación. 2. Registrar fecha de recepción. 3. Registrar la aprobación o el rechazo de la jefa de Bienestar (12-12-2026; antes, el acuerdo del Consejo). 4. Si se aprueba, el perfil Beneficios crea la afiliación y la fecha del primer descuento |
@@ -516,7 +526,7 @@ Prioridad MoSCoW: **M** debe estar en el MVP; **S** debe entregarse en una fase 
 
 | Campo | Detalle |
 | --- | --- |
-| Prioridad / Actor | M / Registro y validación, Supervisor |
+| Prioridad / Actor | M / Beneficios, Jefatura de Bienestar |
 | Descripción | El sistema debe permitir crear y modificar datos personales, laborales, previsionales, de salud, contacto, direcciones, correos y cuenta bancaria |
 | Precondiciones | Afiliación creada |
 | Flujo principal | 1. Buscar por RUT o nombre. 2. Editar. 3. Guardar |
@@ -529,7 +539,7 @@ Prioridad MoSCoW: **M** debe estar en el MVP; **S** debe entregarse en una fase 
 
 | Campo | Detalle |
 | --- | --- |
-| Prioridad / Actor | M / Supervisor, Sistema |
+| Prioridad / Actor | M / Jefatura de Bienestar, Sistema |
 | Descripción | El sistema debe mantener por separado estado de afiliación, situación laboral, morosidad y habilitación |
 | Precondiciones | Afiliado existente |
 | Flujo principal | 1. Cambia una condición. 2. El sistema recalcula la habilitación. 3. Guarda el historial |
@@ -542,7 +552,7 @@ Prioridad MoSCoW: **M** debe estar en el MVP; **S** debe entregarse en una fase 
 
 | Campo | Detalle |
 | --- | --- |
-| Prioridad / Actor | M / Registro y validación (solicitud), Supervisor (resolución y baja) |
+| Prioridad / Actor | M / Beneficios (solicitud), Jefatura de Bienestar (resolución y baja) |
 | Descripción | El sistema debe registrar la solicitud de desafiliación, la sesión del Consejo, su resolución y la baja con fecha y motivo: no pago de aporte, renuncia, desvinculación, fallecimiento, permiso sin goce de sueldo u otro |
 | Precondiciones | Afiliación vigente |
 | Flujo principal | Renuncia: 1. Registrar la solicitud escrita, su fecha y respaldo. 2. Enlazar el acuerdo de la sesión del Consejo. 3. Registrar la resolución. 4. Si se acepta, indicar la fecha de baja y confirmar. Otros motivos \[SUPUESTO\] no requieren solicitud: elegir motivo, indicar fecha y confirmar |
@@ -583,7 +593,7 @@ Prioridad MoSCoW: **M** debe estar en el MVP; **S** debe entregarse en una fase 
 
 | Campo | Detalle |
 | --- | --- |
-| Prioridad / Actor | M / Registro y validación |
+| Prioridad / Actor | M / Beneficios |
 | Descripción | El sistema debe registrar la carga con RUT, nombre, nacimiento, sexo, parentesco, número de resolución (REX), inicio, término, archivo y prórrogas |
 | Precondiciones | Afiliado vigente |
 | Flujo principal | 1. Elegir afiliado. 2. Ingresar datos. 3. Adjuntar respaldo. 4. Guardar como pendiente |
@@ -596,7 +606,7 @@ Prioridad MoSCoW: **M** debe estar en el MVP; **S** debe entregarse en una fase 
 
 | Campo | Detalle |
 | --- | --- |
-| Prioridad / Actor | M / Supervisor |
+| Prioridad / Actor | M / Jefatura de Bienestar |
 | Descripción | El sistema debe permitir aprobar o rechazar una carga |
 | Precondiciones | Carga pendiente con respaldo |
 | Flujo principal | 1. Revisar. 2. Aprobar o rechazar con motivo |
@@ -624,7 +634,7 @@ Prioridad MoSCoW: **M** debe estar en el MVP; **S** debe entregarse en una fase 
 
 | Campo | Detalle |
 | --- | --- |
-| Prioridad / Actor | M / Registro y validación |
+| Prioridad / Actor | M / Beneficios |
 | Descripción | El sistema debe registrar la solicitud con correlativo, fecha del afiliado, fecha de recepción, sistema de salud, forma de pago y una o más líneas |
 | Precondiciones | Proceso anual abierto; afiliado vigente |
 | Flujo principal | 1. Buscar afiliado. 2. Validar habilitación. 3. Agregar líneas: beneficiario, prestación o beneficio, bonos, copago. 4. Adjuntar respaldos. 5. Guardar como Recepcionado |
@@ -650,7 +660,7 @@ Prioridad MoSCoW: **M** debe estar en el MVP; **S** debe entregarse en una fase 
 
 | Campo | Detalle |
 | --- | --- |
-| Prioridad / Actor | M / Supervisor |
+| Prioridad / Actor | M / Beneficios, Jefatura de Bienestar (RN-033, excepción temporal) |
 | Descripción | El sistema debe cambiar el estado de la solicitud registrando fecha, responsable y motivo |
 | Precondiciones | Solicitud Recepcionada o En revisión |
 | Flujo principal | 1. Tomar solicitud (En revisión). 2. Verificar antecedentes. 3. Aprobar. 4. Quedar disponible para pago |
@@ -663,7 +673,7 @@ Prioridad MoSCoW: **M** debe estar en el MVP; **S** debe entregarse en una fase 
 
 | Campo | Detalle |
 | --- | --- |
-| Prioridad / Actor | M / Supervisor |
+| Prioridad / Actor | M / Jefatura de Bienestar |
 | Descripción | El sistema debe anular una solicitud no pagada conservando sus datos |
 | Precondiciones | Estado distinto de Pagado |
 | Flujo principal | 1. Anular. 2. Indicar motivo. 3. Liberar saldo reservado |
@@ -689,7 +699,7 @@ Prioridad MoSCoW: **M** debe estar en el MVP; **S** debe entregarse en una fase 
 
 | Campo | Detalle |
 | --- | --- |
-| Prioridad / Actor | M / Registro y validación |
+| Prioridad / Actor | M / Beneficios |
 | Descripción | El sistema debe emitir en PDF el comprobante de recepción y la liquidación de beneficios |
 | Precondiciones | Solicitud registrada |
 | Flujo principal | 1. Elegir documento. 2. Generar. 3. Descargar o imprimir |
@@ -704,7 +714,7 @@ Prioridad MoSCoW: **M** debe estar en el MVP; **S** debe entregarse en una fase 
 
 | Campo | Detalle |
 | --- | --- |
-| Prioridad / Actor | M / Área de Beneficios |
+| Prioridad / Actor | M / Finanzas (genera); Jefatura de Bienestar y Jefe de Finanzas (aprueban, RN-054) |
 | Descripción | El sistema debe agrupar solicitudes aprobadas en una nómina con egresos por depósito o cheque |
 | Precondiciones | Solicitudes aprobadas sin pagar |
 | Flujo principal | 1. Seleccionar. 2. Verificar cuentas. 3. Autorizar. 4. Numerar egresos |
@@ -717,7 +727,7 @@ Prioridad MoSCoW: **M** debe estar en el MVP; **S** debe entregarse en una fase 
 
 | Campo | Detalle |
 | --- | --- |
-| Prioridad / Actor | M / Finanzas |
+| Prioridad / Actor | M / Finanzas (genera el archivo); Jefe de Finanzas (lo envía al banco, RN-043) |
 | Descripción | El sistema debe generar el archivo de depósitos o cheques en el formato del banco |
 | Precondiciones | Nómina autorizada; formato definido (PA-11) |
 | Flujo principal | 1. Generar. 2. Descargar. 3. Marcar enviada |
@@ -743,7 +753,7 @@ Prioridad MoSCoW: **M** debe estar en el MVP; **S** debe entregarse en una fase 
 
 | Campo | Detalle |
 | --- | --- |
-| Prioridad / Actor | M / Contador |
+| Prioridad / Actor | M / Finanzas |
 | Descripción | El sistema debe emitir en PDF el comprobante de egreso con el formato vigente, que por ahora se usa como comprobante de gasto o egreso |
 | Precondiciones | Egreso numerado en una nómina |
 | Flujo principal | 1. Seleccionar egreso. 2. Revisar las líneas contables. 3. Emitir PDF. 4. Firmar y recoger la recepción conforme |
@@ -757,7 +767,7 @@ Prioridad MoSCoW: **M** debe estar en el MVP; **S** debe entregarse en una fase 
 
 | Campo | Detalle |
 | --- | --- |
-| Prioridad / Actor | M / Área de Beneficios y Finanzas |
+| Prioridad / Actor | M / Beneficios y Finanzas |
 | Descripción | El sistema debe generar un reporte de pagos que incluya todos los estados, con filtro por estado y período \[SUPUESTO\] "todos los estados" se refiere a los pagos |
 | Precondiciones | Existen nóminas o egresos registrados |
 | Flujo principal | 1. Elegir período y estado. 2. Ver. 3. Exportar |
@@ -772,7 +782,7 @@ Prioridad MoSCoW: **M** debe estar en el MVP; **S** debe entregarse en una fase 
 
 | Campo | Detalle |
 | --- | --- |
-| Prioridad / Actor | M \[SUPUESTO\] sin aportes no se puede aplicar RN-005 en el MVP / Contador |
+| Prioridad / Actor | M \[SUPUESTO\] sin aportes no se puede aplicar RN-005 en el MVP / Finanzas |
 | Descripción | El sistema debe cargar cada mes los archivos de remuneraciones de descontados y no descontados, generar los cargos de cuota social como pagados o pendientes según el archivo, y registrar los pagos manuales o por transferencia electrónica de jubilados y pasivos y los pagos manuales de regularización de cargos |
 | Precondiciones | Formato definido (PA-11) |
 | Flujo principal | 1. Elegir institución y período. 2. Cargar el archivo de descontados. 3. Cargar el de no descontados. 4. Validar. 5. Confirmar. 6. Actualizar morosidad |
@@ -785,7 +795,7 @@ Prioridad MoSCoW: **M** debe estar en el MVP; **S** debe entregarse en una fase 
 
 | Campo | Detalle |
 | --- | --- |
-| Prioridad / Actor | S / Contador |
+| Prioridad / Actor | S / Finanzas |
 | Descripción | El sistema debe generar en Excel, CSV o TXT la planilla con cuotas sociales, altas, bajas, préstamos, convenios y otros descuentos |
 | Precondiciones | Período abierto |
 | Flujo principal | 1. Calcular descuentos. 2. Revisar. 3. Exportar |
@@ -798,7 +808,7 @@ Prioridad MoSCoW: **M** debe estar en el MVP; **S** debe entregarse en una fase 
 
 | Campo | Detalle |
 | --- | --- |
-| Prioridad / Actor | S / Contador |
+| Prioridad / Actor | S / Finanzas |
 | Descripción | El sistema debe cargar los descuentos realizados y compararlos con los solicitados por afiliado |
 | Precondiciones | Planilla enviada |
 | Flujo principal | 1. Cargar archivo. 2. Parear. 3. Imputar a la cuenta del afiliado |
@@ -811,7 +821,7 @@ Prioridad MoSCoW: **M** debe estar en el MVP; **S** debe entregarse en una fase 
 
 | Campo | Detalle |
 | --- | --- |
-| Prioridad / Actor | S / Contador |
+| Prioridad / Actor | S / Finanzas |
 | Descripción | El sistema debe cargar liquidaciones, masivas o una a una, para consultarlas y obtener el total haber |
 | Precondiciones | Afiliado activo |
 | Flujo principal | 1. Cargar. 2. Asociar por RUT y período. 3. Guardar haber |
@@ -826,7 +836,7 @@ Prioridad MoSCoW: **M** debe estar en el MVP; **S** debe entregarse en una fase 
 
 | Campo | Detalle |
 | --- | --- |
-| Prioridad / Actor | S / Registro y validación, Afiliado |
+| Prioridad / Actor | S / Beneficios, Afiliado |
 | Descripción | El sistema debe simular cuota y tabla de amortización por monto y plazo |
 | Precondiciones | Tasa anual vigente |
 | Flujo principal | 1. Ingresar monto y plazo. 2. Calcular. 3. Mostrar tabla |
@@ -839,7 +849,7 @@ Prioridad MoSCoW: **M** debe estar en el MVP; **S** debe entregarse en una fase 
 
 | Campo | Detalle |
 | --- | --- |
-| Prioridad / Actor | S / Registro y validación, Supervisor |
+| Prioridad / Actor | S / Beneficios, Jefatura de Bienestar |
 | Descripción | El sistema debe registrar monto, plazo, fecha y dos avales, y evaluar las reglas |
 | Precondiciones | Afiliado vigente |
 | Flujo principal | 1. Ingresar. 2. Evaluar afiliación, cuota, saldo previo, alcance líquido y tope anual. 3. Aceptar, rechazar o dejar pendiente |
@@ -852,7 +862,7 @@ Prioridad MoSCoW: **M** debe estar en el MVP; **S** debe entregarse en una fase 
 
 | Campo | Detalle |
 | --- | --- |
-| Prioridad / Actor | S / Contador |
+| Prioridad / Actor | S / Finanzas |
 | Descripción | El sistema debe pagar el préstamo, generar cuotas, imputar descuentos y liberar avales |
 | Precondiciones | Préstamo aprobado |
 | Flujo principal | 1. Pagar por PAG. 2. Incluir cuotas en planilla. 3. Imputar. 4. Cerrar con saldo cero |
@@ -880,7 +890,7 @@ Prioridad MoSCoW: **M** debe estar en el MVP; **S** debe entregarse en una fase 
 
 | Campo | Detalle |
 | --- | --- |
-| Prioridad / Actor | S / Contador |
+| Prioridad / Actor | S / Finanzas |
 | Descripción | El sistema debe registrar aseguradora, antecedentes, período de vigencia y prima |
 | Precondiciones | Contrato vigente |
 | Flujo principal | 1. Registrar. 2. Definir vigencia y prima |
@@ -893,7 +903,7 @@ Prioridad MoSCoW: **M** debe estar en el MVP; **S** debe entregarse en una fase 
 
 | Campo | Detalle |
 | --- | --- |
-| Prioridad / Actor | S / Contador |
+| Prioridad / Actor | S / Finanzas |
 | Descripción | El sistema debe generar el archivo de descuento de primas, marcar mes pagado, registrar traspasos y reportar con y sin descuento \[SUPUESTO\] se mantiene en el sistema (PA-19) |
 | Precondiciones | Afiliados incluidos |
 | Flujo principal | 1. Generar archivo con mes de ingreso. 2. Cargar descuentos. 3. Marcar pago. 4. Cuadrar con afiliados vigentes |
@@ -936,7 +946,7 @@ Prioridad MoSCoW: **M** debe estar en el MVP; **S** debe entregarse en una fase 
 
 | Campo | Detalle |
 | --- | --- |
-| Prioridad / Actor | S / Registro y validación, Afiliado |
+| Prioridad / Actor | S / Beneficios, Afiliado |
 | Descripción | El sistema debe emitir certificados de afiliación y de deuda con código alfanumérico, QR y enlace de validación |
 | Precondiciones | Datos vigentes |
 | Flujo principal | 1. Solicitar. 2. Generar PDF. 3. Registrar código |
@@ -964,7 +974,7 @@ Prioridad MoSCoW: **M** debe estar en el MVP; **S** debe entregarse en una fase 
 
 | Campo | Detalle |
 | --- | --- |
-| Prioridad / Actor | S / Supervisor |
+| Prioridad / Actor | S / Jefatura de Bienestar |
 | Descripción | El sistema debe mantener empresa, RUT, contacto, correo, teléfono, REX, tipo, estado y beneficios del convenio |
 | Precondiciones | REX totalmente tramitada |
 | Flujo principal | 1. Registrar empresa. 2. Registrar convenio. 3. Publicar |
@@ -977,7 +987,7 @@ Prioridad MoSCoW: **M** debe estar en el MVP; **S** debe entregarse en una fase 
 
 | Campo | Detalle |
 | --- | --- |
-| Prioridad / Actor | S / Supervisor, Contador |
+| Prioridad / Actor | S / Jefatura de Bienestar, Finanzas |
 | Descripción | El sistema debe registrar solicitudes de uso, aprobarlas, desglosar la factura por afiliado y generar el descuento |
 | Precondiciones | Convenio vigente |
 | Flujo principal | 1. Solicitar. 2. Validar tope. 3. Aprobar. 4. Registrar factura. 5. Desglosar. 6. Descontar |
@@ -992,7 +1002,7 @@ Prioridad MoSCoW: **M** debe estar en el MVP; **S** debe entregarse en una fase 
 
 | Campo | Detalle |
 | --- | --- |
-| Prioridad / Actor | S / Contador |
+| Prioridad / Actor | S / Finanzas |
 | Descripción | El sistema debe cargar cartola (TXT con separador o Excel con cabecera y totales) y libro mayor, partiendo del saldo anterior |
 | Precondiciones | Período anterior registrado |
 | Flujo principal | 1. Cargar. 2. Validar totales. 3. Generar registros |
@@ -1005,7 +1015,7 @@ Prioridad MoSCoW: **M** debe estar en el MVP; **S** debe entregarse en una fase 
 
 | Campo | Detalle |
 | --- | --- |
-| Prioridad / Actor | S / Contador |
+| Prioridad / Actor | S / Finanzas |
 | Descripción | El sistema debe parear automáticamente valores coincidentes y permitir pareos manuales 1 a N, N a 1 y N a N |
 | Precondiciones | Movimientos cargados |
 | Flujo principal | 1. Ejecutar automático. 2. Seleccionar manual. 3. Confirmar |
@@ -1018,7 +1028,7 @@ Prioridad MoSCoW: **M** debe estar en el MVP; **S** debe entregarse en una fase 
 
 | Campo | Detalle |
 | --- | --- |
-| Prioridad / Actor | S / Contador |
+| Prioridad / Actor | S / Finanzas |
 | Descripción | El sistema debe reportar conciliados, no conciliados, saldos y cheques no cobrados, y resúmenes por funcionario y código compatibles con SUSESO |
 | Precondiciones | Pareo ejecutado; formato SUSESO (PA-11) |
 | Flujo principal | 1. Elegir período. 2. Generar. 3. Exportar |
@@ -1033,7 +1043,7 @@ Prioridad MoSCoW: **M** debe estar en el MVP; **S** debe entregarse en una fase 
 
 | Campo | Detalle |
 | --- | --- |
-| Prioridad / Actor | S / Coordinación regional, Supervisor |
+| Prioridad / Actor | S / Coordinación regional, Jefatura de Bienestar |
 | Descripción | El sistema debe registrar establecimientos reconocidos (JUNJI), proveedor hábil, representante, REX con PDF, vigencia, cupos, región, comuna y habilitación |
 | Precondiciones | REX tramitada |
 | Flujo principal | 1. Registrar. 2. Adjuntar. 3. Definir cupos. 4. Habilitar |
@@ -1059,7 +1069,7 @@ Prioridad MoSCoW: **M** debe estar en el MVP; **S** debe entregarse en una fase 
 
 | Campo | Detalle |
 | --- | --- |
-| Prioridad / Actor | S / Supervisor |
+| Prioridad / Actor | S / Jefatura de Bienestar |
 | Descripción | El sistema debe aprobar masivamente sala cuna de funcionarias e individualmente los demás casos y jardín, y permitir cambios de establecimiento |
 | Precondiciones | Postulación completa |
 | Flujo principal | 1. Analizar. 2. Aprobar o rechazar. 3. Ocupar cupo. 4. Notificar |
@@ -1072,7 +1082,7 @@ Prioridad MoSCoW: **M** debe estar en el MVP; **S** debe entregarse en una fase 
 
 | Campo | Detalle |
 | --- | --- |
-| Prioridad / Actor | S / Contador, Coordinación regional |
+| Prioridad / Actor | S / Finanzas, Coordinación regional |
 | Descripción | El sistema debe registrar asignación, distribución regional trimestral, arancel tope, pagos, órdenes de compra, compromisos y ejecución de la glosa 22.08.008, controlados a nivel de Bienestar |
 | Precondiciones | Presupuesto anual |
 | Flujo principal | 1. Cargar asignación. 2. Distribuir. 3. Registrar gasto. 4. Reportar saldos |
@@ -1120,7 +1130,7 @@ Prioridad MoSCoW: **M** debe estar en el MVP; **S** debe entregarse en una fase 
 | Alternativos y errores | Destinatario no configurado: Administrador |
 | Reglas | RN-005, RN-013 |
 | Validaciones y mensajes | Una alerta activa por condición y registro |
-| Aceptación | Dada una diferencia de descuento, cuando se detecta, entonces el Contador ve la alerta |
+| Aceptación | Dada una diferencia de descuento, cuando se detecta, entonces el Finanzas ve la alerta |
 
 ### 6.17 CSJ: Consejo Administrativo
 
@@ -1128,7 +1138,7 @@ Prioridad MoSCoW: **M** debe estar en el MVP; **S** debe entregarse en una fase 
 
 | Campo | Detalle |
 | --- | --- |
-| Prioridad / Actor | M \[SUPUESTO\] / Supervisor, Registro y validación |
+| Prioridad / Actor | M \[SUPUESTO\] / Jefatura de Bienestar, Beneficios |
 | Descripción | El sistema debe registrar cada sesión del Consejo con número, año, fecha, tipo, integrantes, asistentes y el acta firmada adjunta, y la sesión en que el acta se aprobó |
 | Precondiciones | Permiso sobre CSJ |
 | Flujo principal | 1. Crear la sesión. 2. Registrar asistencia. 3. Adjuntar el acta firmada. 4. Registrar su aprobación en la sesión siguiente |
@@ -1141,7 +1151,7 @@ Prioridad MoSCoW: **M** debe estar en el MVP; **S** debe entregarse en una fase 
 
 | Campo | Detalle |
 | --- | --- |
-| Prioridad / Actor | M \[SUPUESTO\] / Supervisor |
+| Prioridad / Actor | M \[SUPUESTO\] / Jefatura de Bienestar |
 | Descripción | El sistema debe registrar los acuerdos de cada sesión y mostrar las reglas de beneficio, parámetros y resoluciones de incorporación y desafiliación enlazados a cada uno |
 | Precondiciones | Sesión registrada con quórum |
 | Flujo principal | 1. Elegir sesión. 2. Registrar número, materia y texto del acuerdo. 3. Enlazarlo desde la regla, parámetro o solicitud. 4. Consultar sus enlaces |
@@ -1170,7 +1180,7 @@ Los insumos solo entregan el volumen. Las metas marcadas \[SUGERIDO\] deben vali
 | RNF-012 | Compatibilidad | \[SUGERIDO\] Dos últimas versiones de Chrome y Edge; portal usable desde 360 px | M | Pruebas |
 | RNF-013 | Mantenibilidad | Monolito modular con Spring Modulith; los límites entre módulos se verifican en las pruebas | M | Prueba de arquitectura |
 | RNF-014 | Mantenibilidad | Cobertura mínima de 80% en Sonar; API documentada con OpenAPI; migraciones con Flyway | M | Pipeline |
-| RNF-015 | Respaldo y recuperación | Requiere responsable aparte. \[SUGERIDO\] Pérdida máxima de 24 horas y recuperación en 8 horas, probada cada semestre (PA-17) | M | Prueba de restauración |
+| RNF-015 | Respaldo y recuperación | Respaldo diario de la base de datos y recuperación en 24 horas laborales (PA-17, 12-12-2026); la infraestructura la provee TI del Ministerio. Falta nombrar un responsable | M | Prueba de restauración |
 | RNF-016 | Interoperabilidad | Intercambio por archivos TXT, CSV y Excel; exportaciones a Excel y CSV | M | Pruebas de archivos |
 | RNF-017 | Idioma y formato | Español de Chile; RUT con dígito verificador; fechas dd-mm-aaaa; pesos sin decimales y UF con dos \[SUGERIDO\]; UTF-8 | M | Pruebas |
 | RNF-018 | Observabilidad | Métricas en Prometheus, logs en Loki y tableros en Grafana, sin datos personales en los logs | M | Revisión |
@@ -1180,9 +1190,9 @@ Los insumos solo entregan el volumen. Las metas marcadas \[SUGERIDO\] deben vali
 ```mermaid
 flowchart LR
   ADM([Administrador])
-  REG([Registro y validación])
-  SUP([Supervisor])
-  CON([Contador])
+  REG([Beneficios])
+  SUP([Jefatura de Bienestar])
+  CON([Finanzas])
   AFI([Afiliado])
   COO([Coordinación regional])
   ADM --> U1(Administrar usuarios y perfiles)
@@ -1203,26 +1213,26 @@ flowchart LR
 | CU-02 | Como Administrador, quiero configurar beneficios y topes por año, para aplicar el reglamento vigente | RF-CAT-002, RF-CAT-004 |
 | CU-03 | Como Registro, quiero incorporar un afiliado, para que acceda a beneficios | RF-AFI-001, RF-AFI-002 |
 | CU-04 | Como Registro, quiero ingresar cargas con su respaldo, para que puedan ser beneficiarias | RF-CAR-001 |
-| CU-05 | Como Supervisor, quiero aprobar cargas, para asegurar su validez | RF-CAR-002 |
+| CU-05 | Como Jefatura de Bienestar, quiero aprobar cargas, para asegurar su validez | RF-CAR-002 |
 | CU-06 | Como Registro, quiero ingresar una solicitud y ver el cálculo, para informar el monto | RF-BEN-001, RF-BEN-002 |
-| CU-07 | Como Supervisor, quiero aprobar o rechazar con motivo, para dar trazabilidad | RF-BEN-003 |
-| CU-08 | Como Contador, quiero generar la nómina y el archivo del banco, para pagar sin digitar de nuevo | RF-PAG-001, RF-PAG-002 |
-| CU-09 | Como Contador, quiero cargar aportes, para detectar morosidad | RF-DES-001 |
+| CU-07 | Como Jefatura de Bienestar, quiero aprobar o rechazar con motivo, para dar trazabilidad | RF-BEN-003 |
+| CU-08 | Como Finanzas, quiero generar la nómina y el archivo del banco, para pagar sin digitar de nuevo | RF-PAG-001, RF-PAG-002 |
+| CU-09 | Como Finanzas, quiero cargar aportes, para detectar morosidad | RF-DES-001 |
 | CU-10 | Como jefatura, quiero reportes y tiempos de respuesta, para gestionar la carga | RF-REP-001, RF-REP-002 |
 | CU-11 | Como Afiliado, quiero ver mis saldos y solicitar en línea, para no depender de la oficina | RF-POR-001, RF-POR-002 |
 | CU-12 | Como Afiliado, quiero un certificado verificable, para presentarlo a terceros | RF-CER-001 |
 | CU-13 | Como Afiliado, quiero simular y pedir un préstamo, para conocer mi cuota | RF-PRE-001, RF-PRE-002 |
-| CU-14 | Como Contador, quiero conciliar cartola y libro mayor, para cerrar el mes | RF-CNB-001, RF-CNB-002 |
+| CU-14 | Como Finanzas, quiero conciliar cartola y libro mayor, para cerrar el mes | RF-CNB-001, RF-CNB-002 |
 | CU-15 | Como funcionaria, quiero postular a sala cuna, para ejercer mi derecho | RF-SCJ-002, RF-SCJ-003 |
-| CU-16 | Como Supervisor, quiero registrar sesiones, actas y acuerdos del Consejo, para respaldar reglas y resoluciones | RF-CSJ-001, RF-CSJ-002 |
+| CU-16 | Como Jefatura de Bienestar, quiero registrar sesiones, actas y acuerdos del Consejo, para respaldar reglas y resoluciones | RF-CSJ-001, RF-CSJ-002 |
 
 ### 8.1 Secuencia de CU-06 a CU-08
 
 ```mermaid
 sequenceDiagram
   actor R as Registro
-  actor S as Supervisor
-  actor C as Contador
+  actor S as Jefatura de Bienestar
+  actor C as Finanzas
   participant Sis as Sistema
   R->>Sis: Registrar solicitud
   Sis-->>R: Cálculo y comprobante
@@ -1498,7 +1508,7 @@ erDiagram
 | Motivo de baja | No pago de aporte, Renuncia, Desvinculación, Fallecimiento, Permiso sin goce de sueldo, Otro | R1 |
 | Forma de pago | Depósito, Cheque | R4 |
 | Instituciones | Las cinco de la sección 3.5 | R1 |
-| Perfiles | Administrador, Supervisor, Contador | R7 |
+| Perfiles | Administrador, Jefatura de Bienestar, Beneficios, Finanzas, Jefe de Finanzas | R7; PA-03 y PA-32; definidos el 14-12-2026 |
 | Territorio, AFP, Isapres, unidades, parentescos, beneficios | Se cargan desde la migración | R4, DBF |
 
 ### 10.9 Validaciones de datos
@@ -1769,7 +1779,7 @@ Al 12-12-2026 hay 22 asuntos resueltos (PA-04, PA-06, PA-18 y PA-30, y 18 el 12-
 | --- | --- | --- | --- |
 | PA-01 | ¿Cuál es el tamaño y la composición del equipo de desarrollo? **Estado:** Cerrada el 12-12-2026: dos desarrolladores, uno senior y uno junior | Jefatura del proyecto | Resuelta |
 | PA-02 | ¿Los afiliados acceden en el MVP? Se asume portal en fase 2. **Estado:** Cerrada el 12-12-2026: el acceso de afiliados queda para la segunda fase | Jefatura de Bienestar | Resuelta |
-| PA-03 | ¿Qué perfil corresponde a cada cargo, en especial a registro y validación? **Estado:** Cerrada el 12-12-2026: una jefatura valida el proceso, tres personas ingresan información y un apoyo asiste al equipo (cubre ausencias, corrige, busca, consulta y llama al afiliado) | Jefatura de Bienestar | Resuelta |
+| PA-03 | ¿Qué perfil corresponde a cada cargo, en especial a registro y validación? **Estado:** Cerrada el 12-12-2026: una jefatura valida el proceso, tres personas ingresan información y un apoyo asiste al equipo (cubre ausencias, corrige, busca, consulta y llama al afiliado). Perfiles definidos el 14-12-2026 en la sección 4: la jefatura es Jefatura de Bienestar, y las tres personas y el apoyo usan Beneficios | Jefatura de Bienestar | Resuelta |
 | PA-04 | Resuelta: Thymeleaf con Bootstrap, según CLAUDE.md del proyecto | Arquitectura | Antes del MVP |
 | PA-05 | ¿Qué documentos se firman con FirmaGob y quién firma cada uno? **Estado:** Cerrada el 12-12-2026: las resoluciones se firman con FirmaGob, la firma electrónica del Estado, y las firma la jefa de Bienestar | Jefatura de Bienestar | Resuelta |
 | PA-06 | Resuelta para el MVP (10-12-2026): sin doble factor. Después del MVP: ¿qué perfiles lo usan, por qué canal y cómo se recupera el acceso? | Seguridad TI | Posterior al MVP |

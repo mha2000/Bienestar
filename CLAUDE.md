@@ -97,10 +97,16 @@ Roles propuestos; confirma y anota el nombre en cada proyecto.
 - 12-12-2026 · No puede haber boletas duplicadas; reemplaza a RN-009 · Mauricio
 - 12-12-2026 · El pago lo genera siempre Finanzas y lo envía al banco el jefe de Finanzas, con doble aprobación; reemplaza a RN-043 · Mauricio
 - 12-12-2026 · Por el momento, la misma persona del perfil Beneficios puede crear y aprobar una solicitud (excepción temporal a RN-033) · Mauricio
+- 12-12-2026 · Logs: se conservan un mes; el pipeline de Jenkins pasa por Sonar, validación de código y análisis de vulnerabilidades, y la imagen queda en un registro de imágenes (PA-26) · Mauricio
+- 12-12-2026 · Ambientes: desarrollo, QA y operaciones, provistos por TI del Ministerio en su data center (PA-24) · Mauricio
+- 12-12-2026 · Respaldo diario de la base de datos y recuperación en 24 horas laborales (PA-17) · Mauricio
+- 14-12-2026 · Se aprueban los cambios del 12-12-2026 al DRS · Mauricio
+- 14-12-2026 · Perfiles del MVP: Supervisor pasa a Jefatura de Bienestar, Registro y validación a Beneficios (también para el apoyo) y Contador a Finanzas; se agrega Jefe de Finanzas (sección 4 del DRS y matriz de permisos 0.3) · Mauricio
+- 14-12-2026 · Las dos aprobaciones de cada pago son de la Jefatura de Bienestar y del Jefe de Finanzas (RN-054) · Mauricio
 
 ## Fuera de alcance
 
-- Respaldos y recuperación de la base de datos y de los documentos adjuntos. Es el mayor riesgo abierto: necesita un responsable antes de producción.
+- Respaldos y recuperación de la base de datos y de los documentos adjuntos. Los objetivos están definidos (respaldo diario, recuperación en 24 horas laborales, PA-17), pero sigue siendo el mayor riesgo abierto: necesita un responsable antes de producción.
 
 ## Pendientes (no suponer respuestas)
 
@@ -108,12 +114,11 @@ Roles propuestos; confirma y anota el nombre en cada proyecto.
 - Navegadores y tamaños de pantalla soportados.
 - Directorio LDAP.
 - Si se usa doble factor, servidor de correo y recuperación de acceso.
-- Repositorio de artefactos (Nexus o Artifactory) y registro de imágenes.
+- Repositorio de artefactos (Nexus o Artifactory), nombre del registro de imágenes y pasos del pipeline de Jenkins (PA-26).
 - Cómo valida Jenkins Freestyle los pull requests y reporta a GitHub.
 - Si Jenkins llama a Portainer por API o por webhook.
 - Cómo llegan los secretos de Vault a los pods.
 - Cómo se comparten las sesiones entre réplicas.
-- Retención de logs.
 - Plazos de corrección por severidad y quién aprueba excepciones.
 - Manifiestos (YAML, Kustomize o Helm), réplicas, escalado y estrategia de despliegue.
 - Quién decide una reversa.
@@ -123,3 +128,5 @@ Roles propuestos; confirma y anota el nombre en cada proyecto.
 - Análisis antivirus de los documentos adjuntos.
 - Pantalla de consulta de la auditoría y quién puede verla.
 - Plazos de conservación de eventos de auditoría y documentos (Ley 21.719).
+- Qué cuenta como «interés» en RN-057: registros propios, de sus cargas o de parientes declarados.
+- Actualizar el .docx del DRS con los cambios del 12-12 y del 14-12-2026 (hoy solo está al día el .md).

@@ -1,6 +1,6 @@
 # Diseño del proyecto · Sistema de Bienestar (MVP)
 
-Estado: **aprobado por Mauricio el 10-12-2026** (arquitectura y modelo de datos, secciones 9 y 10 del DRS, con ingreso por usuario y contraseña) · En la etapa MVP todas las aprobaciones las realiza Mauricio.
+Estado: **aprobado por Mauricio el 10-12-2026; actualizado con las decisiones del 12-12 y del 14-12-2026 (campo de jubilado, catálogos y perfiles)** (arquitectura y modelo de datos, secciones 9 y 10 del DRS, con ingreso por usuario y contraseña) · En la etapa MVP todas las aprobaciones las realiza Mauricio.
 
 Los agregados A-1 a A-5 (sección 8) se aprobaron el mismo día y ya están en el DRS. Si este archivo y el DRS difieren, rige el DRS y se avisa.
 
@@ -193,7 +193,7 @@ erDiagram
 
 | Tabla | Campos | Restricciones e índices |
 | --- | --- | --- |
-| afiliado.afiliado | persona_id →persona, institucion_id? →institucion, unidad_id? →unidad, rol_mineduc? varchar(15), sub_rol? varchar(10), programa_id? →programa, estado_afiliacion varchar(12), situacion_laboral? varchar(10), moroso boolean, habilitado boolean, calidad_juridica? varchar(10), escalafon? varchar(15), grado? smallint, asignacion_profesional? boolean, indicador_titulo? smallint, serbima? boolean, estado_civil? varchar(10), institucion_previsional_id? →institucion_previsional, institucion_salud_id? →institucion_salud, destacado_en? varchar(254), fecha_ingreso_institucion? date, fecha_afiliacion? date, fecha_continuidad? date, fecha_renuncia? date | UK persona_id donde estado VIGENTE; CHECK calidad PLANTA o CONTRATA; índices por estado y unidad. Institución, situación laboral y fecha de afiliación son obligatorias en altas nuevas; pueden faltar en filas migradas |
+| afiliado.afiliado | persona_id →persona, institucion_id? →institucion, unidad_id? →unidad, rol_mineduc? varchar(15), sub_rol? varchar(10), programa_id? →programa, estado_afiliacion varchar(12), situacion_laboral? varchar(10), moroso boolean, habilitado boolean, calidad_juridica? varchar(10), escalafon? varchar(15), grado? smallint, asignacion_profesional? boolean, indicador_titulo? smallint, serbima? boolean, estado_civil? varchar(10), institucion_previsional_id? →institucion_previsional, institucion_salud_id? →institucion_salud, destacado_en? varchar(254), fecha_ingreso_institucion? date, fecha_afiliacion? date, fecha_continuidad? date, fecha_renuncia? date, afiliado_antes_de_jubilar? boolean (12-12-2026, RN-049: falso marca al jubilado que no estuvo afiliado antes de jubilar) | UK persona_id donde estado VIGENTE; CHECK calidad PLANTA o CONTRATA; índices por estado y unidad. Institución, situación laboral y fecha de afiliación son obligatorias en altas nuevas; pueden faltar en filas migradas |
 | afiliado.solicitud_incorporacion | persona_id →persona, fecha_recepcion date, fecha_consejo? date, acuerdo_id? →acuerdo, resolucion? varchar(10), fecha_aceptacion? date, fecha_primer_descuento? date, afiliado_id? →afiliado | CHECK resolucion ACEPTA o RECHAZA |
 | afiliado.desafiliacion | afiliado_id →afiliado, motivo varchar(30), detalle? varchar(300), fecha_solicitud? date, documento_id? →documento, acuerdo_id? →acuerdo, resolucion? varchar(10), fecha? date | CHECK detalle obligatorio si motivo OTRO; CHECK resolucion ACEPTA o RECHAZA. fecha es la de la baja. En altas nuevas, la renuncia exige solicitud, acuerdo del Consejo y resolución ACEPTA antes de fijar la fecha |
 | afiliado.estado_historial | afiliado_id →afiliado, atributo varchar(20), valor_anterior? varchar(30), valor_nuevo varchar(30), cambiado_en timestamptz, motivo? varchar(300) | Índice (afiliado_id, cambiado_en) |
@@ -223,16 +223,16 @@ erDiagram
 
 | Catálogo | Valores | Origen |
 | --- | --- | --- |
-| Estado de solicitud | Recepcionado, En revisión, Aprobado, Rechazado, Pagado, Anulado | [SUGERIDO] sobre insumos |
-| Estado de afiliación | Vigente, Renunciado, Fallecido | [SUGERIDO] |
-| Situación laboral | Activo, Pasivo, Jubilado | [SUGERIDO] |
+| Estado de solicitud | Recepcionado, En revisión, Aprobado, Rechazado, Enviado al banco, Pagado, Rechazado por el banco, Anulado | Validado el 12-12-2026 (PA-23) |
+| Estado de afiliación | Vigente, Renunciado, Fallecido | Validado el 12-12-2026 (PA-23) |
+| Situación laboral | Activo, Jubilado (Pasivo es lo mismo que Jubilado y se unifica) | Validado el 12-12-2026 (PA-23) |
 | Calidad jurídica | Planta, Contrata | Insumos y R7 |
 | Escalafón | Directivo, Profesional, Técnico, Administrativo, Auxiliar | R4 |
 | Estado civil | Soltero, Casado, Viudo, Otro | R4 |
 | Motivo de baja | No pago de aporte, Renuncia, Desvinculación, Fallecimiento, Permiso sin goce de sueldo, Otro | R1 |
 | Forma de pago | Depósito, Cheque | R4 |
 | Instituciones | Las cinco de la sección 3.5 | R1 |
-| Perfiles | Administrador, Supervisor, Contador | R7 |
+| Perfiles | Administrador, Jefatura de Bienestar, Beneficios, Finanzas, Jefe de Finanzas | R7; PA-03 y PA-32; definidos el 14-12-2026 |
 | Territorio, AFP, Isapres, unidades, parentescos, beneficios | Se cargan desde la migración | R4, DBF |
 
 Validaciones al guardar: sección 10.9 del DRS.
@@ -277,10 +277,8 @@ Cada etapa termina con pruebas y su aprobación. Las migraciones Flyway se escri
 
 ## 9. Pendientes
 
-- PA-31: monto en el archivo de no descontados, descuentos parciales, moneda, cargos de jubilados y pasivos y separación de aportes.
-- PA-32: perfiles del sistema para Beneficios, Finanzas y el jefe de finanzas (que aprueba las cuentas, RN-046), y control del cambio de cuenta. La identificación en la cartola quedó definida: RUT y tipo de movimiento (RN-048). Las tablas pago.cartola y pago.cartola_movimiento son [SUGERIDO] y no están aprobadas.
+- PA-31 y PA-32 cerradas el 12-12-2026 (RN-053 a RN-055). Las tablas pago.cartola y pago.cartola_movimiento siguen [SUGERIDO] y sin aprobar.
 - PA-06 (después del MVP): doble factor, canal y recuperación.
-- PA-29: WCAG 2.1 o 2.2 y Google Analytics.
 - Demás preguntas abiertas (sección 18) y condiciones del Anexo D.8 del DRS.
 
 ## 10. Fuera de alcance

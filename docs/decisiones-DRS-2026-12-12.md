@@ -1,5 +1,7 @@
 # Decisiones del 12-12-2026 sobre el DRS de Bienestar
 
+Estado: **aprobadas por Mauricio el 14-12-2026**, junto con el complemento del final sobre perfiles.
+
 Respuestas y reglas que Mauricio definió el 12-12-2026 sobre las preguntas abiertas (sección 18) y las condiciones del Anexo D.8 del DRS v0.2. Quedaron incorporadas en `DRS-Sistema-de-Bienestar-v0.2.md` (secciones 1, 5.2, 5.3, 6.1, RF-AFI-001, 10.6, 10.8, 18 y Anexo D.8), pero no en el `.docx`.
 
 La agrupación de reglas por proceso toma las RN de la tabla 6.1 y los flujos de la sección 5 del DRS que está en este repositorio (versión del 10-12-2026). Si la versión aprobada el 11-12-2026 cambió esas secciones, hay que contrastarla antes de pasar estas decisiones al DRS.
@@ -172,3 +174,17 @@ Las reglas RN son las de la tabla 6.1 del DRS. Las marcadas «12-12» se definie
 3. Aporte de jardín: RN-026 lo calcula por ingreso per cápita; el 12-12 (PA-14) quedó como un monto fijo del directorio. Es fase 4, así que no frena el MVP.
 4. Registrar y aprobar: RN-033, sugerida, separa quien registra de quien aprueba; el 12-12 (PA-32) quedó que el perfil Beneficios crea y aprueba solicitudes. Decidido el 12-12, por el momento: la misma persona del perfil Beneficios puede crear y aprobar la misma solicitud. Es una decisión temporal frente a RN-033, que era sugerida.
 5. Quién aprueba la afiliación: decidido el 12-12. El Consejo deja de resolver la incorporación y la aprueba solo la jefa de Bienestar; hay que ajustar la sección 5.2, RF-AFI-001 y el vínculo de la solicitud de incorporación con el acuerdo del Consejo. AUD-03 basaba la resolución del Consejo en el DS 28, así que conviene validarlo con Jurídica. RN-034 no cambia, porque trata solo la renuncia.
+
+## Complemento del 14-12-2026: perfiles y doble aprobación
+
+Decidido por Mauricio el 14-12-2026, para completar PA-03 y PA-32 en la sección 4 del DRS y en la matriz de permisos 0.3:
+
+- La jefa de Bienestar es el perfil Supervisor, que pasa a llamarse Jefatura de Bienestar.
+- Beneficios reemplaza a Registro y validación; las tres personas que ingresan información y el apoyo usan ese perfil.
+- Finanzas es el perfil Contador, renombrado, y no elimina registros (RN-057).
+- Se agrega el perfil Jefe de Finanzas: aprueba las cuentas bancarias (RN-046), da una de las aprobaciones de cada pago y envía al banco el listado de transferencias.
+- Las dos aprobaciones de cada pago (RN-054) son de la Jefatura de Bienestar y del Jefe de Finanzas, personas distintas de quien generó la nómina.
+
+En el DRS se renombraron los actores de los requisitos, los casos de uso y la semilla de perfiles (10.8). Se conservan con los nombres antiguos los registros históricos: el hallazgo AUD-20 y el estado de D.8-4. RNF-015 queda con los objetivos de PA-17.
+
+Queda pendiente actualizar el .docx del DRS, y definir qué cuenta como «interés» en RN-057.
