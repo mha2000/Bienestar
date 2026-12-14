@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Error')}"></head>
+<body>
+<header th:replace="~{fragmentos :: encabezado}"></header>
+<nav class="ruta px-4 py-2" aria-label="Ruta">Estás en » Error</nav>
+
+<main class="container py-4">
+  <div class="alert alert-danger" role="alert">
+    <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+    <span th:if="${status == 403}">No tiene permiso para realizar esta operación.</span>
+    <span th:if="${status == 404}">La página solicitada no existe.</span>
+    <span th:unless="${status == 403 or status == 404}">No fue posible completar la operación. Intente nuevamente.</span>
+  </div>
+  <a th:href="@{/}" class="btn btn-primary"><i class="bi bi-house" aria-hidden="true"></i> Volver al inicio</a>
+</main>
+
+<footer th:replace="~{fragmentos :: pie}"></footer>
+</body>
+</html>

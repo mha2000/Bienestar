@@ -12,6 +12,13 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: validate
+  session:
+    # Expira tras 30 minutos sin actividad (skill ux-ui)
+    timeout: 30m
+    jdbc:
+      # Tablas creadas por Flyway (V4__sesion.sql)
+      initialize-schema: never
+      table-name: sesion.spring_session
   servlet:
     multipart:
       # Igual al máximo de adjuntos (D-P2-2)
@@ -19,10 +26,31 @@ spring:
       max-request-size: 10MB
 
 bienestar:
+  acceso:
+    primer-administrador:
+      login: ${ADMIN_LOGIN:}
+      clave-temporal: ${ADMIN_CLAVE_TEMPORAL:}
+  recaptcha:
+    clave-sitio: ${RECAPTCHA_SITE_KEY:}
+    clave-secreta: ${RECAPTCHA_SECRET_KEY:}
+    puntaje-minimo: ${RECAPTCHA_PUNTAJE_MINIMO:0.5}
+    # Solo con el perfil local (D-P3-2); con otro perfil la aplicación no parte
+    modo-simulado: ${RECAPTCHA_MODO_SIMULADO:false}
+    tiempo-conexion: 2s
+    tiempo-lectura: 3s
   documentos:
     directorio: ${DOCUMENTOS_DIR:./almacen-documentos}
     tamano-maximo: 10MB
     tipos-permitidos: application/pdf, image/jpeg, image/png
+
+server:
+  servlet:
+    session:
+      cookie:
+        # Los navegadores aceptan cookies Secure en http://localhost
+        http-only: true
+        secure: true
+        same-site: lax
 
 logging:
   structured:

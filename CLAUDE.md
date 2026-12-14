@@ -92,6 +92,12 @@ Roles propuestos; confirma y anota el nombre en cada proyecto.
 - 11-12-2026 · D-P2-1: documentos adjuntos en disco (DOCUMENTOS_DIR) detrás de una interfaz; el almacenamiento de producción queda pendiente · Mauricio
 - 11-12-2026 · D-P2-2: adjuntos PDF, JPEG y PNG, detectados por su contenido, hasta 10 MB · Mauricio
 - 11-12-2026 · D-P2-4: documento.certificado se crea cuando se usen los certificados, no en E1 · Mauricio
+- 11-12-2026 · D-P3-1: el módulo persona se crea en P4, con la administración de usuarios · Mauricio
+- 11-12-2026 · D-P3-2: modo simulado de reCAPTCHA solo con el perfil local; con otro perfil la aplicación no parte · Mauricio
+- 11-12-2026 · D-P3-3: la caída de Google reCAPTCHA genera un log ERROR con evento=RECAPTCHA_NO_DISPONIBLE y un evento de auditoría; la regla en Grafana se configura con el monitoreo · Mauricio
+- 11-12-2026 · D-P3-4: logo del Mineduc copiado de staticv3 y hoja propia con sus azules; fuente del sistema hasta confirmar la licencia de Museo Sans · Mauricio
+- 11-12-2026 · D-P3-5: contraseña de 12 a 64 caracteres; un rechazo de reCAPTCHA no suma intentos de clave; tiempos de espera con Google de 2 s y 3 s · Mauricio
+- 11-12-2026 · Sesiones compartidas entre réplicas con Spring Session JDBC en PostgreSQL (A-4, aplicado en P3) · Mauricio
 - 12-12-2026 · Respuestas a las preguntas abiertas y a las condiciones del Anexo D.8 del DRS, y reglas agrupadas por proceso, en docs/decisiones-DRS-2026-12-12.md e incorporadas al DRS en .md (no en el .docx) · Mauricio
 - 12-12-2026 · Afiliación: funcionarios a contrata o de planta, y jubilados que fueron funcionarios del Ministerio (con una marca si no estuvieron afiliados antes de jubilar); todos completan el formulario; aprueba la jefa de Bienestar, ya no el Consejo, y registra el perfil Beneficios · Mauricio
 - 12-12-2026 · Pasivo y Jubilado son la misma situación laboral y se unifican · Mauricio
@@ -120,7 +126,6 @@ Roles propuestos; confirma y anota el nombre en cada proyecto.
 - Cómo valida Jenkins Freestyle los pull requests y reporta a GitHub.
 - Si Jenkins llama a Portainer por API o por webhook.
 - Cómo llegan los secretos de Vault a los pods.
-- Cómo se comparten las sesiones entre réplicas.
 - Plazos de corrección por severidad y quién aprueba excepciones.
 - Manifiestos (YAML, Kustomize o Helm), réplicas, escalado y estrategia de despliegue.
 - Quién decide una reversa.
@@ -130,5 +135,8 @@ Roles propuestos; confirma y anota el nombre en cada proyecto.
 - Análisis antivirus de los documentos adjuntos.
 - Pantalla de consulta de la auditoría y quién puede verla.
 - Plazos de conservación de eventos de auditoría y documentos (Ley 21.719).
+- Claves de reCAPTCHA v3 para localhost y cada ambiente.
+- Licencia de la fuente Museo Sans de la referencia gráfica.
+- Regla de alerta en Grafana (desde Loki) para evento=RECAPTCHA_NO_DISPONIBLE.
 - Qué cuenta como «interés» en RN-057: registros propios, de sus cargas o de parientes declarados.
 - API PDF (INT-14): URL de producción (existe, falta entregarla), autenticación (la documentación no declara ninguna), sintaxis de las plantillas y de los parámetros, quién registra y versiona las plantillas, límites y tiempos de respuesta, y qué hacer si no responde.

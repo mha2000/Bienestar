@@ -4,6 +4,7 @@ import static cl.mineduc.bienestar.ConfiguracionPruebas.USUARIO_PRUEBA;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import cl.mineduc.bienestar.ComoUsuarioDePrueba;
 import cl.mineduc.bienestar.PruebaIntegracion;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -19,6 +20,7 @@ import org.springframework.transaction.IllegalTransactionStateException;
 import org.springframework.transaction.support.TransactionTemplate;
 
 @PruebaIntegracion
+@ComoUsuarioDePrueba
 class AuditoriaIT {
 
     @Autowired

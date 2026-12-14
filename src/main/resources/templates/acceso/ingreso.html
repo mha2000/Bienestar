@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Ingreso')}"></head>
+<body>
+<header th:replace="~{fragmentos :: encabezado}"></header>
+<nav class="ruta px-4 py-2" aria-label="Ruta">Estás en » Ingreso</nav>
+
+<main class="container py-4">
+  <div class="tarjeta-ingreso card mx-auto">
+    <div class="card-body p-4">
+      <h1 class="text-center mb-3">Inicio de sesión</h1>
+
+      <div th:if="${errorIngreso}" class="alert alert-danger alert-dismissible" role="alert">
+        <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+        <span th:text="${esperarReintento} ? 'No fue posible ingresar. Intente nuevamente en 30 segundos.' : 'No fue posible ingresar'">No fue posible ingresar</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+      </div>
+      <div th:if="${expirada}" class="alert alert-info alert-dismissible" role="alert">
+        <i class="bi bi-info-circle" aria-hidden="true"></i> Su sesión expiró. Ingrese nuevamente.
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+      </div>
+      <div th:if="${salida}" class="alert alert-success alert-dismissible" role="alert">
+        <i class="bi bi-check-circle" aria-hidden="true"></i> Cerró su sesión.
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+      </div>
+
+      <form id="formulario-ingreso" th:action="@{/ingreso}" method="post"
+            th:attr="data-clave-sitio=${recaptchaActivo} ? ${claveSitio} : '', data-accion=${accionRecaptcha}">
+        <input type="hidden" name="recaptcha" id="recaptcha" value="">
+        <div class="mb-3">
+          <label for="usuario" class="form-label">Nombre de usuario</label>
+          <input type="text" class="form-control" id="usuario" name="usuario" maxlength="60" required
+                 autocomplete="username" th:value="${usuarioEscrito}">
+        </div>
+        <div class="mb-3">
+          <label for="clave" class="form-label">Contraseña</label>
+          <input type="password" class="form-control" id="clave" name="clave" maxlength="64" required
+                 autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn btn-primary"><i class="bi bi-arrow-right-circle" aria-hidden="true"></i> Ingresar</button>
+      </form>
+
+      <p class="text-secondary small mt-3 mb-0">Si olvidó su contraseña, solicite una temporal al Administrador.</p>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragmentos :: pie}"></footer>
+<th:block th:replace="~{fragmentos :: scripts}"></th:block>
+<script th:if="${recaptchaActivo}" th:src="'https://www.google.com/recaptcha/api.js?render=' + ${claveSitio}"></script>
+<script th:src="@{/js/ingreso.js}"></script>
+</body>
+</html>

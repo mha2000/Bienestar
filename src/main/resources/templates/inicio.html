@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragmentos :: cabeza('Inicio')}"></head>
+<body>
+<header th:replace="~{fragmentos :: encabezado}"></header>
+<nav class="ruta px-4 py-2" aria-label="Ruta">Estás en » Inicio</nav>
+
+<main class="container py-4">
+  <div th:if="${claveCambiada}" class="alert alert-success alert-dismissible" role="alert">
+    <i class="bi bi-check-circle" aria-hidden="true"></i> Su contraseña fue cambiada.
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+  </div>
+  <h1 class="h3">Bienvenido(a), <span sec:authentication="principal.nombre">Nombre del usuario</span>.</h1>
+  <div class="alert alert-info mt-3" role="status">
+    <i class="bi bi-info-circle" aria-hidden="true"></i>
+    Los módulos de su perfil estarán disponibles en una próxima versión.
+  </div>
+</main>
+
+<footer th:replace="~{fragmentos :: pie}"></footer>
+<th:block th:replace="~{fragmentos :: scripts}"></th:block>
+<th:block th:replace="~{fragmentos :: avisoSesion}"></th:block>
+</body>
+</html>
