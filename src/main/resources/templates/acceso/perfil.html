@@ -64,15 +64,15 @@
                 <td class="text-center" th:each="accion : ${acciones}">
                   <input type="checkbox" class="form-check-input" th:name="'permiso_' + ${modulo.codigo}"
                          th:value="${accion.letra()}"
-                         th:checked="${letras[modulo.codigo] != null and #strings.contains(letras[modulo.codigo], '' + accion.letra())}"
+                         th:checked="${letras.get(modulo.codigo) != null and #strings.contains(letras.get(modulo.codigo), '' + accion.letra())}"
                          th:attr="aria-label=${accion.name().toLowerCase()} + ' en ' + ${modulo.nombre}">
                 </td>
                 <td>
                   <select class="form-select form-select-sm" th:name="'alcance_' + ${modulo.codigo}"
                           th:attr="aria-label='Alcance en ' + ${modulo.nombre}">
-                    <option value="T" th:selected="${alcances[modulo.codigo] == null or alcances[modulo.codigo] == 'T'}">Total</option>
-                    <option value="R" th:selected="${alcances[modulo.codigo] == 'R'}">Región</option>
-                    <option value="P" th:selected="${alcances[modulo.codigo] == 'P'}">Propio</option>
+                    <option value="T" th:selected="${alcances.get(modulo.codigo) == null or alcances.get(modulo.codigo) == 'T'}">Total</option>
+                    <option value="R" th:selected="${alcances.get(modulo.codigo) == 'R'}">Región</option>
+                    <option value="P" th:selected="${alcances.get(modulo.codigo) == 'P'}">Propio</option>
                   </select>
                 </td>
               </tr>

@@ -48,6 +48,26 @@
   </div>
 </nav>
 
+<!-- Confirmación de acciones (skill ux-ui): un formulario con data-confirmar muestra el efecto antes de enviarse -->
+<th:block th:fragment="confirmacion">
+  <div class="modal fade" id="confirmacion" tabindex="-1" aria-labelledby="titulo-confirmacion" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title fs-5" id="titulo-confirmacion">Confirmar</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body" id="texto-confirmacion">¿Desea continuar?</div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-primary" id="aceptar-confirmacion">Confirmar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script th:src="@{/js/confirmar.js}"></script>
+</th:block>
+
 <footer th:fragment="pie" class="pie px-4 py-3 mt-4">
   Ministerio de Educación · Gobierno de Chile · Sistema de Bienestar
 </footer>

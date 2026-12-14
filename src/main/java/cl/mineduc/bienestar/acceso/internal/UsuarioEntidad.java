@@ -74,6 +74,101 @@ class UsuarioEntidad {
         return usuario;
     }
 
+    /**
+     * RF-ACC-003: usuario de una persona, activo pero «Por aprobar»: no ingresa hasta que la Jefatura de Bienestar
+     * apruebe su ingreso (RN-001, D-P4-2). El RUT de la persona se guarda en {@code run} para listar y filtrar sin
+     * consultar las tablas de persona (A-5).
+     */
+    @SuppressWarnings("java:S107")
+    static UsuarioEntidad nuevoPorAprobar(String login, String nombre, String run, String cargo, long personaId,
+            String claveHashTemporal, Instant ahora, Long creadoPor) {
+        UsuarioEntidad usuario = new UsuarioEntidad();
+        usuario.login = login;
+        usuario.nombre = nombre;
+        usuario.run = run;
+        usuario.cargo = cargo;
+        usuario.personaId = personaId;
+        usuario.claveHash = claveHashTemporal;
+        usuario.debeCambiarClave = true;
+        usuario.activo = true;
+        usuario.creadoEn = ahora;
+        usuario.creadoPor = creadoPor;
+        return usuario;
+    }
+
+    void actualizarDatos(String nuevoNombre, String nuevoRun, String nuevoCargo, Long nuevaPersona,
+            Set<PerfilEntidad> nuevosPerfiles, Instant ahora, Long usuario) {
+        nombre = nuevoNombre;
+        run = nuevoRun;
+        cargo = nuevoCargo;
+        personaId = nuevaPersona;
+        perfiles.clear();
+        perfiles.addAll(nuevosPerfiles);
+        marcar(ahora, usuario);
+    }
+
+    void aprobar(Instant ahora, Long usuario) {
+        aprobadoEn = ahora;
+        aprobadoPor = usuario;
+        marcar(ahora, usuario);
+    }
+
+    /** RN-039: desbloqueo anticipado por el Administrador. */
+    void desbloquear(Instant ahora, Long usuario) {
+        bloqueadoHasta = null;
+        intentosFallidos = 0;
+        marcar(ahora, usuario);
+    }
+
+    /** RN-047: nueva contraseña temporal, que debe cambiar en el próximo ingreso. */
+    void asignarClaveTemporal(String hash, Instant ahora, Long usuario) {
+        claveHash = hash;
+        debeCambiarClave = true;
+        marcar(ahora, usuario);
+    }
+
+    /** RN-032: eliminar un usuario equivale a desactivarlo. */
+    void cambiarActivo(boolean nuevoActivo, Instant ahora, Long usuario) {
+        activo = nuevoActivo;
+        marcar(ahora, usuario);
+    }
+
+    private void marcar(Instant ahora, Long usuario) {
+        actualizadoEn = ahora;
+        actualizadoPor = usuario;
+    }
+
+    /** Estado para mostrar, derivado de las columnas (sin columna propia). */
+    String estado(Instant ahora) {
+        if (!activo) {
+            return "Inactivo";
+        }
+        if (aprobadoEn == null) {
+            return "Por aprobar";
+        }
+        return estaBloqueado(ahora) ? "Bloqueado" : "Activo";
+    }
+
+    boolean isActivo() {
+        return activo;
+    }
+
+    boolean estaAprobado() {
+        return aprobadoEn != null;
+    }
+
+    Long getPersonaId() {
+        return personaId;
+    }
+
+    String getRun() {
+        return run;
+    }
+
+    String getCargo() {
+        return cargo;
+    }
+
     /** RF-ACC-006: la contraseña nueva deja de ser temporal. */
     void cambiarClave(String nuevoHash, long usuario, Instant ahora) {
         claveHash = nuevoHash;
