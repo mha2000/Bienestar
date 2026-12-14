@@ -19,6 +19,12 @@ spring:
       # Tablas creadas por Flyway (V4__sesion.sql)
       initialize-schema: never
       table-name: sesion.spring_session
+  mail:
+    # Correo para la contraseña temporal (D-P4-4, INT-03). En desarrollo, el servidor de prueba local sin clave
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:25}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
   servlet:
     multipart:
       # Igual al máximo de adjuntos (D-P2-2)
@@ -26,6 +32,8 @@ spring:
       max-request-size: 10MB
 
 bienestar:
+  correo:
+    remitente: ${MAIL_REMITENTE:bienestar@localhost}
   acceso:
     primer-administrador:
       login: ${ADMIN_LOGIN:}

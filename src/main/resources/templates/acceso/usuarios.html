@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragmentos :: cabeza('Usuarios')}"></head>
+<body>
+<header th:replace="~{fragmentos :: encabezado}"></header>
+<nav class="ruta px-4 py-2" aria-label="Ruta">Estás en » <a th:href="@{/}">Inicio</a> » Usuarios</nav>
+
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-md-3 col-lg-2 border-end py-3">
+      <nav th:replace="~{fragmentos :: menu('usuarios')}"></nav>
+    </div>
+    <main class="col-md-9 col-lg-10 py-4 px-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h1 class="h3 mb-0">Usuarios</h1>
+        <div class="d-flex gap-2">
+          <a sec:authorize="hasAuthority('PERMISO_ACC_C')" th:href="@{/usuarios/nuevo}" class="btn btn-primary">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> Nuevo usuario</a>
+          <div class="dropdown" sec:authorize="hasAuthority('PERMISO_ACC_E')">
+            <button class="btn btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown"
+                    aria-expanded="false"><i class="bi bi-download" aria-hidden="true"></i> Exportar</button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" th:href="@{/usuarios/exportar(rut=${filtro.rut}, texto=${filtro.texto},
+                     perfil=${filtro.perfil}, estado=${filtro.estado}, orden=${filtro.orden}, direccion=${filtro.direccion}, formato='xlsx')}">Excel</a></li>
+              <li><a class="dropdown-item" th:href="@{/usuarios/exportar(rut=${filtro.rut}, texto=${filtro.texto},
+                     perfil=${filtro.perfil}, estado=${filtro.estado}, orden=${filtro.orden}, direccion=${filtro.direccion}, formato='csv')}">CSV</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <form th:action="@{/usuarios}" method="get" class="row g-2 align-items-end mb-3" aria-label="Filtros">
+        <div class="col-sm-6 col-lg-2">
+          <label for="filtro-rut" class="form-label">RUT</label>
+          <input type="text" id="filtro-rut" name="rut" class="form-control" maxlength="12" th:value="${filtro.rut}">
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <label for="filtro-texto" class="form-label">Nombre o usuario</label>
+          <input type="text" id="filtro-texto" name="texto" class="form-control" maxlength="100" th:value="${filtro.texto}">
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <label for="filtro-perfil" class="form-label">Perfil</label>
+          <select id="filtro-perfil" name="perfil" class="form-select">
+            <option value="">Todos</option>
+            <option th:each="p : ${perfiles}" th:value="${p.id}" th:text="${p.nombre}"
+                    th:selected="${filtro.perfil != null and filtro.perfil == p.id}">Perfil</option>
+          </select>
+        </div>
+        <div class="col-sm-6 col-lg-2">
+          <label for="filtro-estado" class="form-label">Estado</label>
+          <select id="filtro-estado" name="estado" class="form-select">
+            <option value="">Todos</option>
+            <option th:each="e : ${estados}" th:value="${e}" th:text="${e}" th:selected="${filtro.estado == e}">Estado</option>
+          </select>
+        </div>
+        <div class="col-lg-2">
+          <button type="submit" class="btn btn-primary w-100"><i class="bi bi-search" aria-hidden="true"></i> Buscar</button>
+        </div>
+      </form>
+
+      <table class="table table-striped align-middle">
+        <thead>
+          <tr>
+            <th scope="col" th:each="col : ${ {'rut', 'nombre', 'usuario'} }"
+                th:attr="aria-sort=${filtro.orden == col} ? (${filtro.direccion == 'asc'} ? 'ascending' : 'descending') : null">
+              <a th:href="@{/usuarios(rut=${filtro.rut}, texto=${filtro.texto}, perfil=${filtro.perfil}, estado=${filtro.estado},
+                         orden=${col}, direccion=${filtro.orden == col and filtro.direccion == 'asc'} ? 'desc' : 'asc')}"
+                 th:text="${col == 'rut'} ? 'RUT' : (${col == 'nombre'} ? 'Nombre' : 'Usuario')">Columna</a>
+              <i th:if="${filtro.orden == col}" class="bi" aria-hidden="true"
+                 th:classappend="${filtro.direccion == 'asc'} ? 'bi-sort-up' : 'bi-sort-down'"></i>
+            </th>
+            <th scope="col">Perfiles</th>
+            <th scope="col">Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="fila : ${resultado.filas}">
+            <td th:text="${fila.rutFormateado()}">12.345.678-5</td>
+            <td><a th:href="@{/usuarios/{id}(id=${fila.id})}" th:text="${fila.nombre}">Nombre</a></td>
+            <td th:text="${fila.login}">usuario</td>
+            <td th:text="${fila.perfiles}">Perfil</td>
+            <td><span class="badge" th:text="${fila.estado}"
+                      th:classappend="${fila.estado == 'Activo'} ? 'text-bg-success' : (${fila.estado == 'Inactivo'} ? 'text-bg-secondary' : 'text-bg-warning')">Activo</span></td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(resultado.filas)}"><td colspan="5">No hay usuarios que cumplan los filtros.</td></tr>
+        </tbody>
+      </table>
+
+      <div class="d-flex justify-content-between align-items-center">
+        <span th:text="'Mostrando ' + ${resultado.desde()} + ' a ' + ${resultado.hasta()} + ' de ' + ${resultado.total}">Mostrando</span>
+        <nav aria-label="Páginas" th:if="${resultado.paginas > 1}">
+          <ul class="pagination mb-0">
+            <li class="page-item" th:each="n : ${#numbers.sequence(1, resultado.paginas)}"
+                th:classappend="${n == resultado.pagina} ? 'active'">
+              <a class="page-link" th:text="${n}" th:attr="aria-current=${n == resultado.pagina} ? 'page' : null"
+                 th:href="@{/usuarios(rut=${filtro.rut}, texto=${filtro.texto}, perfil=${filtro.perfil}, estado=${filtro.estado},
+                            orden=${filtro.orden}, direccion=${filtro.direccion}, pagina=${n})}">1</a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </main>
+  </div>
+</div>
+
+<footer th:replace="~{fragmentos :: pie}"></footer>
+<th:block th:replace="~{fragmentos :: scripts}"></th:block>
+<th:block th:replace="~{fragmentos :: avisoSesion}"></th:block>
+</body>
+</html>

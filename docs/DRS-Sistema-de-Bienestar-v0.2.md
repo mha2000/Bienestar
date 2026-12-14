@@ -20,6 +20,7 @@ Dec 10, 2026 · @Mauricio
 | 0.2 | 10-12-2026 | Campos DBF aclarados, desafiliación y módulo Consejo (AUD-03 y AUD-04), comprobante de egreso, auditoría (Anexo D), exclusiones para la segunda parte (Anexo E) y alineación con CLAUDE.md |
 | 0.2 + cambios del 12-12-2026 | 12-12-2026 | Respuestas del 12-12-2026: preguntas de la sección 18 y condiciones del Anexo D.8; reglas de afiliación (RN-049 y RN-050) y nuevas RN-051 a RN-057; cambios en RN-009, RN-026, RN-033 y RN-043; flujos PR-02 y PR-03; catálogos de 10.8; campo nuevo en afiliado.afiliado; RF-AFI-001. Aprobado por Mauricio el 14-12-2026. Detalle en docs/decisiones-DRS-2026-12-12.md |
 | 0.2 + cambios del 14-12-2026 | 14-12-2026 | Perfiles del MVP (sección 4): Supervisor pasa a Jefatura de Bienestar, Registro y validación a Beneficios y Contador a Finanzas; nuevo perfil Jefe de Finanzas; doble aprobación de pagos por la Jefatura de Bienestar y el Jefe de Finanzas (RN-054); objetivos de respaldo (RNF-015); los PDF del sistema se generan con la API PDF del Mineduc (INT-14). Aprobado por Mauricio el 14-12-2026. El .docx quedó al día con el .md el mismo día |
+| 0.2 + P4 del 14-12-2026 | 14-12-2026 | Permisos con aprobar, exportar y alcance en acceso.perfil\_permiso (D-P4-1); la Jefatura de Bienestar aprueba el ingreso de los usuarios (D-P4-2); las jefaturas exportan (D-P4-5); el RUT del usuario se guarda en acceso.usuario.run. Aprobado por Mauricio |
 
 **Marcas usadas.** \[SUPUESTO\]: se asume por falta de dato y se justifica. \[SUGERIDO\]: no está en los insumos y requiere validación. PA-nn: pregunta abierta de la sección 18.
 
@@ -185,8 +186,10 @@ Valores por defecto, editables por el Administrador. Un guion indica sin acceso.
   - Beneficios aprueba solicitudes; por el momento puede aprobar las que creó (excepción temporal a RN-033).
   - Cada pago requiere dos aprobaciones, de la Jefatura de Bienestar y del Jefe de Finanzas, que son personas distintas de quien generó la nómina; después el Jefe de Finanzas la envía al banco (RN-054).
   - El Jefe de Finanzas aprueba las cuentas bancarias (RN-046).
+  - La Jefatura de Bienestar aprueba el ingreso de los usuarios nuevos que crea el Administrador (RN-001, D-P4-2).
   - La Jefatura de Bienestar aprueba las cargas (RN-012, RF-CAR-002).
 - \[SUGERIDO\] El perfil Jefe de Finanzas solo agrega sus aprobaciones; para operar pagos, aportes y conciliación se le asigna también el perfil Finanzas.
+- Exportan (RN-030) las jefaturas: la Jefatura de Bienestar en los módulos que ve y el Jefe de Finanzas en afiliados y pagos (D-P4-5).
 - Nadie aprueba una solicitud en la que tenga interés, y Finanzas no elimina registros (RN-057).
 - Fuera de la excepción temporal, quien registra no aprueba ni autoriza el pago de lo registrado (RN-033).
 
@@ -1408,10 +1411,10 @@ erDiagram
 | persona.persona | rut? varchar(12), nombres varchar(100), apellido\_paterno? varchar(60), apellido\_materno? varchar(60), nombre\_origen? varchar(254), fecha\_nacimiento? date, sexo? char(1), correo\_personal? varchar(150), correo\_institucional? varchar(150) | UK rut; CHECK sexo F o M; índice por apellidos y nombres |
 | persona.direccion | persona\_id →persona, tipo varchar(10), calle? varchar(254), comuna\_id? →comuna, telefono? varchar(140) | CHECK tipo PARTICULAR o LABORAL |
 | persona.contacto | persona\_id →persona, nombre varchar(150), correo? varchar(150), telefono? varchar(20) | - |
-| acceso.usuario | persona\_id? →persona, login varchar(60), clave\_hash? varchar(100), intentos\_fallidos smallint, bloqueado\_hasta? timestamptz, debe\_cambiar\_clave boolean, run? varchar(12), nombre varchar(150), cargo? varchar(100), region\_id? →region, activo boolean, aprobado\_en? timestamptz, aprobado\_por? →usuario | UK login; UK run; CHECK intentos\_fallidos >= 0. clave\_hash nulo hasta que se define la contraseña |
+| acceso.usuario | persona\_id? →persona, login varchar(60), clave\_hash? varchar(100), intentos\_fallidos smallint, bloqueado\_hasta? timestamptz, debe\_cambiar\_clave boolean, run? varchar(12), nombre varchar(150), cargo? varchar(100), region\_id? →region, activo boolean, aprobado\_en? timestamptz, aprobado\_por? →usuario | UK login; UK run; CHECK intentos\_fallidos >= 0. clave\_hash nulo hasta que se define la contraseña. run guarda el RUT de la persona del usuario, para listar sin consultar persona (A-5) |
 | acceso.perfil | nombre varchar(60), descripcion? varchar(200) | UK nombre |
 | acceso.modulo | codigo varchar(3) PK, nombre varchar(80) | Semilla |
-| acceso.perfil\_permiso | perfil\_id →perfil, modulo\_codigo →modulo, crear, consultar, modificar, eliminar boolean | PK (perfil\_id, modulo\_codigo) |
+| acceso.perfil\_permiso | perfil\_id →perfil, modulo\_codigo →modulo, crear, consultar, modificar, eliminar, aprobar, exportar boolean, alcance char(1) (T, R o P; D-P4-1) | PK (perfil\_id, modulo\_codigo) |
 | acceso.usuario\_perfil | usuario\_id →usuario, perfil\_id →perfil | PK (usuario\_id, perfil\_id) |
 | auditoria.evento | ocurrido\_en timestamptz, usuario\_id? bigint, modulo varchar(20), entidad varchar(60), entidad\_id? bigint, accion varchar(20), antes? jsonb, despues? jsonb | Solo inserción; índices (entidad, entidad\_id) y ocurrido\_en |
 | documento.documento | tipo varchar(30), nombre varchar(200), mime varchar(80), tamano bigint, huella char(64), ruta varchar(300), entidad varchar(60), entidad\_id bigint | Índice (entidad, entidad\_id) |

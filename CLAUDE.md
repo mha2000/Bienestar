@@ -110,6 +110,12 @@ Roles propuestos; confirma y anota el nombre en cada proyecto.
 - 14-12-2026 · Se aprueban los cambios del 12-12-2026 al DRS; el .md y el .docx quedan al día · Mauricio
 - 14-12-2026 · Perfiles del MVP: Supervisor pasa a Jefatura de Bienestar, Registro y validación a Beneficios (también para el apoyo) y Contador a Finanzas; se agrega Jefe de Finanzas (sección 4 del DRS y matriz de permisos 0.3) · Mauricio
 - 14-12-2026 · Las dos aprobaciones de cada pago son de la Jefatura de Bienestar y del Jefe de Finanzas (RN-054) · Mauricio
+- 14-12-2026 · D-P4-1: los permisos guardan, además del CRUD, Aprobar, Exportar y Alcance (Total, Región, Propio) · Mauricio
+- 14-12-2026 · D-P4-2: el Administrador crea los usuarios y la Jefatura de Bienestar aprueba su ingreso · Mauricio
+- 14-12-2026 · D-P4-3: la región del usuario se agrega en P6, con el catálogo de regiones · Mauricio
+- 14-12-2026 · D-P4-4: la contraseña temporal se genera y se envía por correo al correo institucional (INT-03); en desarrollo, un servidor de prueba local sin clave · Mauricio
+- 14-12-2026 · D-P4-5: exportan las jefaturas (Jefatura de Bienestar y Jefe de Finanzas), a CSV y Excel · Mauricio
+- 14-12-2026 · D-P4-6: los cambios de permisos rigen desde el próximo ingreso; desactivar un usuario cierra sus sesiones · Mauricio
 - 14-12-2026 · Los PDF del sistema (comprobantes, liquidación, comprobante de egreso y certificados) se generan con la API PDF del Mineduc, https://webdockerdesa.mineduc.cl/api-pdf/swagger-ui.html en desarrollo, accesible desde el PC de desarrollo local y usada también por QA; producción tiene su propia URL. La URL se configura por ambiente, nunca fija en el código. Se registra una plantilla HTML por sistema y nombre (POST /pdf) y se genera con POST /pdf/generar (JSON) o /pdf/obtener-pdf (el PDF) (INT-14) · Mauricio
 
 ## Fuera de alcance
@@ -139,4 +145,5 @@ Roles propuestos; confirma y anota el nombre en cada proyecto.
 - Licencia de la fuente Museo Sans de la referencia gráfica.
 - Regla de alerta en Grafana (desde Loki) para evento=RECAPTCHA_NO_DISPONIBLE.
 - Qué cuenta como «interés» en RN-057: registros propios, de sus cargas o de parientes declarados.
+- Correo (INT-03): remitente oficial y servidor SMTP de QA y operaciones.
 - API PDF (INT-14): URL de producción (existe, falta entregarla), autenticación (la documentación no declara ninguna), sintaxis de las plantillas y de los parámetros, quién registra y versiona las plantillas, límites y tiempos de respuesta, y qué hacer si no responde.

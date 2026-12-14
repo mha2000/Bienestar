@@ -23,7 +23,7 @@ class UsuarioActualDeSesionTest {
     @DisplayName("RF-ACC-005: la auditoría registra al usuario de la sesión")
     void usuarioDeLaSesion() {
         CuentaUsuario cuenta = new CuentaUsuario(7L, "jperez", "Nombre Inventado", "{bcrypt}x", true, false, false,
-                List.of("Supervisor"));
+                List.of("Beneficios"));
         SecurityContextHolder.getContext().setAuthentication(
                 UsernamePasswordAuthenticationToken.authenticated(cuenta, null, cuenta.getAuthorities()));
 

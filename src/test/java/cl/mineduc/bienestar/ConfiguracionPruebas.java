@@ -1,5 +1,6 @@
 package cl.mineduc.bienestar;
 
+import cl.mineduc.bienestar.acceso.internal.CorreoCapturado;
 import cl.mineduc.bienestar.acceso.internal.RecaptchaControlable;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
@@ -28,5 +29,12 @@ public class ConfiguracionPruebas {
     @Primary
     RecaptchaControlable recaptchaControlable() {
         return new RecaptchaControlable();
+    }
+
+    /** Correo simulado; ninguna prueba envía correo real. */
+    @Bean
+    @Primary
+    CorreoCapturado correoCapturado() {
+        return new CorreoCapturado();
     }
 }

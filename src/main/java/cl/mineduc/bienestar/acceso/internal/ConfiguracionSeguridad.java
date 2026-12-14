@@ -4,9 +4,11 @@ import static cl.mineduc.bienestar.acceso.internal.ManejadoresIngreso.PARAMETRO_
 import static cl.mineduc.bienestar.acceso.internal.ManejadoresIngreso.PARAMETRO_USUARIO;
 import static cl.mineduc.bienestar.acceso.internal.ManejadoresIngreso.RUTA_INGRESO;
 
+import cl.mineduc.bienestar.acceso.Permiso;
 import java.time.Clock;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.intercept.AuthorizationFilter;
@@ -17,6 +19,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
  * (por defecto) y Content-Security-Policy que solo admite recursos propios y los de Google reCAPTCHA (D-P3-5).
  */
 @Configuration(proxyBeanMethods = false)
+@EnableMethodSecurity
 class ConfiguracionSeguridad {
 
     static final String CSP = String.join("; ",
@@ -43,6 +46,9 @@ class ConfiguracionSeguridad {
                 .authorizeHttpRequests(solicitudes -> solicitudes
                         .requestMatchers(RUTA_INGRESO, "/error", "/css/**", "/img/**", "/js/**", "/webjars/**",
                                 "/favicon.ico").permitAll()
+                        // P-01: ver usuarios y perfiles exige VER en ACC; cada acción se valida además en su método
+                        .requestMatchers("/usuarios", "/usuarios/**", "/perfiles", "/perfiles/**")
+                        .hasAuthority(Permiso.VER.autorizacion("ACC"))
                         .anyRequest().authenticated())
                 .formLogin(ingreso -> ingreso
                         .loginPage(RUTA_INGRESO)

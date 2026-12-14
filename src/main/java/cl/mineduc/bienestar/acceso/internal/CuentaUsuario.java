@@ -1,8 +1,11 @@
 package cl.mineduc.bienestar.acceso.internal;
 
 import java.io.Serial;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 import org.springframework.security.core.CredentialsContainer;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -29,6 +32,16 @@ public final class CuentaUsuario implements UserDetails, CredentialsContainer {
     @SuppressWarnings("java:S107") // Todos los datos que Spring Security necesita de la cuenta
     public CuentaUsuario(long id, String login, String nombre, String claveHash, boolean habilitada, boolean bloqueada,
             boolean debeCambiarClave, List<String> perfiles) {
+        this(id, login, nombre, claveHash, habilitada, bloqueada, debeCambiarClave, perfiles, Set.of());
+    }
+
+    /**
+     * @param permisos autorizaciones de los perfiles, como {@code PERMISO_AFI_C}; rigen desde el ingreso
+     *                 (D-P4-6: un cambio de permisos se aplica en el próximo ingreso)
+     */
+    @SuppressWarnings("java:S107")
+    public CuentaUsuario(long id, String login, String nombre, String claveHash, boolean habilitada, boolean bloqueada,
+            boolean debeCambiarClave, List<String> perfiles, Set<String> permisos) {
         this.id = id;
         this.login = login;
         this.nombre = nombre;
@@ -36,7 +49,15 @@ public final class CuentaUsuario implements UserDetails, CredentialsContainer {
         this.habilitada = habilitada;
         this.bloqueada = bloqueada;
         this.debeCambiarClave = debeCambiarClave;
-        this.perfiles = perfiles.stream().<GrantedAuthority>map(p -> new SimpleGrantedAuthority("PERFIL_" + p)).toList();
+        List<GrantedAuthority> autorizaciones = new ArrayList<>();
+        perfiles.forEach(p -> autorizaciones.add(new SimpleGrantedAuthority("PERFIL_" + p)));
+        new TreeSet<>(permisos).forEach(p -> autorizaciones.add(new SimpleGrantedAuthority(p)));
+        this.perfiles = List.copyOf(autorizaciones);
+    }
+
+    /** Dice si la cuenta tiene un permiso; sirve para armar el menú y los botones. */
+    public boolean tiene(String autorizacion) {
+        return perfiles.stream().anyMatch(a -> a.getAuthority().equals(autorizacion));
     }
 
     public long getId() {

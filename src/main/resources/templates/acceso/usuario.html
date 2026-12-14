@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragmentos :: cabeza('Usuario')}"></head>
+<body>
+<header th:replace="~{fragmentos :: encabezado}"></header>
+<nav class="ruta px-4 py-2" aria-label="Ruta">Estás en » <a th:href="@{/}">Inicio</a> » <a th:href="@{/usuarios}">Usuarios</a> »
+  <span th:text="${id == null} ? 'Nuevo usuario' : ${nombreUsuario}">Usuario</span></nav>
+
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-md-3 col-lg-2 border-end py-3">
+      <nav th:replace="~{fragmentos :: menu('usuarios')}"></nav>
+    </div>
+    <main class="col-md-9 col-lg-10 py-4 px-4"
+          th:with="editable=${id == null} ? ${#authorization.expression('hasAuthority(''PERMISO_ACC_C'')')} : ${#authorization.expression('hasAuthority(''PERMISO_ACC_M'')')},
+                   e=${errores != null ? errores : {:}}">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <h1 class="h3" th:text="${id == null} ? 'Nuevo usuario' : 'Usuario: ' + ${nombreUsuario}">Usuario</h1>
+        <span th:if="${id != null}" class="badge fs-6" th:text="${estado}"
+              th:classappend="${estado == 'Activo'} ? 'text-bg-success' : (${estado == 'Inactivo'} ? 'text-bg-secondary' : 'text-bg-warning')">Estado</span>
+      </div>
+
+      <div th:if="${mensaje}" class="alert alert-success alert-dismissible" role="status">
+        <i class="bi bi-check-circle" aria-hidden="true"></i> <span th:text="${mensaje}">Mensaje</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+      </div>
+      <div th:if="${error}" class="alert alert-danger" role="alert">
+        <i class="bi bi-exclamation-circle" aria-hidden="true"></i> <span th:text="${error}">Error</span>
+      </div>
+      <div th:if="${e.containsKey('general')}" class="alert alert-danger" role="alert">
+        <i class="bi bi-exclamation-circle" aria-hidden="true"></i> <span th:text="${e['general']}">Error</span>
+      </div>
+      <div th:unless="${editable}" class="alert alert-info" role="status">
+        <i class="bi bi-info-circle" aria-hidden="true"></i> Puede ver este usuario, pero no modificarlo.
+      </div>
+
+      <form th:action="${id == null} ? @{/usuarios} : @{/usuarios/{id}(id=${id})}" method="post">
+        <fieldset th:disabled="${!editable}">
+          <h2 class="h5 mt-3">Persona</h2>
+          <div class="row g-3">
+            <div class="col-md-3">
+              <label for="rut" class="form-label">RUT</label>
+              <input type="text" id="rut" name="rut" maxlength="12" class="form-control" required
+                     th:value="${datos['rut']}" th:readonly="${id != null and rutFijo}"
+                     th:attr="data-url-persona=@{/usuarios/persona}" aria-describedby="error-rut error-rut-js"
+                     th:classappend="${e.containsKey('rut')} ? 'is-invalid'">
+              <div id="error-rut-js" class="invalid-feedback"></div>
+              <div id="error-rut" class="invalid-feedback d-block" th:if="${e.containsKey('rut')}" th:text="${e['rut']}">Error</div>
+            </div>
+            <div class="col-md-3" th:each="campo : ${ {'nombres', 'apellidoPaterno', 'apellidoMaterno'} }">
+              <label th:for="${campo}" class="form-label"
+                     th:text="${campo == 'nombres'} ? 'Nombres' : (${campo == 'apellidoPaterno'} ? 'Apellido paterno' : 'Apellido materno')">Campo</label>
+              <input type="text" th:id="${campo}" th:name="${campo}" class="form-control"
+                     th:attr="maxlength=${campo == 'nombres'} ? 100 : 60, aria-describedby='error-' + ${campo}"
+                     th:required="${campo == 'nombres'}" th:value="${datos.get(campo)}"
+                     th:classappend="${e.containsKey(campo)} ? 'is-invalid'">
+              <div th:id="'error-' + ${campo}" class="invalid-feedback" th:if="${e.containsKey(campo)}" th:text="${e.get(campo)}">Error</div>
+            </div>
+            <div class="col-md-6">
+              <label for="correoInstitucional" class="form-label">Correo institucional</label>
+              <input type="email" id="correoInstitucional" name="correoInstitucional" maxlength="150" required
+                     class="form-control" th:value="${datos['correoInstitucional']}" aria-describedby="ayuda-correo error-correoInstitucional"
+                     th:classappend="${e.containsKey('correoInstitucional')} ? 'is-invalid'">
+              <div id="ayuda-correo" class="form-text">La contraseña temporal se envía a este correo.</div>
+              <div id="error-correoInstitucional" class="invalid-feedback" th:if="${e.containsKey('correoInstitucional')}"
+                   th:text="${e['correoInstitucional']}">Error</div>
+            </div>
+          </div>
+
+          <h2 class="h5 mt-4">Acceso</h2>
+          <div class="row g-3">
+            <div class="col-md-3">
+              <label for="login" class="form-label">Nombre de usuario</label>
+              <input type="text" id="login" name="login" maxlength="60" class="form-control" required
+                     th:value="${datos['login']}" th:readonly="${id != null}" aria-describedby="error-login"
+                     th:classappend="${e.containsKey('login')} ? 'is-invalid'">
+              <div id="error-login" class="invalid-feedback" th:if="${e.containsKey('login')}" th:text="${e['login']}">Error</div>
+            </div>
+            <div class="col-md-5">
+              <label for="cargo" class="form-label">Cargo</label>
+              <input type="text" id="cargo" name="cargo" maxlength="100" class="form-control" th:value="${datos['cargo']}"
+                     aria-describedby="error-cargo" th:classappend="${e.containsKey('cargo')} ? 'is-invalid'">
+              <div id="error-cargo" class="invalid-feedback" th:if="${e.containsKey('cargo')}" th:text="${e['cargo']}">Error</div>
+            </div>
+          </div>
+          <fieldset class="mt-3" aria-describedby="error-perfiles">
+            <legend class="form-label fs-6">Perfiles</legend>
+            <div class="form-check form-check-inline" th:each="p : ${perfiles}">
+              <input class="form-check-input" type="checkbox" name="perfiles" th:id="'perfil-' + ${p.id}" th:value="${p.id}"
+                     th:checked="${asignados.contains(p.id)}">
+              <label class="form-check-label" th:for="'perfil-' + ${p.id}" th:text="${p.nombre}">Perfil</label>
+            </div>
+            <div id="error-perfiles" class="invalid-feedback d-block" th:if="${e.containsKey('perfiles')}" th:text="${e['perfiles']}">Error</div>
+          </fieldset>
+        </fieldset>
+
+        <div class="d-flex justify-content-end gap-2 mt-3">
+          <a th:href="@{/usuarios}" class="btn btn-outline-secondary">Cerrar</a>
+          <button th:if="${editable}" type="submit" class="btn btn-primary"><i class="bi bi-check-lg" aria-hidden="true"></i> Guardar</button>
+        </div>
+      </form>
+
+      <div th:if="${id != null}" class="border-top mt-4 pt-3">
+        <h2 class="h5">Acciones</h2>
+        <div class="d-flex flex-wrap gap-2">
+          <form sec:authorize="hasAuthority('PERMISO_ACC_X')" th:if="${estado == 'Por aprobar'}" method="post"
+                th:action="@{/usuarios/{id}/aprobar(id=${id})}" data-confirmar="El usuario podrá ingresar al sistema.">
+            <button type="submit" class="btn btn-outline-primary"><i class="bi bi-person-check" aria-hidden="true"></i> Aprobar ingreso</button>
+          </form>
+          <form sec:authorize="hasAuthority('PERMISO_ACC_M')" th:if="${estado == 'Bloqueado'}" method="post"
+                th:action="@{/usuarios/{id}/desbloquear(id=${id})}" data-confirmar="El usuario podrá volver a intentar el ingreso de inmediato.">
+            <button type="submit" class="btn btn-outline-primary"><i class="bi bi-unlock" aria-hidden="true"></i> Desbloquear</button>
+          </form>
+          <form sec:authorize="hasAuthority('PERMISO_ACC_M')" th:if="${estado != 'Inactivo'}" method="post"
+                th:action="@{/usuarios/{id}/clave-temporal(id=${id})}"
+                data-confirmar="Se enviará una nueva contraseña temporal a su correo institucional. El usuario deberá cambiarla en su próximo ingreso.">
+            <button type="submit" class="btn btn-outline-primary"><i class="bi bi-key" aria-hidden="true"></i> Nueva contraseña temporal</button>
+          </form>
+          <form sec:authorize="hasAuthority('PERMISO_ACC_N')" th:if="${estado != 'Inactivo'}" method="post"
+                th:action="@{/usuarios/{id}/desactivar(id=${id})}"
+                data-confirmar="El usuario no podrá ingresar y se cerrarán sus sesiones abiertas. Se puede reactivar después.">
+            <button type="submit" class="btn btn-outline-danger"><i class="bi bi-person-x" aria-hidden="true"></i> Desactivar</button>
+          </form>
+          <form sec:authorize="hasAuthority('PERMISO_ACC_M')" th:if="${estado == 'Inactivo'}" method="post"
+                th:action="@{/usuarios/{id}/reactivar(id=${id})}" data-confirmar="El usuario podrá volver a ingresar.">
+            <button type="submit" class="btn btn-outline-primary"><i class="bi bi-person-check" aria-hidden="true"></i> Reactivar</button>
+          </form>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<footer th:replace="~{fragmentos :: pie}"></footer>
+<th:block th:replace="~{fragmentos :: scripts}"></th:block>
+<th:block th:replace="~{fragmentos :: confirmacion}"></th:block>
+<th:block th:replace="~{fragmentos :: avisoSesion}"></th:block>
+<script th:src="@{/js/usuario.js}"></script>
+</body>
+</html>
