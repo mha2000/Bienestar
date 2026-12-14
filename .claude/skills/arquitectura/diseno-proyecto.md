@@ -43,7 +43,8 @@ Cada módulo expone solo su interfaz pública y no accede a las tablas de otro. 
 | Módulo | Responsabilidad | Puede depender de | Eventos que publica |
 | --- | --- | --- | --- |
 | auditoria | Registro de eventos de auditoría | ninguno | - |
-| consejo | Sesiones, actas y acuerdos del Consejo | documento, auditoria | - |
+| comun | Utilidades compartidas: exportar tablas a CSV y Excel | ninguno | - |
+| consejo | Sesiones, actas y acuerdos del Consejo. Los módulos que citan acuerdos implementan EnlacesDeAcuerdo | documento, auditoria, comun | - |
 | catalogo | Catálogos, reglas y parámetros | consejo, auditoria | - |
 | persona | Datos de personas, direcciones y contactos | catalogo, auditoria | - |
 | acceso | Usuarios, perfiles y permisos | persona, catalogo, auditoria | - |
@@ -185,7 +186,8 @@ erDiagram
 | catalogo.prestacion | codigo_fonasa varchar(10), nombre text, grupo? varchar(2), subgrupo? varchar(2), procedencia varchar(10) | UK codigo_fonasa; CHECK procedencia FONASA o BIENESTAR (códigos propios) |
 | catalogo.cobertura | prestacion_id →prestacion, beneficio_regla_id →beneficio_regla, codigo_contable_id →codigo_contable, tope_bono? numeric, porcentaje? numeric(5,2), tope_por_valor_pagado? boolean | UK (prestacion_id, beneficio_regla_id); FK (beneficio_regla_id, codigo_contable_id) →beneficio_regla_cuenta |
 | catalogo.parametro | codigo varchar(40), valor numeric(14,4), vigente_desde date, vigente_hasta? date, definido_por? varchar(80), acuerdo_id? →acuerdo | UK (codigo, vigente_desde) |
-| consejo.sesion | anio smallint, numero int, fecha date, tipo? varchar(15), integrantes smallint, asistentes smallint, acta_documento_id? →documento, aprobada_en_sesion_id? →sesion | UK (anio, numero); CHECK asistentes <= integrantes |
+| consejo.sesion | anio smallint, numero int, fecha date, tipo varchar(15), integrantes smallint, asistentes smallint, acta_documento_id? →documento, aprobada_en_sesion_id? →sesion | UK (anio, numero); CHECK asistentes <= integrantes; CHECK tipo ORDINARIA o EXTRAORDINARIA (D-P5-1); anio es el de la fecha. Integrantes y asistentes se calculan de sesion_integrante |
+| consejo.sesion_integrante | sesion_id →sesion, orden int, nombre varchar(120), representacion? varchar(80), asistio boolean | PK (sesion_id, orden), sin id propio. Nombre y representación, sin RUT (D-P5-2) |
 | consejo.acuerdo | sesion_id →sesion, numero smallint, materia varchar(30), texto text | UK (sesion_id, numero) |
 | catalogo.proceso_anual | anio smallint, abierto_en? date, cerrado_en? date | UK anio |
 

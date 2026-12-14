@@ -68,6 +68,7 @@ Cada celda: acciones y alcance, separados por «:». Sin acceso: «—».
 Qué aprueba cada X:
 
 - P-01: JBI aprueba el ingreso de los usuarios nuevos (RN-001, D-P4-2).
+- P-03: no hay X. BNF crea sesiones y acuerdos; JBI además los modifica, adjunta el acta, registra su aprobación y exporta. Nadie elimina sesiones ni acuerdos (S-4 del plan de P5).
 - P-04: JBI aprueba la afiliación (RN-050); JFI aprueba las cuentas bancarias (RN-046).
 - P-05: JBI aprueba las cargas (RN-012, RF-CAR-002).
 - P-06: JBI aprueba, genera y anula beneficios (PA-32); BNF aprueba solicitudes (PA-32, C-01).

@@ -2,6 +2,7 @@ package cl.mineduc.bienestar;
 
 import cl.mineduc.bienestar.acceso.internal.CorreoCapturado;
 import cl.mineduc.bienestar.acceso.internal.RecaptchaControlable;
+import cl.mineduc.bienestar.consejo.EnlacesDePrueba;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Bean;
@@ -36,5 +37,11 @@ public class ConfiguracionPruebas {
     @Primary
     CorreoCapturado correoCapturado() {
         return new CorreoCapturado();
+    }
+
+    /** Un módulo simulado que cita acuerdos del Consejo (RF-CSJ-002), mientras catalogo no exista. */
+    @Bean
+    EnlacesDePrueba enlacesDePrueba() {
+        return new EnlacesDePrueba();
     }
 }

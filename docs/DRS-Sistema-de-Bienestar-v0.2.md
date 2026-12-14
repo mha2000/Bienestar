@@ -21,6 +21,7 @@ Dec 10, 2026 · @Mauricio
 | 0.2 + cambios del 12-12-2026 | 12-12-2026 | Respuestas del 12-12-2026: preguntas de la sección 18 y condiciones del Anexo D.8; reglas de afiliación (RN-049 y RN-050) y nuevas RN-051 a RN-057; cambios en RN-009, RN-026, RN-033 y RN-043; flujos PR-02 y PR-03; catálogos de 10.8; campo nuevo en afiliado.afiliado; RF-AFI-001. Aprobado por Mauricio el 14-12-2026. Detalle en docs/decisiones-DRS-2026-12-12.md |
 | 0.2 + cambios del 14-12-2026 | 14-12-2026 | Perfiles del MVP (sección 4): Supervisor pasa a Jefatura de Bienestar, Registro y validación a Beneficios y Contador a Finanzas; nuevo perfil Jefe de Finanzas; doble aprobación de pagos por la Jefatura de Bienestar y el Jefe de Finanzas (RN-054); objetivos de respaldo (RNF-015); los PDF del sistema se generan con la API PDF del Mineduc (INT-14). Aprobado por Mauricio el 14-12-2026. El .docx quedó al día con el .md el mismo día |
 | 0.2 + P4 del 14-12-2026 | 14-12-2026 | Permisos con aprobar, exportar y alcance en acceso.perfil\_permiso (D-P4-1); la Jefatura de Bienestar aprueba el ingreso de los usuarios (D-P4-2); las jefaturas exportan (D-P4-5); el RUT del usuario se guarda en acceso.usuario.run. Aprobado por Mauricio |
+| 0.2 + P5 del 14-12-2026 | 14-12-2026 | Consejo: sesión Ordinaria o Extraordinaria (D-P5-1); integrantes con nombre, representación y asistencia en consejo.sesion\_integrante (D-P5-2); materia del acuerdo en texto libre (D-P5-3); cambios auditados aun con el acta aprobada (D-P5-4); módulo compartido comun para exportar. Aprobado por Mauricio |
 
 **Marcas usadas.** \[SUPUESTO\]: se asume por falta de dato y se justifica. \[SUGERIDO\]: no está en los insumos y requiere validación. PA-nn: pregunta abierta de la sección 18.
 
@@ -1285,7 +1286,8 @@ Cada módulo expone solo su interfaz pública. Las dependencias de esta tabla no
 | Módulo | Responsabilidad | Puede depender de | Eventos que publica |
 | --- | --- | --- | --- |
 | auditoria | Registro de eventos de auditoría | ninguno | - |
-| consejo | Sesiones, actas y acuerdos del Consejo | documento, auditoria | - |
+| comun | Utilidades compartidas: exportar tablas a CSV y Excel | ninguno | - |
+| consejo | Sesiones, actas y acuerdos del Consejo. Los módulos que citan acuerdos implementan EnlacesDeAcuerdo | documento, auditoria, comun | - |
 | catalogo | Catálogos, reglas y parámetros | consejo, auditoria | - |
 | persona | Datos de personas, direcciones y contactos | catalogo, auditoria | - |
 | acceso | Usuarios, perfiles y permisos | persona, catalogo, auditoria | - |
@@ -1441,7 +1443,8 @@ erDiagram
 | catalogo.prestacion | codigo\_fonasa varchar(10), nombre text, grupo? varchar(2), subgrupo? varchar(2), procedencia varchar(10) | UK codigo\_fonasa; CHECK procedencia FONASA o BIENESTAR (códigos propios) |
 | catalogo.cobertura | prestacion\_id →prestacion, beneficio\_regla\_id →beneficio\_regla, codigo\_contable\_id →codigo\_contable, tope\_bono? numeric, porcentaje? numeric(5,2), tope\_por\_valor\_pagado? boolean | UK (prestacion\_id, beneficio\_regla\_id); FK (beneficio\_regla\_id, codigo\_contable\_id) →beneficio\_regla\_cuenta |
 | catalogo.parametro | codigo varchar(40), valor numeric(14,4), vigente\_desde date, vigente\_hasta? date, definido\_por? varchar(80), acuerdo\_id? →acuerdo | UK (codigo, vigente\_desde) |
-| consejo.sesion | anio smallint, numero int, fecha date, tipo? varchar(15), integrantes smallint, asistentes smallint, acta\_documento\_id? →documento, aprobada\_en\_sesion\_id? →sesion | UK (anio, numero); CHECK asistentes <= integrantes |
+| consejo.sesion | anio smallint, numero int, fecha date, tipo varchar(15), integrantes smallint, asistentes smallint, acta\_documento\_id? →documento, aprobada\_en\_sesion\_id? →sesion | UK (anio, numero); CHECK asistentes <= integrantes; CHECK tipo ORDINARIA o EXTRAORDINARIA (D-P5-1); anio es el de la fecha. Integrantes y asistentes se calculan de sesion\_integrante |
+| consejo.sesion\_integrante | sesion\_id →sesion, orden int, nombre varchar(120), representacion? varchar(80), asistio boolean | PK (sesion\_id, orden), sin id propio. Nombre y representación, sin RUT (D-P5-2) |
 | consejo.acuerdo | sesion\_id →sesion, numero smallint, materia varchar(30), texto text | UK (sesion\_id, numero) |
 | catalogo.proceso\_anual | anio smallint, abierto\_en? date, cerrado\_en? date | UK anio |
 
