@@ -1,5 +1,6 @@
 package cl.mineduc.bienestar.consejo.internal;
 
+import cl.mineduc.bienestar.comun.ExportadorTabular;
 import cl.mineduc.bienestar.consejo.Acuerdo;
 import cl.mineduc.bienestar.consejo.TipoSesion;
 import cl.mineduc.bienestar.consejo.internal.ActasServicio.ActaDescargada;
@@ -45,13 +46,31 @@ class SesionesControlador {
     private final AcuerdosServicio acuerdos;
     private final ActasServicio actas;
     private final ListadoSesiones listado;
+    private final ExportacionSesiones exportacion;
 
     SesionesControlador(SesionesServicio sesiones, AcuerdosServicio acuerdos, ActasServicio actas,
-            ListadoSesiones listado) {
+            ListadoSesiones listado, ExportacionSesiones exportacion) {
         this.sesiones = sesiones;
         this.acuerdos = acuerdos;
         this.actas = actas;
         this.listado = listado;
+        this.exportacion = exportacion;
+    }
+
+    /** RN-030: exporta la lista con los filtros aplicados; solo con E en P-03 (Jefatura de Bienestar). */
+    @GetMapping("/consejo/sesiones/exportar")
+    @PreAuthorize("hasAuthority('PERMISO_CSJ_E')")
+    public ResponseEntity<byte[]> exportar(@RequestParam(required = false) Integer anio,
+            @RequestParam(required = false) String tipo, @RequestParam(required = false) String acta,
+            @RequestParam(defaultValue = "fecha") String orden, @RequestParam(defaultValue = "desc") String direccion,
+            @RequestParam(defaultValue = "csv") String formato) {
+        ExportadorTabular.Archivo archivo = exportacion.exportar(
+                new ListadoSesiones.Filtro(anio, tipo, acta, orden, direccion, 1), formato);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()
+                        .filename(archivo.nombre()).build().toString())
+                .contentType(MediaType.parseMediaType(archivo.tipo()))
+                .body(archivo.contenido());
     }
 
     @GetMapping("/consejo/sesiones")

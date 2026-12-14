@@ -9,7 +9,6 @@ import cl.mineduc.bienestar.auditoria.Auditoria;
 import jakarta.servlet.http.Cookie;
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
-import java.util.List;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.BeforeEach;
@@ -112,14 +111,5 @@ class ExportacionUsuariosIT {
                 .doesNotContain("Exportar");
         assertThat(mvc.perform(get("/usuarios").cookie(jefatura)).andReturn().getResponse().getContentAsString())
                 .contains("Exportar", "formato=xlsx");
-    }
-
-    @Test
-    @DisplayName("Neutraliza los valores que empiezan con =, +, -, @ o tabulador")
-    void neutralizar() {
-        assertThat(List.of("=1", "+1", "-1", "@a", "\tx", "texto", "", "a=b"))
-                .map(ExportacionUsuarios::neutralizar)
-                .containsExactly("'=1", "'+1", "'-1", "'@a", "'\tx", "texto", "", "a=b");
-        assertThat(ExportacionUsuarios.neutralizar(null)).isEmpty();
     }
 }

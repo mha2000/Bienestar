@@ -3,6 +3,7 @@ package cl.mineduc.bienestar.acceso.internal;
 import cl.mineduc.bienestar.acceso.internal.CorreoClaveTemporal.CorreoNoEnviadoException;
 import cl.mineduc.bienestar.acceso.internal.UsuariosServicio.FormularioUsuario;
 import cl.mineduc.bienestar.acceso.internal.UsuariosServicio.UsuarioInvalidoException;
+import cl.mineduc.bienestar.comun.ExportadorTabular;
 import cl.mineduc.bienestar.persona.Persona;
 import cl.mineduc.bienestar.persona.Personas;
 import cl.mineduc.bienestar.persona.Rut;
@@ -62,7 +63,7 @@ class UsuariosControlador {
             @RequestParam(required = false) String estado, @RequestParam(defaultValue = "nombre") String orden,
             @RequestParam(defaultValue = "asc") String direccion, @RequestParam(defaultValue = "csv") String formato) {
         ListadoUsuarios.Filtro filtro = new ListadoUsuarios.Filtro(rut, texto, perfil, estado, orden, direccion, 1);
-        ExportacionUsuarios.Archivo archivo = exportacion.exportar(filtro, formato);
+        ExportadorTabular.Archivo archivo = exportacion.exportar(filtro, formato);
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()
                         .filename(archivo.nombre()).build().toString())

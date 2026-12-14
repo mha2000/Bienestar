@@ -15,10 +15,12 @@ import cl.mineduc.bienestar.consejo.EnlaceAcuerdo;
 import cl.mineduc.bienestar.consejo.EnlacesDePrueba;
 import cl.mineduc.bienestar.documento.internal.ArchivosDePrueba;
 import jakarta.servlet.http.Cookie;
+import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
@@ -40,6 +42,9 @@ class ConsejoPantallasIT {
 
     @Autowired
     EnlacesDePrueba enlacesDePrueba;
+
+    @Autowired
+    JdbcTemplate jdbc;
 
     private Cookie ingresar(String perfil) throws Exception {
         return UsuariosDePrueba.ingresarComo(contexto, mvc, perfil);
@@ -181,6 +186,35 @@ class ConsejoPantallasIT {
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString())
                 .contains("La sesión no tiene quórum");
         mvc.perform(get("/consejo/sesiones/999999999").cookie(jefatura)).andExpect(status().isNotFound());
+    }
+
+    @Test
+    @DisplayName("RN-030: la Jefatura exporta la lista de sesiones filtrada y queda auditado; Beneficios no exporta")
+    void exportar() throws Exception {
+        int anio = anioNuevo();
+        sesiones.crear(SesionesDePrueba.formulario(anio, 1, 5, 3));
+        sesiones.crear(SesionesDePrueba.formulario(anio, 2, 4, 2));
+        Cookie jefatura = ingresar("Jefatura de Bienestar");
+        long antes = exportaciones();
+
+        String csv = new String(mvc.perform(get("/consejo/sesiones/exportar").cookie(jefatura)
+                        .param("anio", String.valueOf(anio)).param("orden", "numero").param("direccion", "asc"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray(),
+                StandardCharsets.UTF_8);
+        assertThat(csv).startsWith("\uFEFF\"Sesión\";\"Fecha\"")
+                .contains("\"1/" + anio + "\";\"10-03-" + anio + "\";\"Ordinaria\";\"5\";\"3\";\"Sí\";\"Sin acta\";\"0\"",
+                        "\"2/" + anio + "\";\"10-03-" + anio + "\";\"Ordinaria\";\"4\";\"2\";\"No\"");
+        assertThat(csv.lines()).hasSize(3);
+        assertThat(exportaciones()).isEqualTo(antes + 1);
+        mvc.perform(get("/consejo/sesiones/exportar").cookie(jefatura).param("formato", "xlsx"))
+                .andExpect(status().isOk());
+        mvc.perform(get("/consejo/sesiones/exportar").cookie(ingresar("Beneficios")))
+                .andExpect(status().isForbidden());
+    }
+
+    private long exportaciones() {
+        return jdbc.queryForObject(
+                "select count(*) from auditoria.evento where modulo = 'consejo' and accion = 'EXPORTAR'", Long.class);
     }
 
     @Test
