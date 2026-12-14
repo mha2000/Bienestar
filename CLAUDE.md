@@ -100,7 +100,7 @@ Roles propuestos; confirma y anota el nombre en cada proyecto.
 - 12-12-2026 · Logs: se conservan un mes; el pipeline de Jenkins pasa por Sonar, validación de código y análisis de vulnerabilidades, y la imagen queda en un registro de imágenes (PA-26) · Mauricio
 - 12-12-2026 · Ambientes: desarrollo, QA y operaciones, provistos por TI del Ministerio en su data center (PA-24) · Mauricio
 - 12-12-2026 · Respaldo diario de la base de datos y recuperación en 24 horas laborales (PA-17) · Mauricio
-- 14-12-2026 · Se aprueban los cambios del 12-12-2026 al DRS · Mauricio
+- 14-12-2026 · Se aprueban los cambios del 12-12-2026 al DRS; el .md y el .docx quedan al día · Mauricio
 - 14-12-2026 · Perfiles del MVP: Supervisor pasa a Jefatura de Bienestar, Registro y validación a Beneficios (también para el apoyo) y Contador a Finanzas; se agrega Jefe de Finanzas (sección 4 del DRS y matriz de permisos 0.3) · Mauricio
 - 14-12-2026 · Las dos aprobaciones de cada pago son de la Jefatura de Bienestar y del Jefe de Finanzas (RN-054) · Mauricio
 
@@ -129,4 +129,3 @@ Roles propuestos; confirma y anota el nombre en cada proyecto.
 - Pantalla de consulta de la auditoría y quién puede verla.
 - Plazos de conservación de eventos de auditoría y documentos (Ley 21.719).
 - Qué cuenta como «interés» en RN-057: registros propios, de sus cargas o de parientes declarados.
-- Actualizar el .docx del DRS con los cambios del 12-12 y del 14-12-2026 (hoy solo está al día el .md).

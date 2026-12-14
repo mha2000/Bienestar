@@ -19,7 +19,7 @@ Dec 10, 2026 · @Mauricio
 | 0.1 | 10-12-2026 | Primera versión a partir de los insumos de 2022, las maquetas y las respuestas del 10-12-2026 |
 | 0.2 | 10-12-2026 | Campos DBF aclarados, desafiliación y módulo Consejo (AUD-03 y AUD-04), comprobante de egreso, auditoría (Anexo D), exclusiones para la segunda parte (Anexo E) y alineación con CLAUDE.md |
 | 0.2 + cambios del 12-12-2026 | 12-12-2026 | Respuestas del 12-12-2026: preguntas de la sección 18 y condiciones del Anexo D.8; reglas de afiliación (RN-049 y RN-050) y nuevas RN-051 a RN-057; cambios en RN-009, RN-026, RN-033 y RN-043; flujos PR-02 y PR-03; catálogos de 10.8; campo nuevo en afiliado.afiliado; RF-AFI-001. Aprobado por Mauricio el 14-12-2026. Detalle en docs/decisiones-DRS-2026-12-12.md |
-| 0.2 + cambios del 14-12-2026 | 14-12-2026 | Perfiles del MVP (sección 4): Supervisor pasa a Jefatura de Bienestar, Registro y validación a Beneficios y Contador a Finanzas; nuevo perfil Jefe de Finanzas; doble aprobación de pagos por la Jefatura de Bienestar y el Jefe de Finanzas (RN-054); objetivos de respaldo (RNF-015). Aprobado por Mauricio el 14-12-2026. El .docx no se ha actualizado |
+| 0.2 + cambios del 14-12-2026 | 14-12-2026 | Perfiles del MVP (sección 4): Supervisor pasa a Jefatura de Bienestar, Registro y validación a Beneficios y Contador a Finanzas; nuevo perfil Jefe de Finanzas; doble aprobación de pagos por la Jefatura de Bienestar y el Jefe de Finanzas (RN-054); objetivos de respaldo (RNF-015). Aprobado por Mauricio el 14-12-2026. El .docx quedó al día con el .md el mismo día |
 
 **Marcas usadas.** \[SUPUESTO\]: se asume por falta de dato y se justifica. \[SUGERIDO\]: no está en los insumos y requiere validación. PA-nn: pregunta abierta de la sección 18.
 

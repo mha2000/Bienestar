@@ -187,4 +187,4 @@ Decidido por Mauricio el 14-12-2026, para completar PA-03 y PA-32 en la sección
 
 En el DRS se renombraron los actores de los requisitos, los casos de uso y la semilla de perfiles (10.8). Se conservan con los nombres antiguos los registros históricos: el hallazgo AUD-20 y el estado de D.8-4. RNF-015 queda con los objetivos de PA-17.
 
-Queda pendiente actualizar el .docx del DRS, y definir qué cuenta como «interés» en RN-057.
+El .docx del DRS se actualizó el 14-12-2026. Queda pendiente definir qué cuenta como «interés» en RN-057.
