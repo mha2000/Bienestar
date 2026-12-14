@@ -22,6 +22,7 @@ Arquetipo para proyectos del Ministerio de Educación de Chile (Mineduc).
 | JUnit Jupiter | 6 |
 | Compilación | Maven |
 | Pantallas | Thymeleaf con Bootstrap |
+| Generación de PDF | API PDF del Mineduc (api-pdf), con plantillas HTML |
 
 - Pruebas: Mockito, AssertJ, Testcontainers. Cobertura: JaCoCo.
 - Repositorio: Git en GitHub. CI/CD: Jenkins Freestyle.
@@ -97,10 +98,23 @@ Roles propuestos; confirma y anota el nombre en cada proyecto.
 - 11-12-2026 · D-P3-4: logo del Mineduc copiado de staticv3 y hoja propia con sus azules; fuente del sistema hasta confirmar la licencia de Museo Sans · Mauricio
 - 11-12-2026 · D-P3-5: contraseña de 12 a 64 caracteres; un rechazo de reCAPTCHA no suma intentos de clave; tiempos de espera con Google de 2 s y 3 s · Mauricio
 - 11-12-2026 · Sesiones compartidas entre réplicas con Spring Session JDBC en PostgreSQL (A-4, aplicado en P3) · Mauricio
+- 12-12-2026 · Respuestas a las preguntas abiertas y a las condiciones del Anexo D.8 del DRS, y reglas agrupadas por proceso, en docs/decisiones-DRS-2026-12-12.md e incorporadas al DRS en .md (no en el .docx) · Mauricio
+- 12-12-2026 · Afiliación: funcionarios a contrata o de planta, y jubilados que fueron funcionarios del Ministerio (con una marca si no estuvieron afiliados antes de jubilar); todos completan el formulario; aprueba la jefa de Bienestar, ya no el Consejo, y registra el perfil Beneficios · Mauricio
+- 12-12-2026 · Pasivo y Jubilado son la misma situación laboral y se unifican · Mauricio
+- 12-12-2026 · No puede haber boletas duplicadas; reemplaza a RN-009 · Mauricio
+- 12-12-2026 · El pago lo genera siempre Finanzas y lo envía al banco el jefe de Finanzas, con doble aprobación; reemplaza a RN-043 · Mauricio
+- 12-12-2026 · Por el momento, la misma persona del perfil Beneficios puede crear y aprobar una solicitud (excepción temporal a RN-033) · Mauricio
+- 12-12-2026 · Logs: se conservan un mes; el pipeline de Jenkins pasa por Sonar, validación de código y análisis de vulnerabilidades, y la imagen queda en un registro de imágenes (PA-26) · Mauricio
+- 12-12-2026 · Ambientes: desarrollo, QA y operaciones, provistos por TI del Ministerio en su data center (PA-24) · Mauricio
+- 12-12-2026 · Respaldo diario de la base de datos y recuperación en 24 horas laborales (PA-17) · Mauricio
+- 14-12-2026 · Se aprueban los cambios del 12-12-2026 al DRS; el .md y el .docx quedan al día · Mauricio
+- 14-12-2026 · Perfiles del MVP: Supervisor pasa a Jefatura de Bienestar, Registro y validación a Beneficios (también para el apoyo) y Contador a Finanzas; se agrega Jefe de Finanzas (sección 4 del DRS y matriz de permisos 0.3) · Mauricio
+- 14-12-2026 · Las dos aprobaciones de cada pago son de la Jefatura de Bienestar y del Jefe de Finanzas (RN-054) · Mauricio
+- 14-12-2026 · Los PDF del sistema (comprobantes, liquidación, comprobante de egreso y certificados) se generan con la API PDF del Mineduc, https://webdockerdesa.mineduc.cl/api-pdf/swagger-ui.html en desarrollo, accesible desde el PC de desarrollo local y usada también por QA; producción tiene su propia URL. La URL se configura por ambiente, nunca fija en el código. Se registra una plantilla HTML por sistema y nombre (POST /pdf) y se genera con POST /pdf/generar (JSON) o /pdf/obtener-pdf (el PDF) (INT-14) · Mauricio
 
 ## Fuera de alcance
 
-- Respaldos y recuperación de la base de datos y de los documentos adjuntos. Es el mayor riesgo abierto: necesita un responsable antes de producción.
+- Respaldos y recuperación de la base de datos y de los documentos adjuntos. Los objetivos están definidos (respaldo diario, recuperación en 24 horas laborales, PA-17), pero sigue siendo el mayor riesgo abierto: necesita un responsable antes de producción.
 
 ## Pendientes (no suponer respuestas)
 
@@ -108,11 +122,10 @@ Roles propuestos; confirma y anota el nombre en cada proyecto.
 - Navegadores y tamaños de pantalla soportados.
 - Directorio LDAP.
 - Si se usa doble factor, servidor de correo y recuperación de acceso.
-- Repositorio de artefactos (Nexus o Artifactory) y registro de imágenes.
+- Repositorio de artefactos (Nexus o Artifactory), nombre del registro de imágenes y pasos del pipeline de Jenkins (PA-26).
 - Cómo valida Jenkins Freestyle los pull requests y reporta a GitHub.
 - Si Jenkins llama a Portainer por API o por webhook.
 - Cómo llegan los secretos de Vault a los pods.
-- Retención de logs.
 - Plazos de corrección por severidad y quién aprueba excepciones.
 - Manifiestos (YAML, Kustomize o Helm), réplicas, escalado y estrategia de despliegue.
 - Quién decide una reversa.
@@ -125,3 +138,5 @@ Roles propuestos; confirma y anota el nombre en cada proyecto.
 - Claves de reCAPTCHA v3 para localhost y cada ambiente.
 - Licencia de la fuente Museo Sans de la referencia gráfica.
 - Regla de alerta en Grafana (desde Loki) para evento=RECAPTCHA_NO_DISPONIBLE.
+- Qué cuenta como «interés» en RN-057: registros propios, de sus cargas o de parientes declarados.
+- API PDF (INT-14): URL de producción (existe, falta entregarla), autenticación (la documentación no declara ninguna), sintaxis de las plantillas y de los parámetros, quién registra y versiona las plantillas, límites y tiempos de respuesta, y qué hacer si no responde.
