@@ -2,6 +2,16 @@
 
 Estado: **aprobado por Mauricio el 14-12-2026, con D-P5-1 a D-P5-4 y S-1 a S-6** · Fecha: 14-12-2026 · Aprueba: Mauricio (etapa MVP)
 
+Avance (14-12-2026): P5.1 a P5.6 hechos y verificados con `mvn clean verify` (66 pruebas unitarias y 89 de integración en verde, regla de cobertura cumplida). Falta la prueba manual de la sección 1.
+
+Ajustes al implementar:
+
+- `consejo.sesion_integrante.orden` es `int`, el tipo que Hibernate usa para el orden de una lista.
+- Al modificar una sesión sin número se conserva el actual, si no cambia el año.
+- Número de acuerdo de 1 a 999 y texto de hasta 4000 caracteres.
+- Un registro que no existe responde 404 («La página solicitada no existe») en todas las pantallas.
+- El menú muestra «Consejo » Sesiones y acuerdos» a quien tiene V en P-03.
+
 Parte de docs/plan-E1.md (paso P5), de la sección 6.17 del DRS (RF-CSJ-001 y 002), de RN-032, RN-036 y RN-037, de las tablas `consejo.sesion` y `consejo.acuerdo` (sección 10.4) y de la matriz de permisos 0.4 (P-03, PT-16).
 
 Respuestas del 14-12-2026, que se registran como decisiones al aprobar:

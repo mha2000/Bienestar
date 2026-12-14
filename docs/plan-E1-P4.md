@@ -1,6 +1,6 @@
 # Plan del paso E1-P4 · Usuarios, perfiles y permisos
 
-Estado: **aprobado por Mauricio el 14-12-2026, con D-P4-1 a D-P4-6**
+Estado: **aprobado por Mauricio el 14-12-2026, con D-P4-1 a D-P4-6** · Fecha: 14-12-2026 · Aprueba: Mauricio (etapa MVP)
 
 Avance (14-12-2026): P4.1 a P4.6 hechos y verificados con `mvn clean verify` (62 pruebas unitarias y 69 de integración en verde, regla de cobertura cumplida). Falta la prueba manual de la sección 1.
 
@@ -12,7 +12,7 @@ Ajustes al implementar:
 - El correo institucional es obligatorio para crear un usuario, porque ahí llega la contraseña temporal.
 - Si no se define MAIL_REMITENTE, el remitente es bienestar@localhost.
 - Finanzas queda con solo V en AFI en la semilla; el cambio de la cuenta de transferencia (C-07) se habilita en el módulo de afiliados.
-- Exportación: CSV con BOM y punto y coma, y Excel con Apache POI 6.0.1. · Fecha: 14-12-2026 · Aprueba: Mauricio (etapa MVP)
+- Exportación: CSV con BOM y punto y coma, y Excel con Apache POI 6.0.1.
 
 Parte de docs/plan-E1.md (paso P4), de D-P3-1 (persona en P4), de la sección 4 del DRS y de la matriz de permisos 0.3.
 

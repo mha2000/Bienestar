@@ -116,6 +116,11 @@ Roles propuestos; confirma y anota el nombre en cada proyecto.
 - 14-12-2026 · D-P4-4: la contraseña temporal se genera y se envía por correo al correo institucional (INT-03); en desarrollo, un servidor de prueba local sin clave · Mauricio
 - 14-12-2026 · D-P4-5: exportan las jefaturas (Jefatura de Bienestar y Jefe de Finanzas), a CSV y Excel · Mauricio
 - 14-12-2026 · D-P4-6: los cambios de permisos rigen desde el próximo ingreso; desactivar un usuario cierra sus sesiones · Mauricio
+- 14-12-2026 · D-P5-1: la sesión del Consejo es Ordinaria o Extraordinaria · Mauricio
+- 14-12-2026 · D-P5-2: se registran los nombres de los asistentes; los integrantes se escriben en cada sesión, con nombre y representación y sin RUT, y se marca quién asistió · Mauricio
+- 14-12-2026 · D-P5-3: la materia del acuerdo es texto libre, de hasta 30 caracteres · Mauricio
+- 14-12-2026 · D-P5-4: la sesión y sus acuerdos se pueden modificar aun con el acta aprobada, con auditoría · Mauricio
+- 14-12-2026 · Plan de P5 aprobado con S-1 a S-6 (docs/plan-E1-P5.md): año de la fecha y número siguiente; sin quórum no hay acuerdos; el acta se aprueba en una sesión posterior con quórum; permisos de la matriz 0.4; integrantes propuestos de la sesión anterior; módulo compartido comun para exportar · Mauricio
 - 14-12-2026 · Los PDF del sistema (comprobantes, liquidación, comprobante de egreso y certificados) se generan con la API PDF del Mineduc, https://webdockerdesa.mineduc.cl/api-pdf/swagger-ui.html en desarrollo, accesible desde el PC de desarrollo local y usada también por QA; producción tiene su propia URL. La URL se configura por ambiente, nunca fija en el código. Se registra una plantilla HTML por sistema y nombre (POST /pdf) y se genera con POST /pdf/generar (JSON) o /pdf/obtener-pdf (el PDF) (INT-14) · Mauricio
 
 ## Fuera de alcance
