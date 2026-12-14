@@ -14,6 +14,9 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.LongConsumer;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
@@ -41,11 +44,30 @@ class UsuariosControlador {
     private final UsuariosServicio servicio;
     private final ListadoUsuarios listado;
     private final Personas personas;
+    private final ExportacionUsuarios exportacion;
 
-    UsuariosControlador(UsuariosServicio servicio, ListadoUsuarios listado, Personas personas) {
+    UsuariosControlador(UsuariosServicio servicio, ListadoUsuarios listado, Personas personas,
+            ExportacionUsuarios exportacion) {
         this.servicio = servicio;
         this.listado = listado;
         this.personas = personas;
+        this.exportacion = exportacion;
+    }
+
+    /** RN-030, D-P4-5: exportan las jefaturas (permiso E en ACC), con los filtros aplicados. */
+    @GetMapping("/usuarios/exportar")
+    @PreAuthorize("hasAuthority('PERMISO_ACC_E')")
+    public ResponseEntity<byte[]> exportar(@RequestParam(required = false) String rut,
+            @RequestParam(required = false) String texto, @RequestParam(required = false) Long perfil,
+            @RequestParam(required = false) String estado, @RequestParam(defaultValue = "nombre") String orden,
+            @RequestParam(defaultValue = "asc") String direccion, @RequestParam(defaultValue = "csv") String formato) {
+        ListadoUsuarios.Filtro filtro = new ListadoUsuarios.Filtro(rut, texto, perfil, estado, orden, direccion, 1);
+        ExportacionUsuarios.Archivo archivo = exportacion.exportar(filtro, formato);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()
+                        .filename(archivo.nombre()).build().toString())
+                .contentType(MediaType.parseMediaType(archivo.tipo()))
+                .body(archivo.contenido());
     }
 
     @GetMapping("/usuarios")

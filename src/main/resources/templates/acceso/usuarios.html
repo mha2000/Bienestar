@@ -16,6 +16,16 @@
         <div class="d-flex gap-2">
           <a sec:authorize="hasAuthority('PERMISO_ACC_C')" th:href="@{/usuarios/nuevo}" class="btn btn-primary">
             <i class="bi bi-plus-lg" aria-hidden="true"></i> Nuevo usuario</a>
+          <div class="dropdown" sec:authorize="hasAuthority('PERMISO_ACC_E')">
+            <button class="btn btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown"
+                    aria-expanded="false"><i class="bi bi-download" aria-hidden="true"></i> Exportar</button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" th:href="@{/usuarios/exportar(rut=${filtro.rut}, texto=${filtro.texto},
+                     perfil=${filtro.perfil}, estado=${filtro.estado}, orden=${filtro.orden}, direccion=${filtro.direccion}, formato='xlsx')}">Excel</a></li>
+              <li><a class="dropdown-item" th:href="@{/usuarios/exportar(rut=${filtro.rut}, texto=${filtro.texto},
+                     perfil=${filtro.perfil}, estado=${filtro.estado}, orden=${filtro.orden}, direccion=${filtro.direccion}, formato='csv')}">CSV</a></li>
+            </ul>
+          </div>
         </div>
       </div>
 

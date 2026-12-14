@@ -91,7 +91,10 @@ class PerfilesIT {
                 .satisfies(e -> assertThat(e.accion()).isEqualTo("CREAR"));
         String ficha = mvc.perform(get("/perfiles/" + id).cookie(sesion)).andReturn().getResponse()
                 .getContentAsString();
-        assertThat(ficha).contains("value=\"" + nombre + "\"", "Guardar");
+        assertThat(ficha).contains("value=\"" + nombre + "\"", "Guardar")
+                .containsPattern("name=\"permiso_AFI\"\\s+value=\"C\"\\s+aria-label=\"[^\"]*\"\\s+checked")
+                .containsPattern("name=\"alcance_AFI\"[\\s\\S]{0,300}value=\"R\" selected")
+                .doesNotContainPattern("name=\"permiso_AFI\"\\s+value=\"M\"\\s+aria-label=\"[^\"]*\"\\s+checked");
     }
 
     @Test
