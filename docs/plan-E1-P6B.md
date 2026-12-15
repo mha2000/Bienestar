@@ -2,7 +2,7 @@
 
 Estado: **aprobado por Mauricio el 15-12-2026, con D-P6B-1 a D-P6B-3 y S-1 a S-6** · Fecha: 15-12-2026 · Aprueba: Mauricio (etapa MVP)
 
-Avance (15-12-2026): P6B.1 y P6B.2 hechos y verificados con `mvn clean verify` (al cerrar P6B.2: 73 pruebas unitarias y 131 de integración en verde, regla de cobertura cumplida).
+Avance (15-12-2026): P6B.1 a P6B.3 hechos y verificados con `mvn clean verify` (al cerrar P6B.3: 73 pruebas unitarias y 138 de integración en verde, regla de cobertura cumplida).
 
 Ajustes al implementar:
 
@@ -20,6 +20,9 @@ Ajustes al implementar:
 - P6B.2: «Copiar año» omite también los beneficios inactivos y las reglas que terminan antes del 31-12.
 - P6B.2: la ficha del nemónico muestra, por beneficio, las reglas vigentes hoy con su código contable, y avisa: a un beneficio médico le falta la regla o el código de Fonasa o Isapre; a un subsidio, la regla o el código.
 - P6B.2: las pruebas crean sus acuerdos en sesiones del año 2200, que no usan las pruebas de consejo.
+- P6B.3: el bloqueo por código del parámetro (S-6) usa `pg_advisory_xact_lock`, propio de PostgreSQL y sin extensiones, porque un código nuevo todavía no tiene fila que bloquear.
+- P6B.3: el valor admite negativos, hasta 10 dígitos enteros y 4 decimales (numeric(14,4)). Un parámetro sin «hasta» rige sin fecha de término; a diferencia de las reglas, no está atado a un año.
+- P6B.3: la ficha del acuerdo muestra también los parámetros que lo citan («PLAZO_ATENCION_DIAS = 15, desde 01-01-2027»).
 
 Parte de docs/plan-E1.md (paso P6), dividido según D-P6-1, y de la sección 6.3 del DRS (RF-CAT-002 y RF-CAT-004). Usa las tablas de catálogos de la sección 10.5, los folios de la sección 10.1, la matriz de permisos 0.4 (P-02, PT-05) y la interfaz `EnlacesDeAcuerdo` de consejo (P5).
 

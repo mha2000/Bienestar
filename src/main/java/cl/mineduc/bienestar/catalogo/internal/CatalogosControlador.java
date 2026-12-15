@@ -47,7 +47,8 @@ class CatalogosControlador {
     }
 
     /** Pantallas propias del grupo Beneficios (P6B). */
-    static final List<Enlace> PANTALLAS_BENEFICIOS = List.of(new Enlace("reglas", "Reglas y topes"));
+    static final List<Enlace> PANTALLAS_BENEFICIOS = List.of(new Enlace("reglas", "Reglas y topes"),
+            new Enlace("parametros", "Parámetros"));
 
     /**
      * Campo de la ficha. {@code tipo} es TEXTO, OPCION, REFERENCIA, ENTERO o SINO; {@code ayuda} es nula si no hay

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza(${titulo})}"></head>
+<body>
+<header th:replace="~{fragmentos :: encabezado}"></header>
+<nav class="ruta px-4 py-2" aria-label="Ruta">Estás en » <a th:href="@{/}">Inicio</a> » <a th:href="@{/catalogos}">Catálogos</a> »
+  <a th:href="@{/catalogos/parametros}">Parámetros</a> » <span th:text="${titulo}">Parámetro</span></nav>
+
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-md-3 col-lg-2 border-end py-3">
+      <nav th:replace="~{fragmentos :: menu('catalogos')}"></nav>
+    </div>
+    <main class="col-md-9 col-lg-10 py-4 px-4"
+          th:with="editable=${parametro == null} ? ${#authorization.expression('hasAuthority(''PERMISO_CAT_C'')')} : ${#authorization.expression('hasAuthority(''PERMISO_CAT_M'')')},
+                   e=${errores != null ? errores : {:}}, version=${modo == 'version'}">
+      <h1 class="h3" th:text="${titulo}">PLAZO_ATENCION_DIAS</h1>
+
+      <div th:if="${mensaje}" class="alert alert-success alert-dismissible" role="status">
+        <i class="bi bi-check-circle" aria-hidden="true"></i> <span th:text="${mensaje}">Mensaje</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+      </div>
+      <div th:if="${e.containsKey('general')}" class="alert alert-danger" role="alert">
+        <i class="bi bi-exclamation-circle" aria-hidden="true"></i> <span th:text="${e.get('general')}">Error</span>
+      </div>
+      <div th:unless="${editable}" class="alert alert-info" role="status">
+        <i class="bi bi-info-circle" aria-hidden="true"></i> Puede ver este parámetro, pero no modificarlo.
+      </div>
+      <div th:if="${parametro != null}" class="alert alert-secondary" role="status">
+        <span th:text="'Vigencia: ' + ${vigencia} + '.'">Vigencia</span>
+        <span th:if="${version}">El parámetro ya rige: para cambiarlo, cree una nueva versión desde una fecha posterior. La versión actual se cerrará el día anterior y se conservará.</span>
+      </div>
+
+      <form method="post"
+            th:action="${parametro == null} ? @{/catalogos/parametros} : (${version} ? @{/catalogos/parametros/{id}/version(id=${parametro.id})} : @{/catalogos/parametros/{id}(id=${parametro.id})})">
+        <fieldset th:disabled="${!editable}">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label for="codigo" class="form-label">Código</label>
+              <input type="text" id="codigo" name="codigo" class="form-control" maxlength="40" required
+                     th:value="${valores.get('codigo')}" th:readonly="${parametro != null}"
+                     aria-describedby="error-codigo ayuda-codigo" th:classappend="${e.containsKey('codigo')} ? 'is-invalid'">
+              <div id="error-codigo" class="invalid-feedback" th:if="${e.containsKey('codigo')}" th:text="${e.get('codigo')}">Error</div>
+              <div id="ayuda-codigo" class="form-text">Letras, números y guion bajo; se guarda en mayúsculas. Por ejemplo, TOPE_ANUAL_AFILIADO.</div>
+            </div>
+            <div class="col-md-3">
+              <label for="valor" class="form-label">Valor</label>
+              <input type="text" inputmode="decimal" id="valor" name="valor" class="form-control" maxlength="20" required
+                     th:value="${valores.get('valor')}" aria-describedby="error-valor"
+                     th:classappend="${e.containsKey('valor')} ? 'is-invalid'">
+              <div id="error-valor" class="invalid-feedback" th:if="${e.containsKey('valor')}" th:text="${e.get('valor')}">Error</div>
+            </div>
+            <div class="col-md-3">
+              <label for="definido_por" class="form-label">Definido por</label>
+              <input type="text" id="definido_por" name="definido_por" class="form-control" maxlength="80"
+                     th:value="${valores.get('definido_por')}" aria-describedby="error-definido_por"
+                     th:classappend="${e.containsKey('definido_por')} ? 'is-invalid'">
+              <div id="error-definido_por" class="invalid-feedback" th:if="${e.containsKey('definido_por')}"
+                   th:text="${e.get('definido_por')}">Error</div>
+            </div>
+            <div class="col-md-3">
+              <label for="vigente_desde" class="form-label" th:text="${version} ? 'Nueva versión desde' : 'Vigente desde'">Vigente desde</label>
+              <input type="date" id="vigente_desde" name="vigente_desde" class="form-control" required
+                     th:value="${valores.get('vigente_desde')}" aria-describedby="error-vigente_desde"
+                     th:classappend="${e.containsKey('vigente_desde')} ? 'is-invalid'">
+              <div id="error-vigente_desde" class="invalid-feedback" th:if="${e.containsKey('vigente_desde')}"
+                   th:text="${e.get('vigente_desde')}">Error</div>
+            </div>
+            <div class="col-md-3">
+              <label for="vigente_hasta" class="form-label">Vigente hasta</label>
+              <input type="date" id="vigente_hasta" name="vigente_hasta" class="form-control"
+                     th:value="${valores.get('vigente_hasta')}" aria-describedby="error-vigente_hasta ayuda-hasta"
+                     th:classappend="${e.containsKey('vigente_hasta')} ? 'is-invalid'">
+              <div id="error-vigente_hasta" class="invalid-feedback" th:if="${e.containsKey('vigente_hasta')}"
+                   th:text="${e.get('vigente_hasta')}">Error</div>
+              <div id="ayuda-hasta" class="form-text">En blanco: sin fecha de término.</div>
+            </div>
+            <div class="col-md-6">
+              <label for="acuerdo_id" class="form-label">Acuerdo del Consejo</label>
+              <select id="acuerdo_id" name="acuerdo_id" class="form-select" required aria-describedby="error-acuerdo_id"
+                      th:classappend="${e.containsKey('acuerdo_id')} ? 'is-invalid'">
+                <option value="">Elija una opción</option>
+                <option th:each="o : ${acuerdos}" th:value="${o.valor}" th:text="${o.etiqueta}"
+                        th:selected="${#strings.equals(o.valor, valores.get('acuerdo_id'))}">Sesión 1/2027 · Acuerdo 3</option>
+              </select>
+              <div id="error-acuerdo_id" class="invalid-feedback" th:if="${e.containsKey('acuerdo_id')}"
+                   th:text="${e.get('acuerdo_id')}">Error</div>
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="d-flex justify-content-end gap-2 mt-3">
+          <a th:href="@{/catalogos/parametros}" class="btn btn-outline-secondary">Cerrar</a>
+          <button th:if="${editable and !version}" type="submit" class="btn btn-primary">
+            <i class="bi bi-check-lg" aria-hidden="true"></i> Guardar</button>
+          <button th:if="${editable and version}" type="submit" class="btn btn-primary">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> Crear nueva versión</button>
+        </div>
+      </form>
+    </main>
+  </div>
+</div>
+
+<footer th:replace="~{fragmentos :: pie}"></footer>
+<th:block th:replace="~{fragmentos :: scripts}"></th:block>
+<th:block th:replace="~{fragmentos :: avisoSesion}"></th:block>
+</body>
+</html>

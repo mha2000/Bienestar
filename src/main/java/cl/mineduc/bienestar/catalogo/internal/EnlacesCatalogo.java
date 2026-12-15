@@ -11,8 +11,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * RF-CSJ-002: las reglas de beneficio de catalogo que citan un acuerdo, para que la ficha del acuerdo las muestre sin
- * que consejo dependa de catalogo. Los parámetros se agregan en P6B.3.
+ * RF-CSJ-002: las reglas de beneficio y los parámetros de catalogo que citan un acuerdo, para que la ficha del acuerdo
+ * los muestre sin que consejo dependa de catalogo.
  */
 @Component
 class EnlacesCatalogo implements EnlacesDeAcuerdo {
@@ -26,7 +26,7 @@ class EnlacesCatalogo implements EnlacesDeAcuerdo {
     @Override
     @Transactional(readOnly = true)
     public List<EnlaceAcuerdo> enlaces(long acuerdoId) {
-        return new ArrayList<>(jdbc.sql("select r.id, r.sistema_salud, r.anio, r.porcentaje, r.tope_beneficio, "
+        List<EnlaceAcuerdo> enlaces = new ArrayList<>(jdbc.sql("select r.id, r.sistema_salud, r.anio, r.porcentaje, r.tope_beneficio, "
                         + "r.tope_anual, r.vigente_desde, n.codigo as nemonico, b.nombre as beneficio "
                         + "from catalogo.beneficio_regla r join catalogo.beneficio b on b.id = r.beneficio_id "
                         + "join catalogo.nemonico n on n.id = b.nemonico_id where r.acuerdo_id = :acuerdo "
@@ -39,6 +39,15 @@ class EnlacesCatalogo implements EnlacesDeAcuerdo {
                                 rs.getObject("vigente_desde", LocalDate.class)),
                         "/catalogos/reglas/" + rs.getLong("id")))
                 .list());
+        enlaces.addAll(jdbc.sql("select id, codigo, valor, vigente_desde from catalogo.parametro "
+                        + "where acuerdo_id = :acuerdo order by codigo, vigente_desde")
+                .param("acuerdo", acuerdoId)
+                .query((rs, n) -> new EnlaceAcuerdo("Parámetro", rs.getString("codigo") + " = "
+                        + Formatos.numero(rs.getBigDecimal("valor")) + ", desde "
+                        + Formatos.fecha(rs.getObject("vigente_desde", LocalDate.class)),
+                        "/catalogos/parametros/" + rs.getLong("id")))
+                .list());
+        return enlaces;
     }
 
     /** «CMEDI · Consulta médica · Fonasa · 2027: 50 %, tope $ 5.000, tope anual $ 340.000, desde 01-01-2027». */
