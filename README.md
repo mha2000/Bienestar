@@ -31,5 +31,18 @@ las pruebas usan `target/almacen-documentos-pruebas`.
 
 Si `mvn clean` falla porque un archivo de `target` está en uso, suele ser OneDrive sincronizando: reintente.
 
+## Errores y código de seguimiento
+
+Cada solicitud lleva un código de seguimiento (por ejemplo, `7F3A-21C9`) en el encabezado `X-Codigo-Seguimiento` y
+en cada línea del log JSON, campo `codigo_seguimiento`. Ante un error 500 o 503, la página lo muestra como «Código para
+soporte». Para encontrar el error:
+
+- En desarrollo: busque el código en la salida de `mvn spring-boot:run`.
+- En los ambientes con Loki: `{app="bienestar"} | json | codigo_seguimiento="7F3A-21C9"` (el nombre de la etiqueta
+  de la aplicación depende de la configuración de Alloy).
+
+La página que el ingress debe mostrar cuando la aplicación no responde (502, 503 y 504) está en
+`despliegue/ingress/`.
+
 La base de desarrollo usa el puerto 5433. La clave de la base queda fijada al crear el volumen: cambiar
 `DB_PASSWORD` después no la modifica.

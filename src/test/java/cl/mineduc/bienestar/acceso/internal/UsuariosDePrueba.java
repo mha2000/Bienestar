@@ -86,10 +86,15 @@ public final class UsuariosDePrueba {
      * pantallas de otros módulos, que no ven los repositorios de acceso.
      */
     public static Cookie ingresarComo(ApplicationContext contexto, MockMvc mvc, String perfil) throws Exception {
+        return ingresar(mvc, crearLogin(contexto, perfil), CLAVE);
+    }
+
+    /** Crea un usuario activo del perfil indicado, con contraseña {@link #CLAVE}, y devuelve su nombre de usuario. */
+    public static String crearLogin(ApplicationContext contexto, String perfil) {
         UsuariosDePrueba usuarios = new UsuariosDePrueba(contexto.getBean(UsuarioRepositorio.class),
                 contexto.getBean(PerfilRepositorio.class), contexto.getBean(PasswordEncoder.class),
                 contexto.getBean(TransactionTemplate.class), contexto.getBean(JdbcTemplate.class));
-        return ingresar(mvc, usuarios.crear(perfil).getLogin(), CLAVE);
+        return usuarios.crear(perfil).getLogin();
     }
 
     /** Ingresa y devuelve la cookie de la sesión nueva. */

@@ -3,6 +3,26 @@
 (function () {
   'use strict';
 
+  // Acta: avisa antes de enviar un archivo mayor que el máximo; el servidor lo valida igual (E1-ERR)
+  var archivo = document.getElementById('archivo');
+  if (archivo && archivo.form) {
+    archivo.form.addEventListener('submit', function (evento) {
+      var maximo = parseInt(archivo.getAttribute('data-max-bytes'), 10);
+      var elegido = archivo.files && archivo.files[0];
+      var error = document.getElementById('error-archivo');
+      if (elegido && maximo && elegido.size > maximo) {
+        evento.preventDefault();
+        evento.stopImmediatePropagation();
+        archivo.classList.add('is-invalid');
+        error.textContent = 'El archivo supera el máximo de 10 MB';
+        archivo.focus();
+      } else {
+        archivo.classList.remove('is-invalid');
+        error.textContent = '';
+      }
+    }, true);
+  }
+
   var tabla = document.getElementById('tabla-integrantes');
   var agregar = document.getElementById('agregar-integrante');
   if (!tabla || !agregar) {
