@@ -1,0 +1,57 @@
+# Estado del proyecto · Sistema de Bienestar
+
+Resumen de traspaso al 15-12-2026, para retomar en una sesión nueva. Las fuentes de verdad son CLAUDE.md (decisiones, pendientes y reglas), docs/plan-E1.md (plan de la etapa) y el plan de cada paso en docs/plan-E1-*.md.
+
+## En qué quedamos
+
+`main` está en `5f00867` (pull request #10). Todo lo hecho está integrado; no hay ramas a medio terminar.
+
+| Paso | Contenido | Plan | Pull request |
+|---|---|---|---|
+| P1 | Proyecto base, `.env`, PostgreSQL 16 en el puerto 5433, Spring Modulith y JaCoCo | docs/plan-E1.md | #3 |
+| P2 | Auditoría y documentos adjuntos | docs/plan-E1-P2.md | #4 |
+| P3 | Ingreso, reCAPTCHA v3, bloqueo por intentos y cambio de contraseña | docs/plan-E1-P3.md | #6 |
+| P4 | Usuarios, perfiles y permisos (matriz 0.4), persona con RUT, correo de contraseña temporal, exportación | docs/plan-E1-P4.md | #7 |
+| P5 | Consejo: sesiones, asistencia, acta firmada y acuerdos; módulo compartido `comun` | docs/plan-E1-P5.md | #8 |
+| E1-ERR | Página de error común con código de seguimiento, apagado ordenado, página del ingress | docs/plan-E1-ERR.md | #9 |
+| P6A | Catálogos simples con pantalla genérica, territorio oficial con CUT, fuentes en docs/fuentes, región del usuario y Coordinación regional | docs/plan-E1-P6A.md | #10 |
+
+Última verificación: `mvn clean verify` en verde, con 72 pruebas unitarias y 112 de integración, y cobertura sobre 80 %. Migraciones Flyway: V1 a V10.
+
+Módulos (Spring Modulith): auditoria, documento, persona, acceso, consejo, catalogo, comun y web.
+
+## Lo que sigue
+
+1. **P6B, catálogos con reglas:** nemónicos, beneficios, códigos contables, reglas y topes anuales, prestaciones Fonasa con importación desde archivo, coberturas, parámetros, proceso anual y folios (RF-CAT-002 a 004).
+   - catalogo pasará a depender de consejo e implementará `EnlacesDeAcuerdo`, para que la ficha del acuerdo muestre las reglas y parámetros que lo citan.
+   - Hay que planificarlo con la skill planificar y esperar aprobación.
+   - La importación de prestaciones necesita el formato y una muestra del archivo (PA-11), que entrega Mauricio.
+2. **P7:** pipeline de Jenkins con Sonar, Dependency-Check y Trivy. Depende de los pendientes de CLAUDE.md sobre Jenkins, Sonar y el registro de imágenes.
+
+## Pendientes de esta etapa
+
+- **Pruebas manuales** de P4, P5, E1-ERR y P6A (sección 1 de cada plan). Las hace Mauricio en su PC, con su `.env` y el servidor de correo local.
+- **Skills del proyecto:** decidir si se igualan con las del arquetipo `skill_final`. Las lecciones 1 a 9 (pull request #7 de skill_final) están en el arquetipo, pero no en `.claude/skills/` de este proyecto, que solo recibió `datos-de-referencia.md`.
+- **Pendientes de CLAUDE.md:** entre ellos, el remitente y el SMTP de QA, Actuator y Prometheus, el ingress, la URL de producción de la API PDF y el responsable de revisar las fuentes oficiales.
+
+## Forma de trabajo acordada
+
+- **Plan primero:** cada paso se planifica (skill planificar) en docs/plan-E1-<paso>.md, con preguntas al responsable y propuestas S-n. No se toca código hasta que Mauricio aprueba. Las decisiones quedan como D-<paso>-n en CLAUDE.md.
+- **Un commit por paso** del plan, cada uno con `mvn clean verify` en verde, en una rama `feature/E1-<paso>-<nombre>` desde `main`. Nunca commits directos a `main`.
+- **Pull request:** sin la CLI `gh`, y el formulario de GitHub del conector no se envía. Se sube la rama y se entrega un enlace de comparación con título y descripción ya completos. Mauricio crea e integra el pull request en GitHub. Después avisa «listo pull hacia main, verificar», y se comprueba que `main` tenga los commits y no haya diferencias con la rama.
+- **Lo que escribe Claude lo aprueba Mauricio;** lo que modifica Mauricio requiere otro revisor (CLAUDE.md).
+- **Preguntar antes** de cambiar una regla de protección (por ejemplo, `.gitignore`), descargar un archivo o tocar algo fuera del plan aprobado.
+
+## Reglas de datos y secretos
+
+- Nunca leer ni mostrar el `.env` de Mauricio; las claves van en `.env` (desarrollo) o en Vault, nunca en el repositorio ni en el chat.
+- `docs/benef medicos y sub.txt` es un archivo de Mauricio que no se sube al repositorio.
+- Las semillas de tablas paramétricas salen de fuentes oficiales, con copia y huella SHA-256 en docs/fuentes/ (criterio en `.claude/skills/arquitectura/datos-de-referencia.md`).
+- Las pruebas usan solo datos inventados.
+
+## Entorno local
+
+- La carpeta está en OneDrive: a veces bloquea archivos de `target/` y `mvn clean` falla. Se borra `target` y se reintenta, esperando unos segundos si sigue bloqueado.
+- Docker Desktop debe estar encendido para las pruebas de integración (Testcontainers).
+- Herramientas instaladas: Java 21, Maven, Docker, Python y Word. No están `gh`, pandoc, LibreOffice ni pdftoppm.
+- El `.docx` del DRS se regenera desde el `.md` con un script propio y se revisa abriéndolo en Word. Ese script está en una carpeta temporal y puede no existir en la sesión siguiente: si se cambia el DRS, hay que volver a prepararlo.
