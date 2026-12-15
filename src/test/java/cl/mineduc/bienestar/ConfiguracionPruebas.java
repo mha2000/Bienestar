@@ -3,6 +3,7 @@ package cl.mineduc.bienestar;
 import cl.mineduc.bienestar.acceso.internal.CorreoCapturado;
 import cl.mineduc.bienestar.acceso.internal.RecaptchaControlable;
 import cl.mineduc.bienestar.consejo.EnlacesDePrueba;
+import cl.mineduc.bienestar.web.ControladorErroresPrueba;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Bean;
@@ -37,6 +38,12 @@ public class ConfiguracionPruebas {
     @Primary
     CorreoCapturado correoCapturado() {
         return new CorreoCapturado();
+    }
+
+    /** Controlador que lanza cada clase de error, para probar la página de error común (plan E1-ERR). */
+    @Bean
+    ControladorErroresPrueba controladorErroresPrueba() {
+        return new ControladorErroresPrueba();
     }
 
     /** Un módulo simulado que cita acuerdos del Consejo (RF-CSJ-002), mientras catalogo no exista. */
