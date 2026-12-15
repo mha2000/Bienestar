@@ -56,6 +56,10 @@ bienestar:
 server:
   # Apagado ordenado: un despliegue espera que terminen las solicitudes en curso (plan E1-ERR, skill desplegar)
   shutdown: graceful
+  tomcat:
+    # Tomcat lee hasta 30 MB de un envío rechazado, para responder con la página de error (413) en lugar de
+    # cortar la conexión (E1-ERR)
+    max-swallow-size: 30MB
   servlet:
     session:
       cookie:

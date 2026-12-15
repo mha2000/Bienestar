@@ -8,9 +8,19 @@
 <main class="container py-4">
   <div class="alert alert-danger" role="alert">
     <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
-    <span th:if="${status == 403}">No tiene permiso para realizar esta operación.</span>
-    <span th:if="${status == 404}">La página solicitada no existe.</span>
-    <span th:unless="${status == 403 or status == 404}">No fue posible completar la operación. Intente nuevamente.</span>
+    <!-- Mensajes del plan E1-ERR: sin traza, nombre de clase, SQL ni mensaje técnico -->
+    <th:block th:switch="${status}">
+      <span th:case="400">La solicitud no es válida.</span>
+      <span th:case="403">No tiene permiso para realizar esta operación.</span>
+      <span th:case="404">La página solicitada no existe.</span>
+      <span th:case="405">La página solicitada no existe.</span>
+      <span th:case="413">El archivo supera el máximo de 10 MB.</span>
+      <span th:case="503">El servicio no está disponible; intente en unos minutos.</span>
+      <span th:case="*">No fue posible completar la operación. Intente nuevamente.</span>
+    </th:block>
+    <p class="mb-0 mt-2" th:if="${status >= 500 and codigoSeguimiento != null}">
+      Código para soporte: <strong th:text="${codigoSeguimiento}">7F3A-21C9</strong>
+    </p>
   </div>
   <a th:href="@{/}" class="btn btn-primary"><i class="bi bi-house" aria-hidden="true"></i> Volver al inicio</a>
 </main>
