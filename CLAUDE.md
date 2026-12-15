@@ -156,6 +156,10 @@ Aprobación del código en GitHub:
 
 - 15-12-2026 · Actualización desde el arquetipo skill_final al 15-12-2026 (sus pull requests #6 a #8): skills genéricas, procedimiento «Actualizar desde el arquetipo», «Aprobación del código en GitHub» y plantilla de pull request; se conservan los archivos propios del proyecto · Mauricio
 - 15-12-2026 · Se agregan .github/CODEOWNERS, con @mha2000 como dueño de los archivos sensibles, y la regla docs/fuentes/*.pdf binary en .gitattributes · Mauricio
+- 15-12-2026 · D-P6B-1: P6B trae nemónicos, beneficios, códigos contables, reglas y topes, parámetros, proceso anual y folios (RF-CAT-002 y 004); prestaciones, coberturas e importación pasan a P6C, cuando llegue PA-11 · Mauricio
+- 15-12-2026 · D-P6B-2: nemónicos, beneficios, códigos contables, reglas y parámetros no se siembran en Flyway; se cargan por pantalla o con la migración de datos · Mauricio
+- 15-12-2026 · D-P6B-3: toda regla de beneficio y todo parámetro nuevo exige el acuerdo del Consejo (RN-037); las filas migradas pueden no tenerlo · Mauricio
+- 15-12-2026 · Plan de P6B aprobado con S-1 a S-6 (docs/plan-E1-P6B.md): nemónico en mayúsculas; lo vigente se cambia con una versión nueva; copiar año; dos años abiertos a la vez y abrir o cerrar con M; parámetros sin lista fija (TOPE_ANUAL_AFILIADO); vigencias validadas en el servicio, sin btree_gist · Mauricio
 
 ## Fuera de alcance
 

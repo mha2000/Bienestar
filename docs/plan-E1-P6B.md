@@ -1,6 +1,18 @@
 # Plan del paso E1-P6B · Nemónicos, beneficios, reglas y topes, parámetros, proceso anual y folios
 
-Estado: **propuesto, pendiente de aprobación** · Fecha: 15-12-2026 · Aprueba: Mauricio (etapa MVP)
+Estado: **aprobado por Mauricio el 15-12-2026, con D-P6B-1 a D-P6B-3 y S-1 a S-6** · Fecha: 15-12-2026 · Aprueba: Mauricio (etapa MVP)
+
+Avance (15-12-2026): P6B.1 hecho y verificado con `mvn clean verify` (73 pruebas unitarias y 118 de integración en verde, regla de cobertura cumplida).
+
+Ajustes al implementar:
+
+- `V11` crea las ocho tablas de una vez; los servicios de reglas, parámetros, proceso anual y folios llegan en P6B.2 a P6B.4.
+- Se agrega un único (nemónico, nombre) en beneficio, sin distinguir mayúsculas: «El beneficio ya existe en el nemónico». El diccionario no tenía ninguno.
+- La base exige el nemónico en mayúsculas (S-1) y el código de parámetro con letras mayúsculas, números y guion bajo. `folio_secuencia.anio` tiene FK hacia `proceso_anual.anio`.
+- En las listas de selección, el nemónico y el código contable se muestran como «código · nombre».
+- La ruta de los códigos contables es `codigos-contables`: las rutas admiten guion.
+- La casilla «Catástrofe» sin marcar vale «no»; la carencia en blanco toma el valor de RN-004, con un texto de ayuda en la ficha.
+- La ficha del nemónico ya lista sus beneficios. Los códigos contables por regla, los avisos de cuenta faltante y «no solicitable» llegan con las reglas, en P6B.2.
 
 Parte de docs/plan-E1.md (paso P6), dividido según D-P6-1, y de la sección 6.3 del DRS (RF-CAT-002 y RF-CAT-004). Usa las tablas de catálogos de la sección 10.5, los folios de la sección 10.1, la matriz de permisos 0.4 (P-02, PT-05) y la interfaz `EnlacesDeAcuerdo` de consejo (P5).
 

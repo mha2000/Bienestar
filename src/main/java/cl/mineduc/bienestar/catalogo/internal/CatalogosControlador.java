@@ -1,5 +1,6 @@
 package cl.mineduc.bienestar.catalogo.internal;
 
+import cl.mineduc.bienestar.catalogo.Catalogo;
 import cl.mineduc.bienestar.catalogo.ValorCatalogo;
 import cl.mineduc.bienestar.catalogo.internal.Campo.Tipo;
 import cl.mineduc.bienestar.catalogo.internal.CatalogosServicio.Registro;
@@ -39,9 +40,12 @@ class CatalogosControlador {
     public record Grupo(String nombre, List<Resumen> catalogos) {
     }
 
-    /** Campo de la ficha. {@code tipo} es TEXTO, OPCION o REFERENCIA. */
+    /**
+     * Campo de la ficha. {@code tipo} es TEXTO, OPCION, REFERENCIA, ENTERO o SINO; {@code ayuda} es nula si no hay
+     * texto de ayuda.
+     */
     public record VistaCampo(String columna, String etiqueta, String tipo, int largo, boolean obligatorio,
-            List<Opcion> opciones) {
+            List<Opcion> opciones, String ayuda) {
     }
 
     /** Opción de una lista de selección. */
@@ -203,8 +207,10 @@ class CatalogosControlador {
                 }
             }
             campos.add(new VistaCampo(c.columna(), c.etiqueta(), c.tipo().name(), c.largo(), c.obligatorio(),
-                    opciones));
+                    opciones, ayuda(d, c)));
         }
+        modelo.addAttribute("beneficios", d.catalogo() == Catalogo.NEMONICO && registro != null
+                ? servicio.beneficiosDe(registro.id()) : null);
         modelo.addAttribute("catalogo", vista(d));
         modelo.addAttribute("id", registro == null ? null : registro.id());
         modelo.addAttribute("campos", campos);
@@ -213,6 +219,14 @@ class CatalogosControlador {
         modelo.addAttribute("nombreValor", registro == null ? null
                 : servicio.buscar(d.catalogo(), registro.id()).map(ValorCatalogo::nombre).orElse(null));
         return "catalogo/ficha";
+    }
+
+    /** RN-004: explica la carencia que se propone si el campo queda en blanco. */
+    private static String ayuda(DefinicionCatalogo d, Campo c) {
+        if (d.catalogo() == Catalogo.BENEFICIO && "carencia_meses".equals(c.columna())) {
+            return "Si la deja en blanco: 1 mes para los beneficios médicos o de catástrofe y 6 para los demás (RN-004).";
+        }
+        return null;
     }
 
     /** Filtros por nivel superior: región y provincia en comunas; región en provincias. */

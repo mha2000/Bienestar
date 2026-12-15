@@ -121,13 +121,24 @@ class ListadoCatalogo {
                     for (int i = 0; i < columnas; i++) {
                         String valor = rs.getString("c" + i);
                         Campo campo = i < d.campos().size() ? d.campos().get(i) : null;
-                        valores.add(campo != null && campo.tipo() == Tipo.OPCION && valor != null
-                                ? campo.opciones().getOrDefault(valor, valor) : valor);
+                        valores.add(mostrar(campo, valor));
                     }
                     valores.add(rs.getBoolean("activo") ? "Activo" : "Inactivo");
                     return new Fila(rs.getLong("id"), valores, rs.getBoolean("activo"));
                 })
                 .list();
+    }
+
+    /** Texto de una celda: el nombre de la opción y «Sí» o «No» en las casillas. */
+    static String mostrar(Campo campo, String valor) {
+        if (campo == null || valor == null) {
+            return valor;
+        }
+        return switch (campo.tipo()) {
+            case OPCION -> campo.opciones().getOrDefault(valor, valor);
+            case SINO -> "t".equals(valor) || "true".equals(valor) ? "Sí" : "No";
+            default -> valor;
+        };
     }
 
     /** Subconsulta con el nombre del valor referido. */

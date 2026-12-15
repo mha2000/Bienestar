@@ -1,7 +1,10 @@
 package cl.mineduc.bienestar.catalogo.internal;
 
+import static cl.mineduc.bienestar.catalogo.internal.Campo.entero;
+import static cl.mineduc.bienestar.catalogo.internal.Campo.mayusculas;
 import static cl.mineduc.bienestar.catalogo.internal.Campo.opcion;
 import static cl.mineduc.bienestar.catalogo.internal.Campo.referencia;
+import static cl.mineduc.bienestar.catalogo.internal.Campo.sino;
 import static cl.mineduc.bienestar.catalogo.internal.Campo.texto;
 
 import cl.mineduc.bienestar.catalogo.Catalogo;
@@ -32,7 +35,11 @@ record DefinicionCatalogo(Catalogo catalogo, String tabla, String ruta, String t
     record Unico(List<String> columnas, String campo, String mensaje) {
     }
 
-    static final List<String> GRUPOS = List.of("Territorio", "Instituciones", "Previsión y salud", "Personas");
+    static final List<String> GRUPOS = List.of("Territorio", "Instituciones", "Previsión y salud", "Personas",
+            "Beneficios");
+
+    /** Opciones del tipo de beneficio (catalogo.beneficio.tipo). */
+    static final Map<String, String> TIPOS_BENEFICIO = ordenado("MEDICO", "Médico", "SUBSIDIO", "Subsidio");
 
     private static final Map<Catalogo, DefinicionCatalogo> TODAS = definir();
 
@@ -116,6 +123,26 @@ record DefinicionCatalogo(Catalogo catalogo, String tabla, String ruta, String t
         lista.add(new DefinicionCatalogo(Catalogo.PARENTESCO, "parentesco", "parentescos", "Parentescos",
                 "parentesco", false, "Personas", List.of(texto("nombre", "Nombre", false, 40, true)),
                 List.of(nombreUnico), null, "t.nombre"));
+        // P6B, RF-CAT-002: nemónico único sin distinguir mayúsculas y guardado en mayúsculas (S-1)
+        lista.add(new DefinicionCatalogo(Catalogo.NEMONICO, "nemonico", "nemonicos", "Nemónicos", "nemónico", false,
+                "Beneficios",
+                List.of(mayusculas("codigo", "Nemónico", false, 12), texto("nombre", "Nombre", false, 150, true)),
+                List.of(new Unico(List.of("codigo"), "codigo", "El nemónico ya existe")), "codigo",
+                "t.codigo || ' · ' || t.nombre"));
+        lista.add(new DefinicionCatalogo(Catalogo.BENEFICIO, "beneficio", "beneficios", "Beneficios", "beneficio",
+                false, "Beneficios",
+                List.of(referencia("nemonico_id", "Nemónico", false, Catalogo.NEMONICO, true, true),
+                        texto("nombre", "Nombre", false, 200, true),
+                        opcion("tipo", "Tipo", false, TIPOS_BENEFICIO),
+                        sino("es_catastrofe", "Catástrofe", true),
+                        entero("carencia_meses", "Carencia en meses", true, 120, false)),
+                List.of(new Unico(List.of("nemonico_id", "nombre"), "nombre", "El beneficio ya existe en el nemónico")),
+                null, "t.nombre"));
+        lista.add(new DefinicionCatalogo(Catalogo.CODIGO_CONTABLE, "codigo_contable", "codigos-contables",
+                "Códigos contables", "código contable", false, "Beneficios",
+                List.of(texto("codigo", "Código", false, 10, true),
+                        texto("descripcion", "Descripción", true, 150, true)),
+                List.of(codigoUnico), "codigo", "t.codigo || ' · ' || t.descripcion"));
 
         Map<Catalogo, DefinicionCatalogo> mapa = new EnumMap<>(Catalogo.class);
         lista.forEach(d -> mapa.put(d.catalogo(), d));

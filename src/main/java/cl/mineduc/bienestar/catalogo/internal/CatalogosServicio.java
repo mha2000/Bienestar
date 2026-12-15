@@ -14,6 +14,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Optional;
@@ -80,6 +81,23 @@ class CatalogosServicio implements Catalogos {
         Map<String, Object> valores = new LinkedHashMap<>();
         d.campos().forEach(c -> valores.put(c.columna(), fila.get(c.columna())));
         return new Registro(id, valores, (Boolean) fila.get("activo"), ((Number) fila.get("version")).intValue());
+    }
+
+    /** Beneficio de un nemónico, para su ficha (RF-CAT-002). */
+    record BeneficioDeNemonico(long id, String nombre, String tipo, boolean catastrofe, int carenciaMeses,
+            boolean activo) {
+    }
+
+    /** Los beneficios que agrupa un nemónico, activos e inactivos, por nombre (RF-CAT-002). */
+    @Transactional(readOnly = true)
+    public List<BeneficioDeNemonico> beneficiosDe(long nemonicoId) {
+        return jdbc.sql("select id, nombre, tipo, es_catastrofe, carencia_meses, activo from catalogo.beneficio "
+                        + "where nemonico_id = :nemonico order by activo desc, lower(nombre), id")
+                .param("nemonico", nemonicoId)
+                .query((rs, n) -> new BeneficioDeNemonico(rs.getLong("id"), rs.getString("nombre"),
+                        DefinicionCatalogo.TIPOS_BENEFICIO.getOrDefault(rs.getString("tipo"), rs.getString("tipo")),
+                        rs.getBoolean("es_catastrofe"), rs.getInt("carencia_meses"), rs.getBoolean("activo")))
+                .list();
     }
 
     @Transactional
@@ -166,6 +184,10 @@ class CatalogosServicio implements Catalogos {
         for (Campo campo : d.campos()) {
             String texto = entrada.get(campo.columna());
             texto = texto == null || texto.isBlank() ? null : texto.strip();
+            if (campo.tipo() == Tipo.SINO) {
+                valores.put(campo.columna(), texto != null && !"false".equals(texto));
+                continue;
+            }
             if (texto == null) {
                 if (campo.obligatorio()) {
                     throw new CatalogoInvalidoException(campo.columna(), campo.mensajeObligatorio());
@@ -178,8 +200,10 @@ class CatalogosServicio implements Catalogos {
                     if (texto.length() > campo.largo()) {
                         throw new CatalogoInvalidoException(campo.columna(), campo.mensajeLargo());
                     }
-                    yield texto;
+                    yield campo.mayusculas() ? texto.toUpperCase(Locale.ROOT) : texto;
                 }
+                case ENTERO -> entero(campo, texto);
+                case SINO -> throw new IllegalStateException("SINO se resuelve antes");
                 case OPCION -> {
                     if (!campo.opciones().containsKey(texto)) {
                         throw new CatalogoInvalidoException(campo.columna(), campo.mensajeObligatorio());
@@ -189,12 +213,37 @@ class CatalogosServicio implements Catalogos {
                 case REFERENCIA -> referencia(campo, texto, actual);
             });
         }
+        if (d.catalogo() == Catalogo.BENEFICIO && valores.get("carencia_meses") == null) {
+            valores.put("carencia_meses", carenciaPorOmision(valores));
+        }
         for (Unico unico : d.unicos()) {
             if (repetido(d, unico, valores, actual == null ? null : actual.id())) {
                 throw new CatalogoInvalidoException(unico.campo(), unico.mensaje());
             }
         }
         return valores;
+    }
+
+    private static Integer entero(Campo campo, String texto) {
+        try {
+            int numero = Integer.parseInt(texto);
+            if (numero >= 0 && numero <= campo.largo()) {
+                return numero;
+            }
+        } catch (NumberFormatException e) {
+            // se informa abajo
+        }
+        throw new CatalogoInvalidoException(campo.columna(), campo.mensajeEntero());
+    }
+
+    /**
+     * RN-004: los beneficios médicos y de catástrofe se entregan desde el mes siguiente a la afiliación (carencia de
+     * 1 mes); los demás, tras 6 meses. Es la carencia que se propone si no se indica otra.
+     */
+    static int carenciaPorOmision(Map<String, Object> valores) {
+        boolean medico = "MEDICO".equals(valores.get("tipo"));
+        boolean catastrofe = Boolean.TRUE.equals(valores.get("es_catastrofe"));
+        return medico || catastrofe ? 1 : 6;
     }
 
     /** La referencia debe existir y estar activa, salvo que sea la que el valor ya tenía (D-P6-3). */

@@ -84,6 +84,44 @@ class CatalogosPantallasIT {
     }
 
     @Test
+    @DisplayName("RF-CAT-002, RN-004: el Administrador crea un nemónico y un beneficio; la ficha muestra lo guardado")
+    void nemonicoYBeneficio() throws Exception {
+        Cookie administrador = ingresar("Administrador");
+        String codigo = "pn" + SECUENCIA.incrementAndGet();
+        assertThat(html(administrador, "/catalogos")).contains("Beneficios", "href=\"/catalogos/nemonicos\"",
+                "href=\"/catalogos/codigos-contables\"");
+
+        String nemonico = mvc.perform(post("/catalogos/nemonicos").cookie(administrador).with(csrf())
+                        .param("codigo", codigo).param("nombre", "Nemónico de pantalla"))
+                .andExpect(status().is3xxRedirection()).andReturn().getResponse().getRedirectedUrl();
+        String nemonicoId = nemonico.substring(nemonico.lastIndexOf('/') + 1);
+        assertThat(html(administrador, nemonico)).contains("value=\"" + codigo.toUpperCase() + "\"",
+                "Beneficios del nemónico", "El nemónico todavía no agrupa beneficios.");
+
+        String nuevo = html(administrador, "/catalogos/beneficios/nuevo");
+        assertThat(nuevo).contains("type=\"checkbox\"", "type=\"number\"", "RN-004", codigo.toUpperCase());
+
+        String beneficio = mvc.perform(post("/catalogos/beneficios").cookie(administrador).with(csrf())
+                        .param("nemonico_id", nemonicoId).param("nombre", "Beneficio de pantalla")
+                        .param("tipo", "SUBSIDIO").param("es_catastrofe", "true").param("carencia_meses", ""))
+                .andExpect(status().is3xxRedirection()).andExpect(flash().attribute("mensaje", "Valor guardado"))
+                .andReturn().getResponse().getRedirectedUrl();
+        String ficha = html(administrador, beneficio);
+        assertThat(ficha).containsPattern("value=\"true\"\\s+checked=\"checked\"").contains("name=\"carencia_meses\" value=\"1\"");
+        assertThat(ficha).containsPattern("<option value=\"SUBSIDIO\" selected=\"selected\">Subsidio</option>");
+
+        assertThat(html(administrador, nemonico)).contains("Beneficio de pantalla", "Subsidio", "1 mes");
+        assertThat(html(administrador, "/catalogos/beneficios?padre=" + nemonicoId))
+                .contains("Beneficio de pantalla", "Sí");
+
+        String error = mvc.perform(post("/catalogos/beneficios").cookie(administrador).with(csrf())
+                        .param("nemonico_id", nemonicoId).param("nombre", "Otro de pantalla").param("tipo", "MEDICO")
+                        .param("carencia_meses", "200"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        assertThat(error).contains("La carencia en meses debe ser un número entero entre 0 y 120", "value=\"200\"");
+    }
+
+    @Test
     @DisplayName("RF-CAT-001: el Administrador crea, corrige, desactiva y reactiva un valor desde la pantalla")
     void administradorMantiene() throws Exception {
         Cookie administrador = ingresar("Administrador");
