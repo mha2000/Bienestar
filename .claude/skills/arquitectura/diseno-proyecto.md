@@ -45,7 +45,7 @@ Cada módulo expone solo su interfaz pública y no accede a las tablas de otro. 
 | auditoria | Registro de eventos de auditoría | ninguno | - |
 | comun | Utilidades compartidas: exportar tablas a CSV y Excel | ninguno | - |
 | consejo | Sesiones, actas y acuerdos del Consejo. Los módulos que citan acuerdos implementan EnlacesDeAcuerdo | documento, auditoria, comun | - |
-| catalogo | Catálogos, reglas y parámetros. Pantalla genérica para los catálogos simples (D-P6-4) | consejo, auditoria, comun | - |
+| catalogo | Catálogos, reglas y parámetros. Pantalla genérica para los catálogos simples (D-P6-4). Interfaces públicas: Catalogos, ReglasDeBeneficio, Parametros, ProcesosAnuales y Folios; implementa EnlacesDeAcuerdo de consejo (P6B) | consejo, auditoria, comun | - |
 | persona | Datos de personas, direcciones y contactos | catalogo, auditoria | - |
 | acceso | Usuarios, perfiles y permisos | persona, catalogo, auditoria, comun | - |
 | documento | Adjuntos, certificados y firma | auditoria | DocumentoFirmado |
@@ -102,10 +102,10 @@ Valores de CLAUDE.md para el ingreso:
 
 **Folios.** Todos los procesos llevan un folio secuencial y anual, que parte nuevamente al abrir el año. Los contadores de cada proceso son independientes.
 
-- `catalogo.folio_secuencia`: proceso varchar(30), anio smallint, ultimo int (parte en 0); PK (proceso, anio).
+- `catalogo.folio_secuencia`: proceso varchar(30), anio smallint →proceso_anual(anio), ultimo int (parte en 0); PK (proceso, anio); CHECK de los ocho procesos de la interfaz `ProcesoFolio` (P6B).
 - Las tablas `solicitud_incorporacion`, `desafiliacion`, `prestamo`, `convenio_solicitud` y `postulacion` agregan folio_anio smallint y folio int, con UK (folio_anio, folio); en filas migradas pueden quedar vacíos.
 - En `solicitud`, `nomina` y `egreso` el folio es su número anual.
-- [SUGERIDO] El folio se asigna al guardar, dentro de la misma transacción; un registro anulado conserva el suyo.
+- El folio se asigna al guardar, dentro de la misma transacción, con `Folios.siguiente` (P6B); si la transacción se revierte, el número no se consume. Un registro anulado conserva el suyo. Sin año abierto no hay folio (RN-011).
 
 ### Diagrama entidad-relación
 
@@ -178,18 +178,18 @@ erDiagram
 | catalogo.institucion_salud | sistema varchar(6), nombre varchar(80), activo boolean | CHECK FONASA o ISAPRE; UK nombre |
 | catalogo.parentesco | nombre varchar(40), activo boolean | UK nombre |
 | catalogo.programa | codigo varchar(5), nombre? varchar(100), activo boolean | UK codigo. Programa presupuestario o centro de costo |
-| catalogo.nemonico | codigo varchar(12), nombre varchar(150) | UK lower(codigo) |
-| catalogo.beneficio | nemonico_id →nemonico, nombre varchar(200), tipo varchar(10), es_catastrofe boolean, carencia_meses smallint, activo boolean | CHECK tipo MEDICO o SUBSIDIO; carencia >= 0 |
-| catalogo.codigo_contable | codigo varchar(10), descripcion varchar(150) | UK codigo |
-| catalogo.beneficio_regla | beneficio_id →beneficio, sistema_salud? varchar(6), anio smallint, porcentaje? numeric(5,2), tope_beneficio? numeric, tope_anual? numeric, tope_por_valor_pagado boolean, vigente_desde date, vigente_hasta? date, acuerdo_id? →acuerdo | CHECK porcentaje 0 a 100; sin vigencias superpuestas por (beneficio, sistema). Sistema nulo: subsidio que no depende de salud |
+| catalogo.nemonico | codigo varchar(12), nombre varchar(150), activo boolean | UK lower(codigo); CHECK codigo en mayúsculas (S-1 de P6B) |
+| catalogo.beneficio | nemonico_id →nemonico, nombre varchar(200), tipo varchar(10), es_catastrofe boolean, carencia_meses smallint, activo boolean | CHECK tipo MEDICO o SUBSIDIO; carencia >= 0; UK (nemonico_id, lower(nombre)). Carencia propuesta por RN-004: 1 mes si es médico o de catástrofe, 6 en los demás casos |
+| catalogo.codigo_contable | codigo varchar(10), descripcion varchar(150), activo boolean | UK codigo |
+| catalogo.beneficio_regla | beneficio_id →beneficio, sistema_salud? varchar(6), anio smallint, porcentaje? numeric(5,2), tope_beneficio? numeric(12,0), tope_anual? numeric(12,0), tope_por_valor_pagado boolean, vigente_desde date, vigente_hasta? date, acuerdo_id? →acuerdo | CHECK porcentaje 0 a 100, montos >= 0, sistema FONASA o ISAPRE y vigencia dentro de anio; sin vigencias superpuestas por (beneficio, sistema), validado por el servicio (S-6 de P6B). Sistema nulo: subsidio que no depende de salud; un beneficio médico exige sistema. Lo vigente se cambia con una nueva versión (S-2 de P6B); acuerdo obligatorio en reglas nuevas (D-P6B-3) |
 | catalogo.beneficio_regla_cuenta | beneficio_regla_id →beneficio_regla, codigo_contable_id →codigo_contable, predeterminada boolean | PK (beneficio_regla_id, codigo_contable_id); una sola predeterminada por regla. Admite varios códigos por nemónico y sistema |
 | catalogo.prestacion | codigo_fonasa varchar(10), nombre text, grupo? varchar(2), subgrupo? varchar(2), procedencia varchar(10) | UK codigo_fonasa; CHECK procedencia FONASA o BIENESTAR (códigos propios) |
 | catalogo.cobertura | prestacion_id →prestacion, beneficio_regla_id →beneficio_regla, codigo_contable_id →codigo_contable, tope_bono? numeric, porcentaje? numeric(5,2), tope_por_valor_pagado? boolean | UK (prestacion_id, beneficio_regla_id); FK (beneficio_regla_id, codigo_contable_id) →beneficio_regla_cuenta |
-| catalogo.parametro | codigo varchar(40), valor numeric(14,4), vigente_desde date, vigente_hasta? date, definido_por? varchar(80), acuerdo_id? →acuerdo | UK (codigo, vigente_desde) |
+| catalogo.parametro | codigo varchar(40), valor numeric(14,4), vigente_desde date, vigente_hasta? date, definido_por? varchar(80), acuerdo_id? →acuerdo | UK (codigo, vigente_desde); CHECK codigo con mayúsculas, números y guion bajo; sin vigencias superpuestas por código. Sin lista fija de códigos (S-5 de P6B); acuerdo obligatorio en parámetros nuevos (D-P6B-3) |
 | consejo.sesion | anio smallint, numero int, fecha date, tipo varchar(15), integrantes smallint, asistentes smallint, acta_documento_id? →documento, aprobada_en_sesion_id? →sesion | UK (anio, numero); CHECK asistentes <= integrantes; CHECK tipo ORDINARIA o EXTRAORDINARIA (D-P5-1); anio es el de la fecha. Integrantes y asistentes se calculan de sesion_integrante |
 | consejo.sesion_integrante | sesion_id →sesion, orden int, nombre varchar(120), representacion? varchar(80), asistio boolean | PK (sesion_id, orden), sin id propio. Nombre y representación, sin RUT (D-P5-2) |
 | consejo.acuerdo | sesion_id →sesion, numero smallint, materia varchar(30), texto text | UK (sesion_id, numero) |
-| catalogo.proceso_anual | anio smallint, abierto_en? date, cerrado_en? date | UK anio |
+| catalogo.proceso_anual | anio smallint, abierto_en? date, cerrado_en? date | UK anio. Puede haber dos años abiertos; un año cerrado no se reabre (S-4 de P6B) |
 
 ### Afiliado, beneficio y pago
 

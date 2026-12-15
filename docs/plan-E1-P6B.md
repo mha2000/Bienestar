@@ -2,7 +2,7 @@
 
 Estado: **aprobado por Mauricio el 15-12-2026, con D-P6B-1 a D-P6B-3 y S-1 a S-6** · Fecha: 15-12-2026 · Aprueba: Mauricio (etapa MVP)
 
-Avance (15-12-2026): P6B.1 a P6B.4 hechos y verificados con `mvn clean verify` (al cerrar P6B.4: 73 pruebas unitarias y 145 de integración en verde, regla de cobertura cumplida). Falta P6B.5, la documentación.
+Avance (15-12-2026): P6B.1 a P6B.5 hechos. Al cerrar P6B.4, `mvn clean verify` quedó en verde con 73 pruebas unitarias y 145 de integración y la regla de cobertura cumplida; P6B.5 solo cambia documentación. Falta la prueba manual de la sección 1, que hace Mauricio en su PC (necesita un acuerdo del Consejo registrado con P5). El .docx del DRS se regeneró desde el .md y se abrió en Word sin errores; conviene revisarlo a la vista en las páginas 2, 50 y 55.
 
 Ajustes al implementar:
 

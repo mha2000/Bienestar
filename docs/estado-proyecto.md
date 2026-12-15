@@ -4,7 +4,7 @@ Resumen de traspaso al 15-12-2026, para retomar en una sesión nueva. Las fuente
 
 ## En qué quedamos
 
-`main` está en `5f00867` (pull request #10). Todo lo hecho está integrado; no hay ramas a medio terminar.
+`main` está en `8196d0c` (pull request #12, actualización desde el arquetipo). La rama `feature/E1-P6B-reglas` tiene P6B completo y espera su pull request.
 
 | Paso | Contenido | Plan | Pull request |
 |---|---|---|---|
@@ -15,22 +15,22 @@ Resumen de traspaso al 15-12-2026, para retomar en una sesión nueva. Las fuente
 | P5 | Consejo: sesiones, asistencia, acta firmada y acuerdos; módulo compartido `comun` | docs/plan-E1-P5.md | #8 |
 | E1-ERR | Página de error común con código de seguimiento, apagado ordenado, página del ingress | docs/plan-E1-ERR.md | #9 |
 | P6A | Catálogos simples con pantalla genérica, territorio oficial con CUT, fuentes en docs/fuentes, región del usuario y Coordinación regional | docs/plan-E1-P6A.md | #10 |
+| Arquetipo | Skills, CLAUDE.md y .github actualizados desde skill_final | — | #12 |
+| P6B | Nemónicos, beneficios y códigos contables; reglas y topes con versiones; parámetros; proceso anual y folios | docs/plan-E1-P6B.md | pendiente |
 
-Última verificación: `mvn clean verify` en verde, con 72 pruebas unitarias y 112 de integración, y cobertura sobre 80 %. Migraciones Flyway: V1 a V10.
+Última verificación (rama de P6B): `mvn clean verify` en verde, con 73 pruebas unitarias y 145 de integración, y cobertura sobre 80 %. Migraciones Flyway: V1 a V11.
 
 Módulos (Spring Modulith): auditoria, documento, persona, acceso, consejo, catalogo, comun y web.
 
 ## Lo que sigue
 
-1. **P6B, catálogos con reglas:** nemónicos, beneficios, códigos contables, reglas y topes anuales, prestaciones Fonasa con importación desde archivo, coberturas, parámetros, proceso anual y folios (RF-CAT-002 a 004).
-   - catalogo pasará a depender de consejo e implementará `EnlacesDeAcuerdo`, para que la ficha del acuerdo muestre las reglas y parámetros que lo citan.
-   - Hay que planificarlo con la skill planificar y esperar aprobación.
-   - La importación de prestaciones necesita el formato y una muestra del archivo (PA-11), que entrega Mauricio.
+1. **P6B** (nemónicos, beneficios, códigos contables, reglas y topes, parámetros, proceso anual y folios; RF-CAT-002 y 004): implementado el 15-12-2026 en `feature/E1-P6B-reglas` (docs/plan-E1-P6B.md), en espera de su pull request.
+   - **P6C:** prestaciones, coberturas e importación (RF-CAT-003). Se planifica cuando Mauricio entregue el formato y una muestra del archivo (PA-11).
 2. **P7:** pipeline de Jenkins con Sonar, Dependency-Check y Trivy. Depende de los pendientes de CLAUDE.md sobre Jenkins, Sonar y el registro de imágenes.
 
 ## Pendientes de esta etapa
 
-- **Pruebas manuales** de P4, P5, E1-ERR y P6A (sección 1 de cada plan). Las hace Mauricio en su PC, con su `.env` y el servidor de correo local.
+- **Pruebas manuales** de P4, P5, E1-ERR, P6A y P6B (sección 1 de cada plan). Las hace Mauricio en su PC, con su `.env` y el servidor de correo local.
 - **Skills del proyecto:** actualizadas desde el arquetipo `skill_final` el 15-12-2026 (sus pull requests #6 a #8), con el procedimiento «Actualizar desde el arquetipo» de CLAUDE.md. Quedan pendientes la forma de aprobación del código en GitHub y la configuración del repositorio (CLAUDE.md, «Pendientes»).
 - **Pendientes de CLAUDE.md:** entre ellos, el remitente y el SMTP de QA, Actuator y Prometheus, el ingress, la URL de producción de la API PDF y el responsable de revisar las fuentes oficiales.
 
