@@ -85,6 +85,19 @@ class PermisosMatrizIT {
     }
 
     @Test
+    @DisplayName("D-P6-5, RN-028: Coordinación regional con la columna COO de la matriz 0.4 y alcance por región")
+    void coordinacionRegional() {
+        PerfilEntidad perfil = perfiles.findByNombre("Coordinación regional").orElseThrow();
+        Map<String, String> real = perfil.getPermisos().stream().collect(Collectors.toMap(PermisoModulo::moduloCodigo,
+                p -> p.letras() + ":" + p.alcance(), (a, b) -> a, TreeMap::new));
+
+        assertThat(real).isEqualTo(new TreeMap<>(Map.of("CAT", "V:T", "AFI", "V:R", "CAR", "V:R", "BEN", "V:R",
+                "CON", "V:R", "SCJ", "VCM:R", "REP", "V:R")));
+        assertThat(perfil.tieneAlcanceRegional()).isTrue();
+        assertThat(perfiles.findByNombre("Beneficios").orElseThrow().tieneAlcanceRegional()).isFalse();
+    }
+
+    @Test
     @DisplayName("C-09: Finanzas no anula registros en ningún módulo (RN-057)")
     void finanzasSinAnular() {
         assertThat(perfiles.findByNombre("Finanzas").orElseThrow().getPermisos())

@@ -95,6 +95,43 @@ class UsuariosIT {
         return usuarioRepositorio.findByLogin(login).orElseThrow().getId();
     }
 
+    private long region(String codigo) {
+        return jdbc.queryForObject("select id from catalogo.region where codigo = ?", Long.class, codigo);
+    }
+
+    /** Alta con el perfil y la región indicados (región vacía si es null). */
+    private MockHttpServletRequestBuilder altaRegional(String login, String perfil, String region) {
+        MockHttpServletRequestBuilder solicitud = post("/usuarios").cookie(administrador).with(csrf())
+                .param("rut", RutsDePrueba.nuevo().formateado()).param("nombres", "Persona")
+                .param("apellidoPaterno", "Regional").param("correoInstitucional", login + "@ejemplo.cl")
+                .param("login", login).param("perfiles", String.valueOf(perfil(perfil)));
+        return region == null ? solicitud : solicitud.param("region", region);
+    }
+
+    @Test
+    @DisplayName("D-P4-3, D-P6-5: la Coordinación regional exige la región del usuario; los demás perfiles no")
+    void regionDelUsuario() throws Exception {
+        assertThat(html(altaRegional(loginNuevo(), "Coordinación regional", null)))
+                .contains(UsuariosServicio.REGION_EXIGIDA);
+        assertThat(html(altaRegional(loginNuevo(), "Coordinación regional", "abc")))
+                .contains("Debe elegir la región");
+
+        String login = loginNuevo();
+        long valparaiso = region("05");
+        String ficha = mvc.perform(altaRegional(login, "Coordinación regional", String.valueOf(valparaiso)))
+                .andExpect(status().is3xxRedirection()).andReturn().getResponse().getRedirectedUrl();
+        assertThat(usuarioRepositorio.findByLogin(login).orElseThrow().getRegionId()).isEqualTo(valparaiso);
+        assertThat(html(get(ficha).cookie(administrador)))
+                .containsPattern("value=\"" + valparaiso + "\"\\s+selected");
+        long id = usuarioRepositorio.findByLogin(login).orElseThrow().getId();
+        assertThat(auditoria.buscarPorEntidad("usuario", id).get(0).despues())
+                .containsEntry("regionId", (int) valparaiso);
+
+        String sinRegion = loginNuevo();
+        mvc.perform(altaRegional(sinRegion, "Beneficios", null)).andExpect(status().is3xxRedirection());
+        assertThat(usuarioRepositorio.findByLogin(sinRegion).orElseThrow().getRegionId()).isNull();
+    }
+
     private String html(MockHttpServletRequestBuilder solicitud) throws Exception {
         MvcResult resultado = mvc.perform(solicitud).andExpect(status().isOk()).andReturn();
         return resultado.getResponse().getContentAsString();

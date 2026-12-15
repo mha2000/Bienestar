@@ -75,6 +75,11 @@ class PerfilEntidad {
         return permisoEn(modulo).map(p -> p.permisos().contains(permiso)).orElse(false);
     }
 
+    /** D-P6-5: tiene algún módulo con alcance regional (R), que exige la región del usuario. */
+    boolean tieneAlcanceRegional() {
+        return permisos.stream().anyMatch(p -> "R".equals(p.alcance()));
+    }
+
     boolean esAdministrador() {
         return ADMINISTRADOR.equals(nombre);
     }

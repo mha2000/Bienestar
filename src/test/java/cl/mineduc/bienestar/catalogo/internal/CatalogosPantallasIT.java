@@ -51,9 +51,10 @@ class CatalogosPantallasIT {
     }
 
     @Test
-    @DisplayName("P-02, RF-ACC-001: el menú muestra Catálogos a ADM, JBI, BNF y FIN; el Jefe de Finanzas no entra (403)")
+    @DisplayName("P-02, RF-ACC-001: el menú muestra Catálogos a ADM, JBI, BNF, FIN y COO; el Jefe de Finanzas no entra (403)")
     void menuYAcceso() throws Exception {
-        for (String perfil : new String[] {"Administrador", "Jefatura de Bienestar", "Beneficios", "Finanzas"}) {
+        for (String perfil : new String[] {"Administrador", "Jefatura de Bienestar", "Beneficios", "Finanzas",
+                "Coordinación regional"}) {
             assertThat(html(ingresar(perfil), "/")).as(perfil).contains("href=\"/catalogos\"");
         }
         Cookie jefeFinanzas = ingresar("Jefe de Finanzas");

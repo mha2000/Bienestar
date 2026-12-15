@@ -12,6 +12,7 @@ import static org.mockito.Mockito.when;
 import cl.mineduc.bienestar.acceso.internal.UsuariosServicio.FormularioUsuario;
 import cl.mineduc.bienestar.acceso.internal.UsuariosServicio.UsuarioInvalidoException;
 import cl.mineduc.bienestar.auditoria.Auditoria;
+import cl.mineduc.bienestar.catalogo.Catalogos;
 import cl.mineduc.bienestar.persona.Personas;
 import java.time.Instant;
 import java.util.List;
@@ -45,7 +46,7 @@ class UsuariosServicioTest {
     @BeforeEach
     void preparar() {
         servicio = new UsuariosServicio(usuarios, perfiles, personas, mock(PasswordEncoder.class),
-                mock(CorreoClaveTemporal.class), mock(Auditoria.class), actual, sesiones);
+                mock(CorreoClaveTemporal.class), mock(Auditoria.class), actual, sesiones, mock(Catalogos.class));
         administrador = PerfilEntidad.nuevo("Administrador", null);
         ReflectionTestUtils.setField(administrador, "id", 1L);
         beneficios = PerfilEntidad.nuevo("Beneficios", null);

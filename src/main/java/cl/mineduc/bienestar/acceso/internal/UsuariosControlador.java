@@ -3,6 +3,8 @@ package cl.mineduc.bienestar.acceso.internal;
 import cl.mineduc.bienestar.acceso.internal.CorreoClaveTemporal.CorreoNoEnviadoException;
 import cl.mineduc.bienestar.acceso.internal.UsuariosServicio.FormularioUsuario;
 import cl.mineduc.bienestar.acceso.internal.UsuariosServicio.UsuarioInvalidoException;
+import cl.mineduc.bienestar.catalogo.Catalogo;
+import cl.mineduc.bienestar.catalogo.Catalogos;
 import cl.mineduc.bienestar.comun.ExportadorTabular;
 import cl.mineduc.bienestar.persona.Persona;
 import cl.mineduc.bienestar.persona.Personas;
@@ -46,10 +48,12 @@ class UsuariosControlador {
     private final ListadoUsuarios listado;
     private final Personas personas;
     private final ExportacionUsuarios exportacion;
+    private final Catalogos catalogos;
 
     UsuariosControlador(UsuariosServicio servicio, ListadoUsuarios listado, Personas personas,
-            ExportacionUsuarios exportacion) {
+            ExportacionUsuarios exportacion, Catalogos catalogos) {
         this.servicio = servicio;
+        this.catalogos = catalogos;
         this.listado = listado;
         this.personas = personas;
         this.exportacion = exportacion;
@@ -98,6 +102,7 @@ class UsuariosControlador {
         Map<String, String> datos = new HashMap<>();
         datos.put("login", usuario.getLogin());
         datos.put("cargo", usuario.getCargo());
+        datos.put("region", usuario.getRegionId() == null ? null : usuario.getRegionId().toString());
         datos.put("rut", usuario.getRun() == null ? null : new Rut(usuario.getRun()).formateado());
         servicio.personaDe(usuario).ifPresent(persona -> {
             datos.put("nombres", persona.datos().nombres());
@@ -218,6 +223,7 @@ class UsuariosControlador {
         modelo.addAttribute("datos", datos);
         modelo.addAttribute("asignados", asignados);
         modelo.addAttribute("perfiles", opciones());
+        modelo.addAttribute("regiones", regiones(datos.get("region")));
         return VISTA_FICHA;
     }
 
@@ -227,6 +233,17 @@ class UsuariosControlador {
         modelo.addAttribute("estado", usuario.estado(Instant.now()));
     }
 
+    /** D-P6-3: regiones activas; la del usuario se sigue mostrando aunque se haya desactivado. */
+    private java.util.List<Opcion> regiones(String elegida) {
+        java.util.List<Opcion> regiones = new java.util.ArrayList<>(catalogos.vigentes(Catalogo.REGION).stream()
+                .map(r -> new Opcion(r.id(), r.nombre())).toList());
+        Long id = region(elegida);
+        if (id != null && regiones.stream().noneMatch(o -> o.id() == id)) {
+            catalogos.buscar(Catalogo.REGION, id).ifPresent(r -> regiones.add(0, new Opcion(r.id(), r.etiqueta())));
+        }
+        return regiones;
+    }
+
     private java.util.List<Opcion> opciones() {
         return servicio.todosLosPerfiles().stream().map(p -> new Opcion(p.getId(), p.getNombre())).toList();
     }
@@ -234,7 +251,19 @@ class UsuariosControlador {
     private static FormularioUsuario formulario(Map<String, String> campos, Set<Long> perfiles) {
         return new FormularioUsuario(campos.get("rut"), campos.get("nombres"), campos.get("apellidoPaterno"),
                 campos.get("apellidoMaterno"), campos.get("correoInstitucional"), campos.get("login"),
-                campos.get("cargo"), perfiles == null ? Set.of() : perfiles);
+                campos.get("cargo"), perfiles == null ? Set.of() : perfiles, region(campos.get("region")));
+    }
+
+    /** Un valor que no es número se trata como una región inexistente (-1), para mostrar «Debe elegir la región». */
+    private static Long region(String texto) {
+        if (texto == null || texto.isBlank()) {
+            return null;
+        }
+        try {
+            return Long.valueOf(texto.strip());
+        } catch (NumberFormatException e) {
+            return -1L;
+        }
     }
 
     private static Map<String, String> errores(RuntimeException e) {
