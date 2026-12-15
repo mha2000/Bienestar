@@ -7,6 +7,7 @@ import cl.mineduc.bienestar.consejo.AcuerdoRequeridoException;
 import cl.mineduc.bienestar.consejo.Acuerdos;
 import cl.mineduc.bienestar.consejo.EnlaceAcuerdo;
 import cl.mineduc.bienestar.consejo.EnlacesDeAcuerdo;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
@@ -102,6 +103,13 @@ class AcuerdosServicio implements Acuerdos {
     @Transactional(readOnly = true)
     public Optional<Acuerdo> buscar(long acuerdoId) {
         return repositorio.findById(acuerdoId).map(a -> aAcuerdo(a, sesiones.sesion(a.getSesionId())));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Acuerdo> recientes(LocalDate desde) {
+        return repositorio.desde(desde).stream()
+                .map(fila -> aAcuerdo((AcuerdoEntidad) fila[0], (SesionEntidad) fila[1])).toList();
     }
 
     @Override

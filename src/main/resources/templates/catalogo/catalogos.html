@@ -21,6 +21,11 @@
                 <a th:href="@{/catalogos/{ruta}(ruta=${c.ruta})}" th:text="${c.titulo}">Regiones</a>
                 <span class="text-body-secondary" th:text="'(' + ${c.activos} + ')'">(16)</span><span th:unless="${st.last}"> · </span>
               </th:block>
+              <div th:unless="${#lists.isEmpty(grupo.pantallas)}" class="mt-1">
+                <th:block th:each="p, st : ${grupo.pantallas}">
+                  <a th:href="@{/catalogos/{ruta}(ruta=${p.ruta})}" th:text="${p.titulo}">Reglas y topes</a><span th:unless="${st.last}"> · </span>
+                </th:block>
+              </div>
             </td>
           </tr>
         </tbody>

@@ -80,7 +80,8 @@
         <table class="table table-sm align-middle">
           <thead>
             <tr><th scope="col">Beneficio</th><th scope="col">Tipo</th><th scope="col">Catástrofe</th>
-              <th scope="col">Carencia</th><th scope="col">Estado</th></tr>
+              <th scope="col">Carencia</th><th scope="col" th:text="'Reglas vigentes hoy (' + ${anioReglas} + ')'">Reglas</th>
+              <th scope="col">Estado</th></tr>
           </thead>
           <tbody>
             <tr th:each="b : ${beneficios}">
@@ -88,13 +89,18 @@
               <td th:text="${b.tipo}">Médico</td>
               <td th:text="${b.catastrofe} ? 'Sí' : 'No'">No</td>
               <td th:text="${b.carenciaMeses} + (${b.carenciaMeses == 1} ? ' mes' : ' meses')">1 mes</td>
+              <td th:text="${reglasPorBeneficio.get(b.id)}">Fonasa (53010101) · Isapre (sin código)</td>
               <td th:text="${b.activo} ? 'Activo' : 'Inactivo'">Activo</td>
             </tr>
             <tr th:if="${#lists.isEmpty(beneficios)}">
-              <td colspan="5">El nemónico todavía no agrupa beneficios.</td>
+              <td colspan="6">El nemónico todavía no agrupa beneficios.</td>
             </tr>
           </tbody>
         </table>
+        <div th:unless="${#lists.isEmpty(avisos)}" class="alert alert-warning" role="status">
+          <p class="mb-1"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Estos beneficios no se pueden solicitar hoy:</p>
+          <ul class="mb-0"><li th:each="a : ${avisos}" th:text="${a}">Exámenes: falta el código contable para Isapre</li></ul>
+        </div>
       </section>
 
       <div th:if="${id != null}" class="border-top mt-4 pt-3">

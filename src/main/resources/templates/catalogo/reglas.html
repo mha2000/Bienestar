@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragmentos :: cabeza('Reglas y topes')}"></head>
+<body>
+<header th:replace="~{fragmentos :: encabezado}"></header>
+<nav class="ruta px-4 py-2" aria-label="Ruta">Estás en » <a th:href="@{/}">Inicio</a> » <a th:href="@{/catalogos}">Catálogos</a> »
+  <span>Reglas y topes</span></nav>
+
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-md-3 col-lg-2 border-end py-3">
+      <nav th:replace="~{fragmentos :: menu('catalogos')}"></nav>
+    </div>
+    <main class="col-md-9 col-lg-10 py-4 px-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h1 class="h3 mb-0">Catálogos · Reglas y topes</h1>
+        <div class="d-flex gap-2">
+          <a sec:authorize="hasAuthority('PERMISO_CAT_C')" th:href="@{/catalogos/reglas/nuevo}" class="btn btn-primary">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> Nueva regla</a>
+          <a sec:authorize="hasAuthority('PERMISO_CAT_C')" th:href="@{/catalogos/reglas/copiar}" class="btn btn-outline-primary">
+            <i class="bi bi-files" aria-hidden="true"></i> Copiar año</a>
+          <div class="dropdown" sec:authorize="hasAuthority('PERMISO_CAT_E')">
+            <button class="btn btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown"
+                    aria-expanded="false"><i class="bi bi-download" aria-hidden="true"></i> Exportar</button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" th:href="@{/catalogos/reglas/exportar(anio=${filtro.anio}, nemonico=${filtro.nemonicoId},
+                     sistema=${filtro.sistema}, vigentesAl=${vigentesAl}, formato='xlsx')}">Excel</a></li>
+              <li><a class="dropdown-item" th:href="@{/catalogos/reglas/exportar(anio=${filtro.anio}, nemonico=${filtro.nemonicoId},
+                     sistema=${filtro.sistema}, vigentesAl=${vigentesAl}, formato='csv')}">CSV</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div th:if="${mensaje}" class="alert alert-success alert-dismissible" role="status">
+        <i class="bi bi-check-circle" aria-hidden="true"></i> <span th:text="${mensaje}">Mensaje</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+      </div>
+
+      <form th:action="@{/catalogos/reglas}" method="get" class="row g-2 align-items-end mb-3" aria-label="Filtros">
+        <div class="col-sm-6 col-lg-2">
+          <label for="filtro-anio" class="form-label">Año</label>
+          <select id="filtro-anio" name="anio" class="form-select">
+            <option th:each="a : ${anios}" th:value="${a}" th:text="${a}" th:selected="${a == filtro.anio}">2027</option>
+          </select>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <label for="filtro-nemonico" class="form-label">Nemónico</label>
+          <select id="filtro-nemonico" name="nemonico" class="form-select">
+            <option value="">Todos</option>
+            <option th:each="o : ${nemonicos}" th:value="${o.valor}" th:text="${o.etiqueta}"
+                    th:selected="${filtro.nemonicoId != null and #strings.equals(o.valor, filtro.nemonicoId)}">CMEDI</option>
+          </select>
+        </div>
+        <div class="col-sm-6 col-lg-2">
+          <label for="filtro-sistema" class="form-label">Sistema</label>
+          <select id="filtro-sistema" name="sistema" class="form-select">
+            <option value="">Todos</option>
+            <option value="FONASA" th:selected="${filtro.sistema == 'FONASA'}">Fonasa</option>
+            <option value="ISAPRE" th:selected="${filtro.sistema == 'ISAPRE'}">Isapre</option>
+            <option value="NINGUNO" th:selected="${filtro.sistema == 'NINGUNO'}">Sin sistema</option>
+          </select>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <label for="filtro-vigentes" class="form-label">Vigentes al</label>
+          <input type="date" id="filtro-vigentes" name="vigentesAl" class="form-control" th:value="${vigentesAl}">
+        </div>
+        <div class="col-lg-2">
+          <button type="submit" class="btn btn-primary w-100"><i class="bi bi-search" aria-hidden="true"></i> Buscar</button>
+        </div>
+      </form>
+
+      <div class="table-responsive">
+        <table class="table table-striped align-middle">
+          <thead>
+            <tr>
+              <th scope="col">Nemónico</th><th scope="col">Beneficio</th><th scope="col">Sistema</th>
+              <th scope="col" class="text-end">%</th><th scope="col" class="text-end">Tope</th>
+              <th scope="col" class="text-end">Tope anual</th><th scope="col">Vigencia</th>
+              <th scope="col">Acuerdo</th><th scope="col">Código contable</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="f : ${filas}">
+              <td th:text="${f.nemonico}">CMEDI</td>
+              <td><a th:href="@{/catalogos/reglas/{id}(id=${f.id})}" th:text="${f.beneficio}">Consulta médica</a></td>
+              <td th:text="${f.sistema}">Fonasa</td>
+              <td class="text-end" th:text="${f.porcentaje}">50</td>
+              <td class="text-end" th:text="${f.tope}">$ 5.000</td>
+              <td class="text-end" th:text="${f.topeAnual}">$ 340.000</td>
+              <td th:text="${f.vigencia}">01-01-2027 a —</td>
+              <td th:text="${f.acuerdo}">1/2027 · N.º 2</td>
+              <td>
+                <span th:if="${f.codigoContable != 'Falta'}" th:text="${f.codigoContable}">53010101</span>
+                <span th:if="${f.codigoContable == 'Falta'}" class="badge text-bg-warning">Falta</span>
+              </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(filas)}">
+              <td colspan="9">No hay reglas que cumplan los filtros.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center">
+        <span th:text="'Mostrando ' + ${resultado.desde()} + ' a ' + ${resultado.hasta()} + ' de ' + ${resultado.total}">Mostrando</span>
+        <nav aria-label="Páginas" th:if="${resultado.paginas() > 1}">
+          <ul class="pagination mb-0 flex-wrap">
+            <li class="page-item" th:each="n : ${#numbers.sequence(1, resultado.paginas())}"
+                th:classappend="${n == resultado.pagina} ? 'active'">
+              <a class="page-link" th:text="${n}" th:attr="aria-current=${n == resultado.pagina} ? 'page' : null"
+                 th:href="@{/catalogos/reglas(anio=${filtro.anio}, nemonico=${filtro.nemonicoId}, sistema=${filtro.sistema},
+                            vigentesAl=${vigentesAl}, pagina=${n})}">1</a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </main>
+  </div>
+</div>
+
+<footer th:replace="~{fragmentos :: pie}"></footer>
+<th:block th:replace="~{fragmentos :: scripts}"></th:block>
+<th:block th:replace="~{fragmentos :: avisoSesion}"></th:block>
+</body>
+</html>

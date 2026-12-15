@@ -302,7 +302,7 @@ class CatalogosServicio implements Catalogos {
     }
 
     /** El driver de PostgreSQL recibe la fecha y hora como OffsetDateTime, no como Instant. */
-    private static OffsetDateTime ahora() {
+    static OffsetDateTime ahora() {
         return OffsetDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.MICROS);
     }
 }

@@ -1,5 +1,7 @@
 package cl.mineduc.bienestar.consejo;
 
+import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -9,6 +11,9 @@ import java.util.Optional;
 public interface Acuerdos {
 
     Optional<Acuerdo> buscar(long acuerdoId);
+
+    /** Acuerdos de las sesiones desde la fecha indicada, la más reciente primero, para elegir en un formulario. */
+    List<Acuerdo> recientes(LocalDate desde);
 
     /**
      * El acuerdo que se cita, que debe existir.
