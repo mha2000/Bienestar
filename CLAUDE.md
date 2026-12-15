@@ -41,7 +41,7 @@ Arquetipo para proyectos del Ministerio de Educación de Chile (Mineduc).
 - Nada de secretos en el código, los commits ni los logs.
 - Nadie integra su propio cambio sin la aprobación de otra persona.
 - No desplegar en producción sin aprobación de DevOps.
-- Nunca subir al repositorio planillas, volcados ni archivos con datos reales. Las pruebas usan datos anonimizados.
+- Nunca subir al repositorio planillas, volcados ni archivos con datos reales. Las pruebas usan datos anonimizados. Excepción: copias de fuentes oficiales públicas, sin datos personales, en docs/fuentes/ (ver datos-de-referencia.md en la skill arquitectura).
 
 ## Aprobaciones por etapa
 
@@ -121,6 +121,14 @@ Roles propuestos; confirma y anota el nombre en cada proyecto.
 - 14-12-2026 · D-P5-3: la materia del acuerdo es texto libre, de hasta 30 caracteres · Mauricio
 - 14-12-2026 · D-P5-4: la sesión y sus acuerdos se pueden modificar aun con el acta aprobada, con auditoría · Mauricio
 - 14-12-2026 · Plan de P5 aprobado con S-1 a S-6 (docs/plan-E1-P5.md): año de la fecha y número siguiente; sin quórum no hay acuerdos; el acta se aprueba en una sesión posterior con quórum; permisos de la matriz 0.4; integrantes propuestos de la sesión anterior; módulo compartido comun para exportar · Mauricio
+- 14-12-2026 · D-P6-1: P6 se divide en P6A (catálogos simples, territorio y región del usuario) y P6B (nemónicos, beneficios, reglas y topes, prestaciones, parámetros, proceso anual y folios) · Mauricio
+- 14-12-2026 · D-P6-2: las listas públicas (territorio, AFP e IPS, Fonasa e Isapres, instituciones) se siembran en Flyway desde su fuente oficial · Mauricio
+- 14-12-2026 · D-P6-3: todos los catálogos tienen activo; un valor desactivado no se ofrece, pero se sigue viendo en los registros anteriores · Mauricio
+- 14-12-2026 · D-P6-4: PT-05 es una pantalla genérica (lista de catálogos, grilla y ficha) · Mauricio
+- 14-12-2026 · D-P6-5: perfil Coordinación regional con la matriz 0.4; un perfil de alcance regional exige la región del usuario · Mauricio
+- 14-12-2026 · D-P6-6: la comuna lleva su código único territorial (CUT) · Mauricio
+- 14-12-2026 · Plan de P6A aprobado con S-1 a S-4 (docs/plan-E1-P6A.md): códigos CUT; desactivar con N y reactivar con M; solo Isapres abiertas en la semilla; no se desactiva un valor del que dependen otros activos · Mauricio
+- 15-12-2026 · Las fuentes oficiales usadas en las semillas se guardan en docs/fuentes/ con su huella SHA-256; excepción en .gitignore solo para docs/fuentes/*.xls (criterio en .claude/skills/arquitectura/datos-de-referencia.md) · Mauricio
 - 15-12-2026 · Plan E1-ERR aprobado (docs/plan-E1-ERR.md): página de error común con mensaje por estado (400, 403, 404, 405, 413, 500 y 503), sin detalle técnico; código de seguimiento de 8 caracteres en cada log y en la página de 500 y 503; apagado ordenado; página del ingress para 502, 503 y 504 en despliegue/ingress/ · Mauricio
 - 14-12-2026 · Los PDF del sistema (comprobantes, liquidación, comprobante de egreso y certificados) se generan con la API PDF del Mineduc, https://webdockerdesa.mineduc.cl/api-pdf/swagger-ui.html en desarrollo, accesible desde el PC de desarrollo local y usada también por QA; producción tiene su propia URL. La URL se configura por ambiente, nunca fija en el código. Se registra una plantilla HTML por sistema y nombre (POST /pdf) y se genera con POST /pdf/generar (JSON) o /pdf/obtener-pdf (el PDF) (INT-14) · Mauricio
 
@@ -151,6 +159,7 @@ Roles propuestos; confirma y anota el nombre en cada proyecto.
 - Licencia de la fuente Museo Sans de la referencia gráfica.
 - Regla de alerta en Grafana (desde Loki) para evento=RECAPTCHA_NO_DISPONIBLE.
 - Actuator y Micrometer con Prometheus (métricas, sondas y alerta por tasa de errores 5xx en Grafana), con el monitoreo y el despliegue (S-3 de E1-ERR).
+- Responsable y frecuencia de revisión de las tablas paramétricas de fuente oficial (AFP, Isapres, territorio) y de la normativa que afecta al sistema.
 - Configuración del ingress para entregar despliegue/ingress/no-disponible.html en 502, 503 y 504, con los manifiestos.
 - Qué cuenta como «interés» en RN-057: registros propios, de sus cargas o de parientes declarados.
 - Correo (INT-03): remitente oficial y servidor SMTP de QA y operaciones.

@@ -80,7 +80,7 @@ Qué aprueba cada X:
 | ID | Permiso | Condición |
 |---|---|---|
 | C-01 | P-06, P-07 | [SUGERIDO] Quien registra no aprueba ni autoriza el pago de lo registrado (RN-033). Excepción temporal (12-12-2026): BNF puede aprobar las solicitudes que creó |
-| C-02 | P-04, P-06, P-13 | Coordinación regional solo ve datos de su región y no paga (RN-028) |
+| C-02 | P-04, P-06, P-13 | Coordinación regional solo ve datos de su región y no paga (RN-028). Perfil sembrado en P6A con alcance R; el usuario debe tener región (D-P6-5) y el filtro de datos se aplica en cada módulo |
 | C-03 | Todos | [SUGERIDO] Ningún registro de negocio se elimina físicamente (RN-032) |
 | C-04 | P-01 | Debe existir al menos un usuario Administrador activo [SUGERIDO] (RF-ACC-004) |
 | C-05 | Todos (rol AFI) | El acceso del afiliado es de fase 2 (PA-02, cerrada el 12-12-2026) |

@@ -107,6 +107,15 @@ class UsuarioEntidad {
         marcar(ahora, usuario);
     }
 
+    /** D-P4-3: región del usuario; nula si sus perfiles no la exigen. */
+    void asignarRegion(Long region) {
+        regionId = region;
+    }
+
+    Long getRegionId() {
+        return regionId;
+    }
+
     void aprobar(Instant ahora, Long usuario) {
         aprobadoEn = ahora;
         aprobadoPor = usuario;

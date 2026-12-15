@@ -3,6 +3,9 @@ package cl.mineduc.bienestar.acceso.internal;
 import cl.mineduc.bienestar.auditoria.Auditoria;
 import cl.mineduc.bienestar.auditoria.NuevoEvento;
 import cl.mineduc.bienestar.auditoria.UsuarioActual;
+import cl.mineduc.bienestar.catalogo.Catalogo;
+import cl.mineduc.bienestar.catalogo.Catalogos;
+import cl.mineduc.bienestar.catalogo.ValorCatalogo;
 import cl.mineduc.bienestar.persona.DatosPersona;
 import cl.mineduc.bienestar.persona.Persona;
 import cl.mineduc.bienestar.persona.Personas;
@@ -38,8 +41,16 @@ class UsuariosServicio {
 
     /** Datos de la ficha, tal como llegan del formulario. */
     record FormularioUsuario(String rut, String nombres, String apellidoPaterno, String apellidoMaterno,
-            String correoInstitucional, String login, String cargo, Set<Long> perfiles) {
+            String correoInstitucional, String login, String cargo, Set<Long> perfiles, Long region) {
+
+        /** Sin región (D-P4-3): para los perfiles que no la exigen. */
+        FormularioUsuario(String rut, String nombres, String apellidoPaterno, String apellidoMaterno,
+                String correoInstitucional, String login, String cargo, Set<Long> perfiles) {
+            this(rut, nombres, apellidoPaterno, apellidoMaterno, correoInstitucional, login, cargo, perfiles, null);
+        }
     }
+
+    static final String REGION_EXIGIDA = "Los perfiles de alcance regional exigen la región del usuario";
 
     /** Error de validación de un campo, o general si el campo es {@code null}. */
     static class UsuarioInvalidoException extends RuntimeException {
@@ -58,6 +69,7 @@ class UsuariosServicio {
 
     private final UsuarioRepositorio usuarios;
     private final PerfilRepositorio perfiles;
+    private final Catalogos catalogos;
     private final Personas personas;
     private final PasswordEncoder codificador;
     private final CorreoClaveTemporal correo;
@@ -68,8 +80,10 @@ class UsuariosServicio {
     @SuppressWarnings("java:S107")
     UsuariosServicio(UsuarioRepositorio usuarios, PerfilRepositorio perfiles, Personas personas,
             PasswordEncoder codificador, CorreoClaveTemporal correo, Auditoria auditoria,
-            ObjectProvider<UsuarioActual> usuarioActual, FindByIndexNameSessionRepository<? extends Session> sesiones) {
+            ObjectProvider<UsuarioActual> usuarioActual, FindByIndexNameSessionRepository<? extends Session> sesiones,
+            Catalogos catalogos) {
         this.usuarios = usuarios;
+        this.catalogos = catalogos;
         this.perfiles = perfiles;
         this.personas = personas;
         this.codificador = codificador;
@@ -97,6 +111,7 @@ class UsuariosServicio {
         String login = login(formulario.login());
         String cargo = cargo(formulario.cargo());
         Set<PerfilEntidad> asignados = perfilesDe(formulario.perfiles());
+        Long region = region(formulario.region(), null, asignados);
         if (usuarios.existsByRun(rut.valor())) {
             throw new UsuarioInvalidoException("rut", "El usuario ya está registrado");
         }
@@ -108,6 +123,7 @@ class UsuariosServicio {
         UsuarioEntidad usuario = UsuarioEntidad.nuevoPorAprobar(login, datos.nombreCompleto(), rut.valor(), cargo,
                 persona.id(), codificador.encode(clave), ahora(), actual());
         asignados.forEach(usuario::agregarPerfil);
+        usuario.asignarRegion(region);
         usuarios.saveAndFlush(usuario);
         auditoria.registrar(NuevoEvento.creacion(MODULO, ENTIDAD, usuario.getId(), valores(usuario)));
         correo.enviar(datos.correoInstitucional(), datos.nombreCompleto(), login, clave);
@@ -124,6 +140,7 @@ class UsuariosServicio {
         DatosPersona datos = datosPersona(rut, formulario);
         String cargo = cargo(formulario.cargo());
         Set<PerfilEntidad> asignados = perfilesDe(formulario.perfiles());
+        Long region = region(formulario.region(), usuario.getRegionId(), asignados);
         boolean dejaDeSerAdministrador = esAdministrador(usuario)
                 && asignados.stream().noneMatch(PerfilEntidad::esAdministrador);
         if (dejaDeSerAdministrador && usuario.estaHabilitado() && !usuarios.existeOtroAdministradorActivo(id)) {
@@ -136,6 +153,7 @@ class UsuariosServicio {
 
         Map<String, Object> antes = valores(usuario);
         usuario.actualizarDatos(datos.nombreCompleto(), rut.valor(), cargo, persona.id(), asignados, ahora(), actual());
+        usuario.asignarRegion(region);
         usuarios.saveAndFlush(usuario);
         Map<String, Object> despues = valores(usuario);
         if (!antes.equals(despues)) {
@@ -283,6 +301,23 @@ class UsuariosServicio {
         return asignados;
     }
 
+    /**
+     * D-P4-3, D-P6-5: la región debe existir y estar activa, salvo que sea la que el usuario ya tenía (D-P6-3). Los
+     * perfiles con alcance regional la exigen.
+     */
+    private Long region(Long region, Long actual, Set<PerfilEntidad> asignados) {
+        if (region != null) {
+            ValorCatalogo valor = catalogos.buscar(Catalogo.REGION, region)
+                    .orElseThrow(() -> new UsuarioInvalidoException("region", "Debe elegir la región"));
+            if (!valor.activo() && !region.equals(actual)) {
+                throw new UsuarioInvalidoException("region", "La región elegida está inactiva");
+            }
+        } else if (asignados.stream().anyMatch(PerfilEntidad::tieneAlcanceRegional)) {
+            throw new UsuarioInvalidoException("region", REGION_EXIGIDA);
+        }
+        return region;
+    }
+
     private static boolean esAdministrador(UsuarioEntidad usuario) {
         return usuario.getPerfiles().stream().anyMatch(PerfilEntidad::esAdministrador);
     }
@@ -294,6 +329,7 @@ class UsuariosServicio {
         valores.put("rut", usuario.getRun());
         valores.put("cargo", usuario.getCargo());
         valores.put("perfiles", new ArrayList<>(usuario.nombresDePerfiles()));
+        valores.put("regionId", usuario.getRegionId());
         return valores;
     }
 

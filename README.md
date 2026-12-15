@@ -41,6 +41,9 @@ soporte». Para encontrar el error:
 - En los ambientes con Loki: `{app="bienestar"} | json | codigo_seguimiento="7F3A-21C9"` (el nombre de la etiqueta
   de la aplicación depende de la configuración de Alloy).
 
+Las fuentes oficiales de las semillas de catálogos (territorio, AFP e Isapres) están en `docs/fuentes/`, con su
+huella SHA-256 en `docs/fuentes/README.md`.
+
 La página que el ingress debe mostrar cuando la aplicación no responde (502, 503 y 504) está en
 `despliegue/ingress/`.
 

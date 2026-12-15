@@ -1,2 +1,6 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Fuentes oficiales: se guardan byte a byte, para que su huella SHA-256 se pueda comprobar
+docs/fuentes/*.html -text
+docs/fuentes/*.xls binary
