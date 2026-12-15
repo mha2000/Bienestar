@@ -58,17 +58,43 @@ Sin confirmar. Revísalos con el usuario antes de dar por aprobado un diseño.
 - Estados claros: éxito, error, sin datos y procesando.
 - Confirmación antes de anular, cargar datos o ejecutar procesos irreversibles, indicando el efecto.
 - Listas con paginación, filtros y orden resueltos en el servidor.
+- Un registro que no existe muestra «La página solicitada no existe» (404) en todas las pantallas, con un manejador común; nunca un error general ni el detalle técnico.
+- Quien puede ver pero no modificar ve la ficha con los campos deshabilitados y un aviso («Puede ver este registro, pero no modificarlo»), sin el botón Guardar.
+- Lo que se agrega con JavaScript también funciona sin él. Por ejemplo, una tabla editable trae filas en blanco, y una fila se quita vaciándola.
+
+## Tablas paramétricas
+
+- Usa una pantalla genérica para todas las tablas paramétricas simples: lista de tablas agrupadas, grilla con búsqueda, filtros, estado (activos o inactivos) y exportación, y una ficha armada con la descripción de cada tabla. No hagas una pantalla por tabla.
+- Desactivar y reactivar en lugar de eliminar, con confirmación que indique el efecto.
+- Las listas de selección ofrecen solo valores activos; si un registro ya tiene un valor inactivo, se muestra con la marca «(inactivo)».
+- Criterio de los datos (fuente, semilla y vigencias): ver .claude/skills/arquitectura/datos-de-referencia.md.
 
 ## Exportación
 
 - Se genera en el servidor y solo con el permiso E de la matriz.
 - Respeta el alcance del usuario y los filtros aplicados.
 - Neutraliza los valores que Excel pueda ejecutar como fórmula.
+- Cada exportación queda auditada: quién, qué lista, filtros, formato y cantidad de filas.
+- CSV con BOM y punto y coma, para que Excel en español lo abra bien; Excel (.xlsx) con encabezados en la primera fila.
 
 ## Sesión
 
 - Expira tras 30 minutos sin actividad.
 - Avisa 2 minutos antes y permite continuar, sin perder lo escrito.
+
+## Errores
+
+- Una página de error común, con el estilo del sistema y un mensaje por estado, sin traza, nombres de clase, SQL ni mensaje técnico:
+  - 400: «La solicitud no es válida».
+  - 403: «No tiene permiso para realizar esta operación».
+  - 404 (dirección o registro que no existe) y 405: «La página solicitada no existe».
+  - 413 (archivo demasiado grande): «El archivo supera el máximo de <n> MB», en la misma pantalla cuando sea posible.
+  - 500: «No fue posible completar la operación. Intente nuevamente», con un código de seguimiento.
+  - 503 (base de datos u otro servicio caído): «El servicio no está disponible; intente en unos minutos», con un código de seguimiento.
+- Código de seguimiento: cada solicitud tiene un identificador que va en todos sus registros de log. La página de 500 y 503 lo muestra para que el usuario lo entregue a soporte.
+- Cada error se registra una vez: ERROR para 500 y 503, con el código y la excepción; WARN para 403 y 413; los 404 comunes no se registran como error.
+- Prueba la página de cada estado: mensaje, estado HTTP, ausencia de detalle técnico y código de seguimiento en la página y en el log.
+- 502, 503 y 504 que produce el ingress cuando no hay pods disponibles no llegan a la aplicación: ver «Página de error del ingress» en la skill desplegar.
 
 ## Librerías gráficas
 

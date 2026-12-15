@@ -1,0 +1,28 @@
+# Revisión obligatoria del responsable cuando cambian archivos sensibles. Dueño: @mha2000 (decisión del 15-12-2026).
+# Solo obliga si la protección de la rama principal exige la revisión de los dueños del código.
+
+# Reglas del proyecto, skills y configuración del repositorio
+/CLAUDE.md                          @mha2000
+/.claude/                           @mha2000
+/.github/                           @mha2000
+/.gitignore                         @mha2000
+/.gitattributes                     @mha2000
+
+# Dependencias y configuración de la aplicación
+/pom.xml                            @mha2000
+/src/main/resources/application*.yml @mha2000
+/.env.example                       @mha2000
+
+# Base de datos: migraciones Flyway (una aplicada no se modifica)
+/src/main/resources/db/migration/   @mha2000
+
+# Seguridad: autenticación, permisos y sesiones
+**/*Seguridad*.java                 @mha2000
+**/acceso/                          @mha2000
+
+# Fuentes oficiales de las semillas (datos-de-referencia.md)
+/docs/fuentes/                      @mha2000
+
+# Despliegue
+/despliegue/                        @mha2000
+/Jenkinsfile                        @mha2000

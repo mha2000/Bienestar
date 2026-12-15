@@ -21,6 +21,12 @@ Diseña o revisa sin escribir código. Usa el stack de CLAUDE.md y no propongas 
 - Pantallas con Thymeleaf (ver skill ux-ui).
 - API documentada con OpenAPI.
 - Sin estado en la memoria de un pod: sesiones, códigos y contadores se comparten entre réplicas.
+- Dependencias entre módulos sin ciclos (Spring Modulith lo verifica):
+  - Si un módulo necesita mostrar datos de otro que depende de él, define una interfaz de extensión en su API pública y que el otro módulo la implemente. Ejemplo: consejo muestra qué reglas citan un acuerdo; las reglas están en catalogo, que depende de consejo; consejo define EnlacesDeAcuerdo y catalogo la implementa.
+  - Las utilidades sin reglas de negocio (exportar a CSV o Excel, formatos) van en un módulo compartido sin dependencias (por ejemplo, comun), no en el módulo que las usó primero.
+  - Si un módulo necesita un dato de otro para filtrar o listar, guarda una copia controlada de ese dato (por ejemplo, el RUT en la tabla de usuarios) en lugar de consultar las tablas ajenas. Indica en el diseño quién la mantiene al día.
+- Toda dependencia nueva entre módulos se declara en allowedDependencies y se registra en el diseño.
+- Documentación técnica generada desde el código (módulos, base de datos, Javadoc) y dónde publicarla: ver documentacion-tecnica.md, en esta carpeta.
 
 ## Modelo de datos
 
@@ -43,6 +49,20 @@ Diseña o revisa sin escribir código. Usa el stack de CLAUDE.md y no propongas 
 ## Datos de referencia y normativa
 
 - Tablas paramétricas de fuente oficial (AFP, Isapres, territorio y otras), su semilla, vigencias y respaldo, y normativa que afecta al sistema: ver datos-de-referencia.md, en esta carpeta.
+
+## Documentos PDF
+
+- Todo PDF que emita el sistema se genera con la API PDF del Mineduc, a partir de plantillas HTML: definición, ambientes, forma de integrarla y pendientes en api-pdf.md, en esta carpeta.
+- No uses una librería propia para generar PDF sin aprobación registrada en CLAUDE.md.
+
+## Correo
+
+- Envío con spring-boot-starter-mail detrás de una interfaz propia del módulo que lo usa, para poder reemplazarlo en las pruebas.
+- Servidor, puerto, usuario, clave y remitente se configuran por ambiente (variables de entorno; la clave en Vault), nunca fijos en el código. El remitente oficial y el servidor de cada ambiente son un pendiente de CLAUDE.md hasta que TI los entregue.
+- En desarrollo: un servidor de correo de prueba local, sin credenciales, que recibe los mensajes y no los entrega (por ejemplo, Mailpit o MailHog).
+- En las pruebas automáticas: un correo simulado que guarda los mensajes para verificarlos y que se puede hacer fallar; ninguna prueba envía correo real.
+- Si el envío falla en una operación que depende del correo (por ejemplo, entregar una contraseña temporal), la operación no se guarda y se muestra un mensaje para reintentar.
+- Ningún correo ni log incluye la contraseña o el código más allá del mensaje al destinatario; la auditoría registra el envío, no su contenido secreto.
 
 ## Migración de datos
 
@@ -80,3 +100,5 @@ Diseña o revisa sin escribir código. Usa el stack de CLAUDE.md y no propongas 
 - Métricas con Prometheus.
 - Logs estructurados en JSON, recogidos por Alloy hacia Loki.
 - Tableros y alertas en Grafana.
+- Alerta cuando sube la tasa de respuestas 5xx (métrica http_server_requests de Prometheus) y cuando el ingress responde 502, 503 o 504.
+- Cada solicitud lleva un código de seguimiento en sus logs (MDC), el mismo que ve el usuario en la página de error.

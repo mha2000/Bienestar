@@ -44,5 +44,6 @@ El MVP ingresa con usuario y contraseña propios (decisión del 10-12-2026). Con
 ## Cuando cambie un requisito
 
 1. Pregunta de a poco, sin suponer respuestas. Si trata datos personales: finalidad, base legal, datos sensibles, quién accede, conservación, eliminación y derechos de las personas (Ley 21.719, vigencia 15 de octubre de 2027, con validación legal).
-2. Escribe criterios de aceptación comprobables con una prueba.
-3. Actualiza el DRS, requisitos-proyecto.md y matriz-permisos.md, y espera aprobación.
+2. Pregunta por la normativa y los datos de referencia: qué leyes, decretos, reglamentos, dictámenes o circulares definen la regla, qué listas oficiales usa y qué valores cambian en el tiempo. Regístralos según .claude/skills/arquitectura/datos-de-referencia.md.
+3. Escribe criterios de aceptación comprobables con una prueba.
+4. Actualiza el DRS, requisitos-proyecto.md y matriz-permisos.md, y espera aprobación.

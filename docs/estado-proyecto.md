@@ -31,7 +31,7 @@ Módulos (Spring Modulith): auditoria, documento, persona, acceso, consejo, cata
 ## Pendientes de esta etapa
 
 - **Pruebas manuales** de P4, P5, E1-ERR y P6A (sección 1 de cada plan). Las hace Mauricio en su PC, con su `.env` y el servidor de correo local.
-- **Skills del proyecto:** decidir si se igualan con las del arquetipo `skill_final`. Las lecciones 1 a 9 (pull request #7 de skill_final) están en el arquetipo, pero no en `.claude/skills/` de este proyecto, que solo recibió `datos-de-referencia.md`.
+- **Skills del proyecto:** actualizadas desde el arquetipo `skill_final` el 15-12-2026 (sus pull requests #6 a #8), con el procedimiento «Actualizar desde el arquetipo» de CLAUDE.md. Quedan pendientes la forma de aprobación del código en GitHub y la configuración del repositorio (CLAUDE.md, «Pendientes»).
 - **Pendientes de CLAUDE.md:** entre ellos, el remitente y el SMTP de QA, Actuator y Prometheus, el ingress, la URL de producción de la API PDF y el responsable de revisar las fuentes oficiales.
 
 ## Forma de trabajo acordada
