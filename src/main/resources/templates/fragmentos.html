@@ -42,6 +42,12 @@
          th:classappend="${actual == 'consejo'} ? 'active'" th:attr="aria-current=${actual == 'consejo'} ? 'page' : null">
         <i class="bi bi-journal-text" aria-hidden="true"></i> Sesiones y acuerdos</a>
     </th:block>
+    <th:block sec:authorize="hasAuthority('PERMISO_CAT_V')">
+      <div class="list-group-item list-group-titulo">Configuración</div>
+      <a th:href="@{/catalogos}" class="list-group-item list-group-item-action"
+         th:classappend="${actual == 'catalogos'} ? 'active'" th:attr="aria-current=${actual == 'catalogos'} ? 'page' : null">
+        <i class="bi bi-list-ul" aria-hidden="true"></i> Catálogos</a>
+    </th:block>
     <th:block sec:authorize="hasAuthority('PERMISO_ACC_V')">
       <div class="list-group-item list-group-titulo">Administración</div>
       <a th:href="@{/usuarios}" class="list-group-item list-group-item-action"

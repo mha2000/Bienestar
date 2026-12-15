@@ -52,6 +52,9 @@ class ConfiguracionSeguridad {
                         // P-03: el Consejo exige VER en CSJ; cada acción se valida además en su método
                         .requestMatchers("/consejo", "/consejo/**")
                         .hasAuthority(Permiso.VER.autorizacion("CSJ"))
+                        // P-02: los catálogos exigen VER en CAT; cada acción se valida además en su método
+                        .requestMatchers("/catalogos", "/catalogos/**")
+                        .hasAuthority(Permiso.VER.autorizacion("CAT"))
                         .anyRequest().authenticated())
                 .formLogin(ingreso -> ingreso
                         .loginPage(RUTA_INGRESO)

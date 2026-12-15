@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragmentos :: cabeza(${catalogo.titulo})}"></head>
+<body>
+<header th:replace="~{fragmentos :: encabezado}"></header>
+<nav class="ruta px-4 py-2" aria-label="Ruta">Estás en » <a th:href="@{/}">Inicio</a> » <a th:href="@{/catalogos}">Catálogos</a> »
+  <span th:text="${catalogo.titulo}">Comunas</span></nav>
+
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-md-3 col-lg-2 border-end py-3">
+      <nav th:replace="~{fragmentos :: menu('catalogos')}"></nav>
+    </div>
+    <main class="col-md-9 col-lg-10 py-4 px-4"
+          th:with="base=${'/catalogos/' + catalogo.ruta}, padreElegido=${filtro.padre}, abueloElegido=${filtro.abuelo}">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h1 class="h3 mb-0" th:text="'Catálogos · ' + ${catalogo.titulo}">Catálogos · Comunas</h1>
+        <div class="d-flex gap-2">
+          <a sec:authorize="hasAuthority('PERMISO_CAT_C')" th:href="@{${base} + '/nuevo'}" class="btn btn-primary">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> <span th:text="${catalogo.nuevo}">Nueva comuna</span></a>
+          <div class="dropdown" sec:authorize="hasAuthority('PERMISO_CAT_E')">
+            <button class="btn btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown"
+                    aria-expanded="false"><i class="bi bi-download" aria-hidden="true"></i> Exportar</button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" th:href="@{${base} + '/exportar'(texto=${filtro.texto}, estado=${filtro.estado},
+                     padre=${padreElegido}, abuelo=${abueloElegido}, orden=${filtro.orden}, direccion=${filtro.direccion}, formato='xlsx')}">Excel</a></li>
+              <li><a class="dropdown-item" th:href="@{${base} + '/exportar'(texto=${filtro.texto}, estado=${filtro.estado},
+                     padre=${padreElegido}, abuelo=${abueloElegido}, orden=${filtro.orden}, direccion=${filtro.direccion}, formato='csv')}">CSV</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <form th:action="@{${base}}" method="get" class="row g-2 align-items-end mb-3" aria-label="Filtros">
+        <div class="col-sm-6 col-lg-3">
+          <label for="filtro-texto" class="form-label" th:text="${catalogo.conCodigo} ? 'Buscar por código o nombre' : 'Buscar por nombre'">Buscar</label>
+          <input type="text" id="filtro-texto" name="texto" class="form-control" maxlength="100" th:value="${filtro.texto}">
+        </div>
+        <div class="col-sm-6 col-lg-2" th:each="nivel : ${niveles}">
+          <label th:for="'filtro-' + ${nivel.parametro}" class="form-label" th:text="${nivel.etiqueta}">Región</label>
+          <select th:id="'filtro-' + ${nivel.parametro}" th:name="${nivel.parametro}" class="form-select">
+            <option value="">Todas</option>
+            <option th:each="o : ${nivel.opciones}" th:value="${o.valor}" th:text="${o.etiqueta}"
+                    th:selected="${nivel.elegido != null and #strings.equals(o.valor, nivel.elegido)}">Valparaíso</option>
+          </select>
+        </div>
+        <div class="col-sm-6 col-lg-2">
+          <label for="filtro-estado" class="form-label">Estado</label>
+          <select id="filtro-estado" name="estado" class="form-select">
+            <option value="activos" th:selected="${filtro.estado == 'activos'}">Activos</option>
+            <option value="inactivos" th:selected="${filtro.estado == 'inactivos'}">Inactivos</option>
+            <option value="todos" th:selected="${filtro.estado == 'todos'}">Todos</option>
+          </select>
+        </div>
+        <div class="col-lg-2">
+          <button type="submit" class="btn btn-primary w-100"><i class="bi bi-search" aria-hidden="true"></i> Buscar</button>
+        </div>
+      </form>
+
+      <table class="table table-striped align-middle">
+        <thead>
+          <tr>
+            <th scope="col" th:each="col, st : ${resultado.columnas}">
+              <th:block th:with="ordenable=${col == 'Código' or col == 'Nombre'},
+                                 clave=${col == 'Nombre'} ? 'nombre' : 'codigo'">
+                <a th:if="${ordenable}" th:text="${col}"
+                   th:attr="aria-sort=${filtro.orden == clave} ? (${filtro.direccion == 'asc'} ? 'ascending' : 'descending') : null"
+                   th:href="@{${base}(texto=${filtro.texto}, estado=${filtro.estado}, padre=${padreElegido}, abuelo=${abueloElegido},
+                              orden=${clave}, direccion=${filtro.orden == clave and filtro.direccion == 'asc'} ? 'desc' : 'asc')}">Código</a>
+                <span th:unless="${ordenable}" th:text="${col}">Columna</span>
+              </th:block>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="fila : ${resultado.filas}"
+              th:with="enlace=${#lists.contains(resultado.columnas, 'Código')} ? 'Código' : 'Nombre'">
+            <td th:each="valor, st : ${fila.valores}" th:with="columna=${resultado.columnas[st.index]}">
+              <a th:if="${columna == enlace}" th:href="@{${base} + '/' + ${fila.id}}"
+                 th:text="${valor != null} ? ${valor} : 'Ver'">13101</a>
+              <span th:if="${columna != enlace and !st.last}" th:text="${valor}">Santiago</span>
+              <span th:if="${st.last}" class="badge" th:text="${valor}"
+                    th:classappend="${fila.activo} ? 'text-bg-success' : 'text-bg-secondary'">Activo</span>
+            </td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(resultado.filas)}">
+            <td th:attr="colspan=${#lists.size(resultado.columnas)}">No hay valores que cumplan los filtros.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="d-flex justify-content-between align-items-center">
+        <span th:text="'Mostrando ' + ${resultado.desde()} + ' a ' + ${resultado.hasta()} + ' de ' + ${resultado.total}">Mostrando</span>
+        <nav aria-label="Páginas" th:if="${resultado.paginas() > 1}">
+          <ul class="pagination mb-0 flex-wrap">
+            <li class="page-item" th:each="n : ${#numbers.sequence(1, resultado.paginas())}"
+                th:classappend="${n == resultado.pagina} ? 'active'">
+              <a class="page-link" th:text="${n}" th:attr="aria-current=${n == resultado.pagina} ? 'page' : null"
+                 th:href="@{${base}(texto=${filtro.texto}, estado=${filtro.estado}, padre=${padreElegido}, abuelo=${abueloElegido},
+                            orden=${filtro.orden}, direccion=${filtro.direccion}, pagina=${n})}">1</a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </main>
+  </div>
+</div>
+
+<footer th:replace="~{fragmentos :: pie}"></footer>
+<th:block th:replace="~{fragmentos :: scripts}"></th:block>
+<th:block th:replace="~{fragmentos :: avisoSesion}"></th:block>
+</body>
+</html>

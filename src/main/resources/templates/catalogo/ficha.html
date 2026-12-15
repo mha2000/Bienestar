@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragmentos :: cabeza(${catalogo.titulo})}"></head>
+<body>
+<header th:replace="~{fragmentos :: encabezado}"></header>
+<nav class="ruta px-4 py-2" aria-label="Ruta">Estás en » <a th:href="@{/}">Inicio</a> » <a th:href="@{/catalogos}">Catálogos</a> »
+  <a th:href="@{/catalogos/{r}(r=${catalogo.ruta})}" th:text="${catalogo.titulo}">Unidades</a> »
+  <span th:text="${id == null} ? ${catalogo.nuevo} : ${nombreValor}">Valor</span></nav>
+
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-md-3 col-lg-2 border-end py-3">
+      <nav th:replace="~{fragmentos :: menu('catalogos')}"></nav>
+    </div>
+    <main class="col-md-9 col-lg-10 py-4 px-4"
+          th:with="base=${'/catalogos/' + catalogo.ruta},
+                   editable=${id == null} ? ${#authorization.expression('hasAuthority(''PERMISO_CAT_C'')')} : ${#authorization.expression('hasAuthority(''PERMISO_CAT_M'')')},
+                   e=${errores != null ? errores : {:}}">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <h1 class="h3" th:text="${id == null} ? ${catalogo.nuevo} : ${nombreValor}">Valor</h1>
+        <span th:if="${id != null}" class="badge fs-6" th:text="${activo} ? 'Activo' : 'Inactivo'"
+              th:classappend="${activo} ? 'text-bg-success' : 'text-bg-secondary'">Activo</span>
+      </div>
+
+      <div th:if="${mensaje}" class="alert alert-success alert-dismissible" role="status">
+        <i class="bi bi-check-circle" aria-hidden="true"></i> <span th:text="${mensaje}">Mensaje</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+      </div>
+      <div th:if="${error}" class="alert alert-danger" role="alert">
+        <i class="bi bi-exclamation-circle" aria-hidden="true"></i> <span th:text="${error}">Error</span>
+      </div>
+      <div th:if="${e.containsKey('general')}" class="alert alert-danger" role="alert">
+        <i class="bi bi-exclamation-circle" aria-hidden="true"></i> <span th:text="${e.get('general')}">Error</span>
+      </div>
+      <div th:unless="${editable}" class="alert alert-info" role="status">
+        <i class="bi bi-info-circle" aria-hidden="true"></i> Puede ver este valor, pero no modificarlo.
+      </div>
+
+      <form th:action="${id == null} ? @{${base}} : @{${base} + '/' + ${id}}" method="post">
+        <fieldset th:disabled="${!editable}">
+          <div class="row g-3">
+            <div class="col-md-6" th:each="campo : ${campos}"
+                 th:with="valor=${valores.get(campo.columna)}, conError=${e.containsKey(campo.columna)}">
+              <label th:for="${campo.columna}" class="form-label" th:text="${campo.etiqueta}">Nombre</label>
+              <input th:if="${campo.tipo == 'TEXTO'}" type="text" class="form-control" th:id="${campo.columna}"
+                     th:name="${campo.columna}" th:value="${valor}" th:attr="maxlength=${campo.largo},
+                     aria-describedby='error-' + ${campo.columna}" th:required="${campo.obligatorio}"
+                     th:classappend="${conError} ? 'is-invalid'">
+              <select th:unless="${campo.tipo == 'TEXTO'}" class="form-select" th:id="${campo.columna}"
+                      th:name="${campo.columna}" th:required="${campo.obligatorio}"
+                      th:attr="aria-describedby='error-' + ${campo.columna}" th:classappend="${conError} ? 'is-invalid'">
+                <option value="" th:text="${campo.obligatorio} ? 'Elija una opción' : 'Sin valor'">Elija</option>
+                <option th:each="o : ${campo.opciones}" th:value="${o.valor}" th:text="${o.etiqueta}"
+                        th:selected="${#strings.equals(o.valor, valor)}">Opción</option>
+              </select>
+              <div th:id="'error-' + ${campo.columna}" class="invalid-feedback" th:if="${conError}"
+                   th:text="${e.get(campo.columna)}">Error</div>
+            </div>
+          </div>
+        </fieldset>
+        <div class="d-flex justify-content-end gap-2 mt-3">
+          <a th:href="@{${base}}" class="btn btn-outline-secondary">Cerrar</a>
+          <button th:if="${editable}" type="submit" class="btn btn-primary"><i class="bi bi-check-lg" aria-hidden="true"></i> Guardar</button>
+        </div>
+      </form>
+
+      <div th:if="${id != null}" class="border-top mt-4 pt-3">
+        <h2 class="h5">Acciones</h2>
+        <form sec:authorize="hasAuthority('PERMISO_CAT_N')" th:if="${activo}" method="post"
+              th:action="@{${base} + '/' + ${id} + '/desactivar'}"
+              data-confirmar="El valor dejará de ofrecerse al registrar, pero se seguirá viendo en los registros que ya lo usan.">
+          <button type="submit" class="btn btn-outline-danger"><i class="bi bi-slash-circle" aria-hidden="true"></i> Desactivar</button>
+        </form>
+        <form sec:authorize="hasAuthority('PERMISO_CAT_M')" th:unless="${activo}" method="post"
+              th:action="@{${base} + '/' + ${id} + '/reactivar'}" data-confirmar="El valor se volverá a ofrecer al registrar.">
+          <button type="submit" class="btn btn-outline-primary"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Reactivar</button>
+        </form>
+      </div>
+    </main>
+  </div>
+</div>
+
+<footer th:replace="~{fragmentos :: pie}"></footer>
+<th:block th:replace="~{fragmentos :: scripts}"></th:block>
+<th:block th:replace="~{fragmentos :: confirmacion}"></th:block>
+<th:block th:replace="~{fragmentos :: avisoSesion}"></th:block>
+</body>
+</html>
