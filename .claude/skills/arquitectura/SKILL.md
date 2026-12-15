@@ -40,6 +40,10 @@ Diseña o revisa sin escribir código. Usa el stack de CLAUDE.md y no propongas 
 - Dependencias: spring-boot-starter-flyway y flyway-database-postgresql.
 - Auditoría de cambios desde el primer día: registrar quién cambió cada dato, cuándo y el valor anterior, incluidas las anulaciones y los procesos masivos.
 
+## Datos de referencia y normativa
+
+- Tablas paramétricas de fuente oficial (AFP, Isapres, territorio y otras), su semilla, vigencias y respaldo, y normativa que afecta al sistema: ver datos-de-referencia.md, en esta carpeta.
+
 ## Migración de datos
 
 - Si el sistema reemplaza planillas u otro sistema, prepara plan-migracion.md en esta carpeta con el formato de plantilla-migracion.md y espera aprobación.

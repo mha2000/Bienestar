@@ -45,9 +45,9 @@ Cada módulo expone solo su interfaz pública y no accede a las tablas de otro. 
 | auditoria | Registro de eventos de auditoría | ninguno | - |
 | comun | Utilidades compartidas: exportar tablas a CSV y Excel | ninguno | - |
 | consejo | Sesiones, actas y acuerdos del Consejo. Los módulos que citan acuerdos implementan EnlacesDeAcuerdo | documento, auditoria, comun | - |
-| catalogo | Catálogos, reglas y parámetros | consejo, auditoria | - |
+| catalogo | Catálogos, reglas y parámetros. Pantalla genérica para los catálogos simples (D-P6-4) | consejo, auditoria, comun | - |
 | persona | Datos de personas, direcciones y contactos | catalogo, auditoria | - |
-| acceso | Usuarios, perfiles y permisos | persona, catalogo, auditoria | - |
+| acceso | Usuarios, perfiles y permisos | persona, catalogo, auditoria, comun | - |
 | documento | Adjuntos, certificados y firma | auditoria | DocumentoFirmado |
 | afiliado | Afiliación, estados, cuentas y cargas | persona, catalogo, consejo, documento, auditoria | AfiliadoDesafiliado, CargaPorVencer |
 | pago | Nóminas, egresos y resultado bancario | afiliado, catalogo, auditoria | PagoConfirmado, PagoRechazado |
@@ -169,15 +169,15 @@ erDiagram
 
 | Tabla | Campos | Restricciones e índices |
 | --- | --- | --- |
-| catalogo.region | codigo varchar(3), nombre varchar(80) | UK codigo |
-| catalogo.provincia | region_id →region, codigo varchar(3), nombre varchar(80) | UK (region_id, codigo) |
-| catalogo.comuna | provincia_id →provincia, nombre varchar(80) | UK (provincia_id, nombre) |
-| catalogo.institucion | nombre varchar(120) | UK nombre |
-| catalogo.unidad | codigo varchar(10), institucion_id? →institucion, comuna_id? →comuna, nombre varchar(150), direccion? varchar(200), telefono? varchar(20) | UK codigo |
+| catalogo.region | codigo varchar(3), nombre varchar(80), activo boolean | UK codigo; UK nombre. Código CUT de dos dígitos (S-1 de P6A) |
+| catalogo.provincia | region_id →region, codigo varchar(3), nombre varchar(80), activo boolean | UK (region_id, codigo). Código CUT de tres dígitos |
+| catalogo.comuna | provincia_id →provincia, codigo varchar(5), nombre varchar(80), activo boolean | UK codigo (CUT, D-P6-6); UK (provincia_id, nombre) |
+| catalogo.institucion | nombre varchar(120), activo boolean | UK nombre |
+| catalogo.unidad | codigo varchar(10), institucion_id? →institucion, comuna_id? →comuna, nombre varchar(150), direccion? varchar(200), telefono? varchar(20), activo boolean | UK codigo |
 | catalogo.institucion_previsional | regimen varchar(3), nombre varchar(80), activo boolean | CHECK AFP o IPS; UK (regimen, nombre) |
 | catalogo.institucion_salud | sistema varchar(6), nombre varchar(80), activo boolean | CHECK FONASA o ISAPRE; UK nombre |
-| catalogo.parentesco | nombre varchar(40) | UK nombre |
-| catalogo.programa | codigo varchar(5), nombre? varchar(100) | UK codigo. Programa presupuestario o centro de costo |
+| catalogo.parentesco | nombre varchar(40), activo boolean | UK nombre |
+| catalogo.programa | codigo varchar(5), nombre? varchar(100), activo boolean | UK codigo. Programa presupuestario o centro de costo |
 | catalogo.nemonico | codigo varchar(12), nombre varchar(150) | UK lower(codigo) |
 | catalogo.beneficio | nemonico_id →nemonico, nombre varchar(200), tipo varchar(10), es_catastrofe boolean, carencia_meses smallint, activo boolean | CHECK tipo MEDICO o SUBSIDIO; carencia >= 0 |
 | catalogo.codigo_contable | codigo varchar(10), descripcion varchar(150) | UK codigo |

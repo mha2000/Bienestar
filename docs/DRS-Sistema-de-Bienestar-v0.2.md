@@ -22,6 +22,7 @@ Dec 10, 2026 · @Mauricio
 | 0.2 + cambios del 14-12-2026 | 14-12-2026 | Perfiles del MVP (sección 4): Supervisor pasa a Jefatura de Bienestar, Registro y validación a Beneficios y Contador a Finanzas; nuevo perfil Jefe de Finanzas; doble aprobación de pagos por la Jefatura de Bienestar y el Jefe de Finanzas (RN-054); objetivos de respaldo (RNF-015); los PDF del sistema se generan con la API PDF del Mineduc (INT-14). Aprobado por Mauricio el 14-12-2026. El .docx quedó al día con el .md el mismo día |
 | 0.2 + P4 del 14-12-2026 | 14-12-2026 | Permisos con aprobar, exportar y alcance en acceso.perfil\_permiso (D-P4-1); la Jefatura de Bienestar aprueba el ingreso de los usuarios (D-P4-2); las jefaturas exportan (D-P4-5); el RUT del usuario se guarda en acceso.usuario.run. Aprobado por Mauricio |
 | 0.2 + P5 del 14-12-2026 | 14-12-2026 | Consejo: sesión Ordinaria o Extraordinaria (D-P5-1); integrantes con nombre, representación y asistencia en consejo.sesion\_integrante (D-P5-2); materia del acuerdo en texto libre (D-P5-3); cambios auditados aun con el acta aprobada (D-P5-4); módulo compartido comun para exportar. Aprobado por Mauricio |
+| 0.2 + P6A del 15-12-2026 | 15-12-2026 | Catálogos simples: columna activo en todos (D-P6-3), CUT en región, provincia y comuna (D-P6-6), semilla de fuentes oficiales con copia en docs/fuentes (D-P6-2), pantalla genérica (D-P6-4), perfil Coordinación regional y región del usuario (D-P6-5, D-P4-3). Aprobado por Mauricio |
 
 **Marcas usadas.** \[SUPUESTO\]: se asume por falta de dato y se justifica. \[SUGERIDO\]: no está en los insumos y requiere validación. PA-nn: pregunta abierta de la sección 18.
 
@@ -1288,9 +1289,9 @@ Cada módulo expone solo su interfaz pública. Las dependencias de esta tabla no
 | auditoria | Registro de eventos de auditoría | ninguno | - |
 | comun | Utilidades compartidas: exportar tablas a CSV y Excel | ninguno | - |
 | consejo | Sesiones, actas y acuerdos del Consejo. Los módulos que citan acuerdos implementan EnlacesDeAcuerdo | documento, auditoria, comun | - |
-| catalogo | Catálogos, reglas y parámetros | consejo, auditoria | - |
+| catalogo | Catálogos, reglas y parámetros. Pantalla genérica para los catálogos simples (D-P6-4) | consejo, auditoria, comun | - |
 | persona | Datos de personas, direcciones y contactos | catalogo, auditoria | - |
-| acceso | Usuarios, perfiles y permisos | persona, catalogo, auditoria | - |
+| acceso | Usuarios, perfiles y permisos | persona, catalogo, auditoria, comun | - |
 | documento | Adjuntos, certificados y firma | auditoria | DocumentoFirmado |
 | afiliado | Afiliación, estados, cuentas y cargas | persona, catalogo, consejo, documento, auditoria | AfiliadoDesafiliado, CargaPorVencer |
 | pago | Nóminas, egresos y resultado bancario | afiliado, catalogo, auditoria | PagoConfirmado, PagoRechazado |
@@ -1426,15 +1427,15 @@ erDiagram
 
 | Tabla | Campos | Restricciones e índices |
 | --- | --- | --- |
-| catalogo.region | codigo varchar(3), nombre varchar(80) | UK codigo |
-| catalogo.provincia | region\_id →region, codigo varchar(3), nombre varchar(80) | UK (region\_id, codigo) |
-| catalogo.comuna | provincia\_id →provincia, nombre varchar(80) | UK (provincia\_id, nombre) |
-| catalogo.institucion | nombre varchar(120) | UK nombre |
-| catalogo.unidad | codigo varchar(10), institucion\_id? →institucion, comuna\_id? →comuna, nombre varchar(150), direccion? varchar(200), telefono? varchar(20) | UK codigo |
+| catalogo.region | codigo varchar(3), nombre varchar(80), activo boolean | UK codigo; UK nombre. Código CUT de dos dígitos (S-1 de P6A) |
+| catalogo.provincia | region\_id →region, codigo varchar(3), nombre varchar(80), activo boolean | UK (region\_id, codigo). Código CUT de tres dígitos |
+| catalogo.comuna | provincia\_id →provincia, codigo varchar(5), nombre varchar(80), activo boolean | UK codigo (CUT, D-P6-6); UK (provincia\_id, nombre) |
+| catalogo.institucion | nombre varchar(120), activo boolean | UK nombre |
+| catalogo.unidad | codigo varchar(10), institucion\_id? →institucion, comuna\_id? →comuna, nombre varchar(150), direccion? varchar(200), telefono? varchar(20), activo boolean | UK codigo |
 | catalogo.institucion\_previsional | regimen varchar(3), nombre varchar(80), activo boolean | CHECK AFP o IPS; UK (regimen, nombre) |
 | catalogo.institucion\_salud | sistema varchar(6), nombre varchar(80), activo boolean | CHECK FONASA o ISAPRE; UK nombre |
-| catalogo.parentesco | nombre varchar(40) | UK nombre |
-| catalogo.programa | codigo varchar(5), nombre? varchar(100) | UK codigo. Programa presupuestario o centro de costo |
+| catalogo.parentesco | nombre varchar(40), activo boolean | UK nombre |
+| catalogo.programa | codigo varchar(5), nombre? varchar(100), activo boolean | UK codigo. Programa presupuestario o centro de costo |
 | catalogo.nemonico | codigo varchar(12), nombre varchar(150) | UK lower(codigo) |
 | catalogo.beneficio | nemonico\_id →nemonico, nombre varchar(200), tipo varchar(10), es\_catastrofe boolean, carencia\_meses smallint, activo boolean | CHECK tipo MEDICO o SUBSIDIO; carencia >= 0 |
 | catalogo.codigo\_contable | codigo varchar(10), descripcion varchar(150) | UK codigo |
@@ -1514,7 +1515,7 @@ erDiagram
 | Motivo de baja | No pago de aporte, Renuncia, Desvinculación, Fallecimiento, Permiso sin goce de sueldo, Otro | R1 |
 | Forma de pago | Depósito, Cheque | R4 |
 | Instituciones | Las cinco de la sección 3.5 | R1 |
-| Perfiles | Administrador, Jefatura de Bienestar, Beneficios, Finanzas, Jefe de Finanzas | R7; PA-03 y PA-32; definidos el 14-12-2026 |
+| Perfiles | Administrador, Jefatura de Bienestar, Beneficios, Finanzas, Jefe de Finanzas, Coordinación regional (P6A, D-P6-5) | R7; PA-03 y PA-32; definidos el 14-12-2026 |
 | Territorio, AFP, Isapres, unidades, parentescos, beneficios | Se cargan desde la migración | R4, DBF |
 
 ### 10.9 Validaciones de datos

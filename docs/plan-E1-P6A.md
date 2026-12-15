@@ -2,6 +2,17 @@
 
 Estado: **aprobado por Mauricio el 14-12-2026, con D-P6-1 a D-P6-6 y S-1 a S-4** · Fecha: 14-12-2026 · Aprueba: Mauricio (etapa MVP)
 
+Avance (15-12-2026): P6A.1 a P6A.5 hechos y verificados con `mvn clean verify` (72 pruebas unitarias y 112 de integración en verde, regla de cobertura cumplida). Falta la prueba manual de la sección 1.
+
+Ajustes al implementar:
+
+- Semillas verificadas en las fuentes oficiales: AFP en la Superintendencia de Pensiones e Isapres abiertas en la Superintendencia de Salud (14-12-2026); territorio desde la planilla CUT de la SUBDERE (Decreto Exento N.º 1.115 de 2018), descargada el 15-12-2026. Copias y huellas en docs/fuentes/ (decisión del 15-12-2026).
+- Las Isapres cerradas de la fuente (Isalud, Cruz del Norte y Fundación) quedan para agregarlas por pantalla (S-3).
+- Con JdbcClient, las fechas van como OffsetDateTime: el driver de PostgreSQL no acepta Instant.
+- En la grilla, el enlace a la ficha y el orden van en «Código» y «Nombre»; en provincias y comunas la primera columna es el nivel superior.
+- Se integró main con E1-ERR (página de error común) antes de P6A.3.
+- Se copió a .claude/skills/arquitectura/datos-de-referencia.md el criterio integrado en skill_final (PR #6).
+
 Parte de docs/plan-E1.md (paso P6) y de la sección 6.3 del DRS (RF-CAT-001). También usa las tablas de catálogos de la sección 10.5, la sección 10.8 (semilla), la matriz de permisos 0.4 (P-02, PT-05) y D-P4-3 (región del usuario en P6).
 
 Respuestas del 14-12-2026, que se registran como decisiones al aprobar:
