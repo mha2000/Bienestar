@@ -2,6 +2,16 @@
 
 Estado: **aprobado por Mauricio el 15-12-2026, con S-1 a S-4** · Fecha: 15-12-2026 · Aprueba: Mauricio (etapa MVP)
 
+Avance (15-12-2026): ERR.1 a ERR.3 hechos y verificados con `mvn clean verify` (69 pruebas unitarias y 96 de integración en verde, regla de cobertura cumplida). Falta la prueba manual de la sección 1.
+
+Ajustes al implementar:
+
+- **S-2 ajustada:** con Tomcat real, un acta de más de 10 MB se rechaza al leer el token CSRF del formulario, antes de llegar al controlador. Por eso no vuelve a la ficha: muestra la página de error 413 («El archivo supera el máximo de 10 MB») y no guarda nada. La ficha avisa en el navegador antes de enviar un archivo mayor. Lo comprueba `ActaGrandeServidorIT`, que usa un servidor real.
+- `server.tomcat.max-swallow-size: 30MB`, para que Tomcat responda con la página en lugar de cortar la conexión ante un archivo grande.
+- `ActaGrandeServidorIT` levanta su propio contexto con Tomcat real (puerto aleatorio), porque MockMvc no aplica el límite de carga ni el despacho de error del contenedor. También verifica las páginas 404 y 403 del contenedor.
+- La página del ingress quedó en `despliegue/ingress/no-disponible.html`, autónoma (logo y estilos incluidos), y no en los recursos de la aplicación, que no la sirve.
+- El 403 sigue a cargo de Spring Security; el manejador común lo deja pasar para no convertirlo en 500.
+
 Mauricio aprobó la propuesta el 15-12-2026 en el chat, a partir de la revisión de errores 403, 404, 500, 502 y 503. Este plan la detalla. Es un paso aparte de P6A, porque toca el módulo web y todas las pantallas. El mismo criterio quedó como punto 9 en la rama `feature/lecciones-bienestar` de skill_final.
 
 ## 1. Objetivo y comprobación
@@ -63,7 +73,7 @@ Estás en » Error
 
 ### Página del ingress (502, 503 y 504)
 
-Archivo estático `src/main/resources/static/errores/no-disponible.html`, con el logo y los colores del sistema y sin dependencias externas. Dice «El sistema no está disponible en este momento. Intente en unos minutos». El ingress la servirá cuando no haya pods disponibles; su configuración se hace con los manifiestos (pendiente de CLAUDE.md).
+Archivo estático `despliegue/ingress/no-disponible.html`, con el logo y los colores del sistema y sin dependencias externas. Dice «El sistema no está disponible en este momento. Intente en unos minutos». El ingress la servirá cuando no haya pods disponibles; su configuración se hace con los manifiestos (pendiente de CLAUDE.md).
 
 ## 5. Base de datos
 
