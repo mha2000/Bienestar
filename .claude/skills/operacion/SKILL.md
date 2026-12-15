@@ -11,6 +11,7 @@ Lee CLAUDE.md. No inventes responsables, plazos ni contactos: pregunta.
 
 - Define canal de contacto, horario, responsable de cada nivel y a quién escalar.
 - Entrega una guía de problemas frecuentes y los tableros y alertas a revisar.
+- Pide al usuario el código de seguimiento que muestra la página de error; con él se encuentra en Loki el registro del error y la solicitud completa.
 
 ## Incidentes
 

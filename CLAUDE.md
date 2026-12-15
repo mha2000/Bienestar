@@ -6,10 +6,23 @@ Arquetipo para proyectos del Ministerio de Educación de Chile (Mineduc).
 
 ## Cómo usar este arquetipo
 
-1. Copia este repositorio para el proyecto nuevo.
+1. Crea el repositorio del proyecto con «Use this template» desde el arquetipo, en la organización del equipo y con la visibilidad que indica la skill revision (configuracion-github.md). Agrega el arquetipo como remoto para actualizarlo después (ver «Actualizar desde el arquetipo»).
 2. Revisa los valores por defecto y registra los cambios en «Decisiones del proyecto».
 3. Completa los requisitos (skill requisitos) y la matriz de permisos.
 4. Resuelve los pendientes antes de diseñar lo que dependa de ellos.
+
+## Actualizar desde el arquetipo
+
+El arquetipo mejora con lo que aprende cada proyecto. Para traer esas mejoras sin perder lo propio del proyecto:
+
+1. El proyecto tiene el arquetipo como remoto: `git remote add arquetipo <dirección del arquetipo>`. En este proyecto: https://github.com/mha2000/skill_final.git.
+2. Al empezar cada etapa, o cuando el arquetipo publique cambios, compara: `git fetch arquetipo` y `git diff HEAD arquetipo/main -- .claude/skills .github .gitignore .gitattributes`.
+3. Adopta los cambios en una rama y un pull request propios («Actualizar desde el arquetipo al <fecha>»). Nunca integres el arquetipo completo: solo los archivos genéricos.
+4. Lo propio del proyecto no se reemplaza; se revisa a mano:
+   - CLAUDE.md: copia las reglas nuevas, conservando las decisiones, pendientes, nombres y valores del proyecto.
+   - Archivos que solo existen en el proyecto: diseno-proyecto.md, requisitos-proyecto.md, la matriz de permisos completa y los planes en docs/.
+5. Si una regla nueva del arquetipo choca con una decisión del proyecto, prevalece la decisión registrada; si conviene cambiarla, se decide y se registra.
+6. Al revés: si el proyecto aprende algo útil para otros, propónlo al arquetipo con su propio pull request.
 
 ## Stack
 
@@ -22,7 +35,7 @@ Arquetipo para proyectos del Ministerio de Educación de Chile (Mineduc).
 | JUnit Jupiter | 6 |
 | Compilación | Maven |
 | Pantallas | Thymeleaf con Bootstrap |
-| Generación de PDF | API PDF del Mineduc (api-pdf), con plantillas HTML |
+| Generación de PDF | API PDF del Mineduc (api-pdf), con plantillas HTML (.claude/skills/arquitectura/api-pdf.md) |
 
 - Pruebas: Mockito, AssertJ, Testcontainers. Cobertura: JaCoCo.
 - Repositorio: Git en GitHub. CI/CD: Jenkins Freestyle.
@@ -58,6 +71,14 @@ Roles propuestos; confirma y anota el nombre en cada proyecto.
 | Migración de datos | Responsable del producto | Mauricio (etapa MVP) |
 | Producción | DevOps | <nombre> |
 
+Aprobación del código en GitHub:
+
+- GitHub no permite aprobar un pull request propio. Si Claude sube las ramas con la cuenta del responsable, ese responsable aparece como autor y no puede registrar la aprobación que exige «Código: otra persona del equipo».
+- Cada proyecto elige una de estas formas y la registra en «Decisiones del proyecto»:
+  1. Cuenta de servicio para Claude (recomendada): Claude sube las ramas y abre los pull requests con una cuenta propia, sin permiso para integrar en la rama principal; el responsable revisa y aprueba en GitHub.
+  2. Segundo revisor: otra persona del equipo aprueba cada pull request en GitHub.
+- Mientras no exista ninguna de las dos, cada pull request indica en su descripción quién lo revisó y cuándo, y la protección de la rama principal no puede exigir aprobaciones (ver la skill revision). Es la situación de este proyecto (ver «Pendientes»).
+
 ## Criterio de terminado por tarea
 
 - Cumple sus criterios de aceptación, con pruebas que citan el requisito.
@@ -75,6 +96,7 @@ Roles propuestos; confirma y anota el nombre en cada proyecto.
 - Claves de reCAPTCHA: las entrega el responsable del proyecto; la secreta va en Vault, nunca en el repositorio ni en un chat.
 - Si Google no responde: se permite el ingreso con usuario y contraseña, se mantiene el límite de intentos y se genera una alerta.
 - Mensaje de ingreso fallido: «No fue posible ingresar», sin revelar si el usuario existe.
+- Generación de PDF: API PDF del Mineduc. Desarrollo local y QA usan https://webdockerdesa.mineduc.cl/api-pdf; producción tiene su propia URL. La URL se configura por ambiente, nunca fija en el código. Definición y uso en .claude/skills/arquitectura/api-pdf.md.
 - Analítica de uso: Google Analytics. El ID de medición lo entrega el responsable del proyecto. Se miden pantallas visitadas, uso de las funciones principales, errores y dispositivos.
 
 ## Decisiones del proyecto
@@ -132,6 +154,9 @@ Roles propuestos; confirma y anota el nombre en cada proyecto.
 - 15-12-2026 · Plan E1-ERR aprobado (docs/plan-E1-ERR.md): página de error común con mensaje por estado (400, 403, 404, 405, 413, 500 y 503), sin detalle técnico; código de seguimiento de 8 caracteres en cada log y en la página de 500 y 503; apagado ordenado; página del ingress para 502, 503 y 504 en despliegue/ingress/ · Mauricio
 - 14-12-2026 · Los PDF del sistema (comprobantes, liquidación, comprobante de egreso y certificados) se generan con la API PDF del Mineduc, https://webdockerdesa.mineduc.cl/api-pdf/swagger-ui.html en desarrollo, accesible desde el PC de desarrollo local y usada también por QA; producción tiene su propia URL. La URL se configura por ambiente, nunca fija en el código. Se registra una plantilla HTML por sistema y nombre (POST /pdf) y se genera con POST /pdf/generar (JSON) o /pdf/obtener-pdf (el PDF) (INT-14) · Mauricio
 
+- 15-12-2026 · Actualización desde el arquetipo skill_final al 15-12-2026 (sus pull requests #6 a #8): skills genéricas, procedimiento «Actualizar desde el arquetipo», «Aprobación del código en GitHub» y plantilla de pull request; se conservan los archivos propios del proyecto · Mauricio
+- 15-12-2026 · Se agregan .github/CODEOWNERS, con @mha2000 como dueño de los archivos sensibles, y la regla docs/fuentes/*.pdf binary en .gitattributes · Mauricio
+
 ## Fuera de alcance
 
 - Respaldos y recuperación de la base de datos y de los documentos adjuntos. Los objetivos están definidos (respaldo diario, recuperación en 24 horas laborales, PA-17), pero sigue siendo el mayor riesgo abierto: necesita un responsable antes de producción.
@@ -163,4 +188,6 @@ Roles propuestos; confirma y anota el nombre en cada proyecto.
 - Configuración del ingress para entregar despliegue/ingress/no-disponible.html en 502, 503 y 504, con los manifiestos.
 - Qué cuenta como «interés» en RN-057: registros propios, de sus cargas o de parientes declarados.
 - Correo (INT-03): remitente oficial y servidor SMTP de QA y operaciones.
-- API PDF (INT-14): URL de producción (existe, falta entregarla), autenticación (la documentación no declara ninguna), sintaxis de las plantillas y de los parámetros, quién registra y versiona las plantillas, límites y tiempos de respuesta, y qué hacer si no responde.
+- Forma de aprobación del código en GitHub: cuenta de servicio para Claude o segundo revisor. Mientras tanto, Claude sube las ramas con la cuenta de Mauricio y cada pull request indica quién lo revisó y cuándo.
+- Repositorio en GitHub (skill revision, configuracion-github.md): hoy mha2000/Bienestar es público y está en una cuenta personal. Decidir si pasa a privado o interno, en una organización del equipo, o registrar la aprobación de que sea público; y aplicar la protección de main, el escaneo de secretos y la integración con merge commit.
+- API PDF (INT-14), detalle en .claude/skills/arquitectura/api-pdf.md: URL de producción (existe, falta entregarla), autenticación (la documentación no declara ninguna), sintaxis de las plantillas y de los parámetros, quién registra y versiona las plantillas, límites y tiempos de respuesta, y qué hacer si no responde.

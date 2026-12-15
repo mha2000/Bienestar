@@ -11,7 +11,7 @@ Revisa e informa. No integres ni apruebes cambios.
 
 1. Controles automáticos según CLAUDE.md. Comprueba que realmente bloquean y que su estado se ve en el pull request.
 2. /code-review y /security-review. Si no puedes ejecutarlos, pídelo.
-3. Otra persona revisa el pull request en GitHub y aprueba.
+3. Otra persona revisa el pull request en GitHub y aprueba. Si el autor del pull request en GitHub es el mismo responsable que debe aprobar (Claude usa su cuenta), la aprobación no puede quedar en GitHub: aplica lo que el proyecto decidió en «Aprobación del código en GitHub» de CLAUDE.md.
 
 ## Qué revisar
 
@@ -27,6 +27,6 @@ Revisa e informa. No integres ni apruebes cambios.
 - Las pruebas verifican comportamiento, no solo cobertura.
 - La reversa sigue siendo posible.
 
-Los cambios de autenticación o doble factor requieren revisión de seguridad. Recomienda proteger la rama principal.
+Los cambios de autenticación o doble factor requieren revisión de seguridad. Revisa que el repositorio cumpla configuracion-github.md, en esta carpeta.
 
 Ordena los hallazgos por gravedad, con archivo, problema y corrección. Indica qué no pudiste verificar.
