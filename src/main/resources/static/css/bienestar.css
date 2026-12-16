@@ -69,6 +69,54 @@ main {
   --bs-btn-active-border-color: var(--mineduc-azul);
 }
 
+/* Pestañas sin JavaScript: un botón de opción por pestaña muestra su sección (PT-07) */
+.pestanas {
+  display: flex;
+  flex-wrap: wrap;
+  position: relative;
+}
+
+.pestana-opcion {
+  position: absolute;
+  opacity: 0;
+}
+
+.pestana-titulo {
+  order: 0;
+  cursor: pointer;
+  padding: 0.5rem 1rem;
+  color: var(--mineduc-azul);
+  border: 1px solid transparent;
+  border-bottom-color: #dee2e6;
+  border-radius: 0.375rem 0.375rem 0 0;
+}
+
+.pestana-opcion:checked + .pestana-titulo {
+  color: #212529;
+  background: #fff;
+  border-color: #dee2e6 #dee2e6 #fff;
+}
+
+.pestana-opcion:focus-visible + .pestana-titulo {
+  outline: 2px solid var(--mineduc-azul-claro);
+  outline-offset: 1px;
+}
+
+.pestana-panel {
+  display: none;
+  order: 1;
+  width: 100%;
+  min-width: 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid #dee2e6;
+}
+
+#pestana-personal:checked ~ .pestana-panel[data-pestana="personal"],
+#pestana-laboral:checked ~ .pestana-panel[data-pestana="laboral"],
+#pestana-prevision:checked ~ .pestana-panel[data-pestana="prevision"] {
+  display: block;
+}
+
 .pie {
   background: var(--mineduc-azul);
   color: #fff;

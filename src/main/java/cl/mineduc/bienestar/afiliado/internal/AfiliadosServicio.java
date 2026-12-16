@@ -6,6 +6,7 @@ import cl.mineduc.bienestar.auditoria.UsuarioActual;
 import cl.mineduc.bienestar.catalogo.Catalogos;
 import cl.mineduc.bienestar.comun.Alcance;
 import cl.mineduc.bienestar.comun.AlcanceActual;
+import cl.mineduc.bienestar.persona.Antecedentes;
 import cl.mineduc.bienestar.persona.DatosPersona;
 import cl.mineduc.bienestar.persona.Persona;
 import cl.mineduc.bienestar.persona.Personas;
@@ -79,6 +80,21 @@ class AfiliadosServicio {
         Optional<Persona> persona = personas.buscarPorRut(rut);
         persona.ifPresent(p -> exigirSinAfiliacionVigente(p.id()));
         return persona;
+    }
+
+    /**
+     * Los datos con que parte la ficha al registrar a la persona de ese RUT: los suyos si ya está en el sistema, para
+     * no borrar sus direcciones ni sus contactos, o vacíos.
+     *
+     * @throws AccessDeniedException     si el usuario no puede registrar afiliados existentes
+     * @throws AfiliadoInvalidoException si la persona ya es afiliada vigente
+     */
+    @Transactional(readOnly = true)
+    public DatosFicha datosParaRegistrar(Rut rut) {
+        return personaParaRegistrar(rut)
+                .map(p -> new DatosFicha(p.datos().nombres(), p.datos().apellidoPaterno(), p.datos().apellidoMaterno(),
+                        p.datos().correoInstitucional(), personas.antecedentes(p.id()), null))
+                .orElseGet(() -> new DatosFicha(null, null, null, null, Antecedentes.sinDatos(), null));
     }
 
     /**
