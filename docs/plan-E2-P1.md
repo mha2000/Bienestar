@@ -1,6 +1,13 @@
 # Plan del paso E2-P1 · Ficha y búsqueda de afiliados
 
-Estado: **propuesto, pendiente de aprobación** · Fecha: 16-12-2026 · Aprueba: Mauricio (etapa MVP)
+Estado: **aprobado por Mauricio el 16-12-2026, con D-E2-P1-1, D-E2-P1-2 y S-1 a S-6** · Fecha: 16-12-2026 · Aprueba: Mauricio (etapa MVP)
+
+Avance (16-12-2026): P1.1 hecho y verificado con `mvn clean verify` (75 pruebas unitarias y 152 de integración en verde, regla de cobertura cumplida).
+
+Ajustes al implementar:
+
+- P1.1: el alcance se guarda por perfil, no sumado. `AlcanceActual.de("AFI", "CX")` exige que un mismo perfil tenga crear y aprobar. Con la suma simple, un usuario Beneficios (crea) que además fuera Jefe de Finanzas (aprueba cuentas) podría hacer el alta reservada a la Jefatura (D-E2-P1-1). El alta de P1.4 se valida con esta llamada, no solo con `@PreAuthorize`.
+- P1.1: las sesiones abiertas antes del cambio no tienen alcance guardado y se tratan como «ninguno» hasta el próximo ingreso.
 
 Parte de docs/plan-E2.md (paso E2-P1). Usa RF-AFI-002 y RF-AFI-005, las secciones 10.4, 10.6 y 10.9 del DRS, la matriz de permisos 0.4 (P-04, C-02) y D-E2-3 (región del afiliado).
 

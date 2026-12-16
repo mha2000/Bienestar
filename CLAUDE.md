@@ -165,6 +165,9 @@ Aprobación del código en GitHub:
 - 16-12-2026 · D-E2-3: la región de un afiliado es la de la comuna de su unidad; sin unidad o sin comuna, no lo ve ninguna Coordinación regional · Mauricio
 - 16-12-2026 · D-E2-4: el banco de la cuenta bancaria sale de un catálogo sembrado desde la lista oficial de la CMF, con copia y huella en docs/fuentes · Mauricio
 - 16-12-2026 · Plan de E2 aprobado con S-1 a S-5 (docs/plan-E2.md): plan y pull request por paso en ramas `feature/E2-Pn-nombre`; sin habilitación manual excepcional en E2; solo la renuncia exige acuerdo del Consejo; aviso de vencimiento en una sola réplica; importación desde CSV en UTF-8 · Mauricio
+- 16-12-2026 · D-E2-P1-1: a quien ya está afiliado hoy lo registra solo la Jefatura de Bienestar, con su fecha de afiliación; los afiliados nuevos entran por la solicitud de incorporación (E2-P2) · Mauricio
+- 16-12-2026 · D-E2-P1-2: la Coordinación regional ve la ficha completa de los afiliados de su región, en solo lectura · Mauricio
+- 16-12-2026 · Plan de E2-P1 aprobado con S-1 a S-6 (docs/plan-E2-P1.md): campos obligatorios, con calidad jurídica opcional para jubilados; RUT no editable; una dirección particular, una laboral y varios contactos; exportación sin datos particulares, AFP ni Isapre; sin pestaña Historial en P1; título y SERBIMA ocultos hasta PA-07 · Mauricio
 
 ## Fuera de alcance
 
