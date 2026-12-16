@@ -12,6 +12,21 @@ public interface Personas {
     /** @throws PersonaYaRegistradaException si el RUT ya pertenece a otra persona */
     Persona registrar(DatosPersona datos);
 
-    /** Actualiza nombres, apellidos y correo; el RUT no cambia. */
+    /** Actualiza nombres, apellidos y correo institucional; el RUT y los antecedentes no cambian. */
     Persona actualizar(long personaId, DatosPersona datos);
+
+    /**
+     * Nacimiento, sexo, correo personal, direcciones y contactos de la persona (RF-AFI-002).
+     *
+     * @throws java.util.NoSuchElementException si la persona no existe
+     */
+    Antecedentes antecedentes(long personaId);
+
+    /**
+     * Reemplaza los antecedentes de la persona, con auditoría. Sin cambios, no hace nada.
+     *
+     * @throws AntecedenteInvalidoException     si algún dato no es válido
+     * @throws java.util.NoSuchElementException si la persona no existe
+     */
+    void guardarAntecedentes(long personaId, Antecedentes antecedentes);
 }

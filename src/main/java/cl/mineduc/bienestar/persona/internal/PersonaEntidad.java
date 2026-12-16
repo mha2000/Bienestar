@@ -69,6 +69,28 @@ class PersonaEntidad {
         actualizadoPor = usuario;
     }
 
+    /** Antecedentes que se guardan en esta fila; direcciones y contactos están en sus tablas. */
+    void actualizarAntecedentes(LocalDate nacimiento, String nuevoSexo, String nuevoCorreoPersonal, Instant ahora,
+            Long usuario) {
+        fechaNacimiento = nacimiento;
+        sexo = nuevoSexo;
+        correoPersonal = nuevoCorreoPersonal;
+        actualizadoEn = ahora;
+        actualizadoPor = usuario;
+    }
+
+    LocalDate getFechaNacimiento() {
+        return fechaNacimiento;
+    }
+
+    String getSexo() {
+        return sexo;
+    }
+
+    String getCorreoPersonal() {
+        return correoPersonal;
+    }
+
     private void aplicar(DatosPersona datos) {
         nombres = datos.nombres();
         apellidoPaterno = datos.apellidoPaterno();

@@ -2,12 +2,15 @@
 
 Estado: **aprobado por Mauricio el 16-12-2026, con D-E2-P1-1, D-E2-P1-2 y S-1 a S-6** · Fecha: 16-12-2026 · Aprueba: Mauricio (etapa MVP)
 
-Avance (16-12-2026): P1.1 hecho y verificado con `mvn clean verify` (75 pruebas unitarias y 152 de integración en verde, regla de cobertura cumplida).
+Avance (16-12-2026): P1.1 y P1.2 hechos y verificados con `mvn clean verify` (al cerrar P1.2: 75 pruebas unitarias y 162 de integración en verde, regla de cobertura cumplida).
 
 Ajustes al implementar:
 
 - P1.1: el alcance se guarda por perfil, no sumado. `AlcanceActual.de("AFI", "CX")` exige que un mismo perfil tenga crear y aprobar. Con la suma simple, un usuario Beneficios (crea) que además fuera Jefe de Finanzas (aprueba cuentas) podría hacer el alta reservada a la Jefatura (D-E2-P1-1). El alta de P1.4 se valida con esta llamada, no solo con `@PreAuthorize`.
 - P1.1: las sesiones abiertas antes del cambio no tienen alcance guardado y se tratan como «ninguno» hasta el próximo ingreso.
+- P1.2: los antecedentes se leen y se guardan completos con `Personas.antecedentes` y `Personas.guardarAntecedentes`, aparte de `actualizar`, así guardar un usuario no puede borrarlos. Las pruebas nuevas están en `AntecedentesIT`.
+- P1.2: hasta 20 contactos por persona. Al cambiar la lista, los contactos anteriores quedan con borrado lógico y se insertan los nuevos.
+- P1.2: el nacimiento se acepta desde el 01-01-1900 y hasta hoy (sección 10.9).
 
 Parte de docs/plan-E2.md (paso E2-P1). Usa RF-AFI-002 y RF-AFI-005, las secciones 10.4, 10.6 y 10.9 del DRS, la matriz de permisos 0.4 (P-04, C-02) y D-E2-3 (región del afiliado).
 

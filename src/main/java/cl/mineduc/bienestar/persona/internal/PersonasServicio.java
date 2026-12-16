@@ -3,6 +3,7 @@ package cl.mineduc.bienestar.persona.internal;
 import cl.mineduc.bienestar.auditoria.Auditoria;
 import cl.mineduc.bienestar.auditoria.NuevoEvento;
 import cl.mineduc.bienestar.auditoria.UsuarioActual;
+import cl.mineduc.bienestar.persona.Antecedentes;
 import cl.mineduc.bienestar.persona.DatosPersona;
 import cl.mineduc.bienestar.persona.Persona;
 import cl.mineduc.bienestar.persona.PersonaYaRegistradaException;
@@ -26,8 +27,11 @@ class PersonasServicio implements Personas {
     private final PersonaRepositorio repositorio;
     private final Auditoria auditoria;
     private final ObjectProvider<UsuarioActual> usuarioActual;
+    private final AntecedentesServicio antecedentes;
 
-    PersonasServicio(PersonaRepositorio repositorio, Auditoria auditoria, ObjectProvider<UsuarioActual> usuarioActual) {
+    PersonasServicio(PersonaRepositorio repositorio, Auditoria auditoria, ObjectProvider<UsuarioActual> usuarioActual,
+            AntecedentesServicio antecedentes) {
+        this.antecedentes = antecedentes;
         this.repositorio = repositorio;
         this.auditoria = auditoria;
         this.usuarioActual = usuarioActual;
@@ -72,6 +76,18 @@ class PersonasServicio implements Personas {
             auditoria.registrar(new NuevoEvento(MODULO, ENTIDAD, personaId, "MODIFICAR", antes, despues));
         }
         return persona.aPersona();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Antecedentes antecedentes(long personaId) {
+        return antecedentes.leer(personaId);
+    }
+
+    @Override
+    @Transactional
+    public void guardarAntecedentes(long personaId, Antecedentes datos) {
+        antecedentes.guardar(personaId, datos);
     }
 
     private Long usuario() {
