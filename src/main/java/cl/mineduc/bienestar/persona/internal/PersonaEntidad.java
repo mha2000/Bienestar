@@ -39,6 +39,7 @@ class PersonaEntidad {
 
     private String correoPersonal;
     private String correoInstitucional;
+    private String primerCorreo;
     private Instant creadoEn;
     private Long creadoPor;
     private Instant actualizadoEn;
@@ -77,6 +78,18 @@ class PersonaEntidad {
         correoPersonal = nuevoCorreoPersonal;
         actualizadoEn = ahora;
         actualizadoPor = usuario;
+        recordarPrimerCorreo();
+    }
+
+    /** D-E2-P1-4: se fija con el primer correo que tenga la persona y no vuelve a cambiar. */
+    private void recordarPrimerCorreo() {
+        if (primerCorreo == null) {
+            primerCorreo = correoInstitucional != null ? correoInstitucional : correoPersonal;
+        }
+    }
+
+    String getPrimerCorreo() {
+        return primerCorreo;
     }
 
     LocalDate getFechaNacimiento() {
@@ -96,6 +109,7 @@ class PersonaEntidad {
         apellidoPaterno = datos.apellidoPaterno();
         apellidoMaterno = datos.apellidoMaterno();
         correoInstitucional = datos.correoInstitucional();
+        recordarPrimerCorreo();
     }
 
     Long getId() {

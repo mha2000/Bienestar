@@ -18,9 +18,12 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -48,6 +51,18 @@ class AfiliadosServicio {
     static final String YA_VIGENTE = "Esta persona ya es afiliada vigente";
     static final String FICHA_CAMBIADA = "Otra persona modificó esta ficha. Vuelva a abrirla antes de guardar";
     static final int LARGO_MOTIVO = 300;
+
+    /** Nombre con que se informa cada dato de la afiliación en el aviso de cambio. */
+    private static final Map<String, String> NOMBRES_DE_DATOS = Map.ofEntries(
+            Map.entry("estadoCivil", "estado civil"), Map.entry("situacionLaboral", "situación laboral"),
+            Map.entry("calidadJuridica", "calidad jurídica"), Map.entry("institucionId", "institución"),
+            Map.entry("unidadId", "unidad"), Map.entry("programaId", "programa"), Map.entry("escalafon", "escalafón"),
+            Map.entry("grado", "grado"), Map.entry("asignacionProfesional", "asignación profesional"),
+            Map.entry("rolMineduc", "rol"), Map.entry("subRol", "subrol"), Map.entry("destacadoEn", "destacado en"),
+            Map.entry("fechaIngresoInstitucion", "fecha de ingreso a la institución"),
+            Map.entry("fechaAfiliacion", "fecha de afiliación"), Map.entry("fechaContinuidad", "fecha de continuidad"),
+            Map.entry("afiliadoAntesDeJubilar", "afiliación anterior a la jubilación"),
+            Map.entry("institucionPrevisionalId", "AFP o IPS"), Map.entry("institucionSaludId", "Fonasa o Isapre"));
 
     private final JdbcClient jdbc;
     private final Personas personas;
@@ -172,10 +187,20 @@ class AfiliadosServicio {
         if (actualizar(id, version, region, datos.afiliacion()) == 0) {
             throw new AfiliadoInvalidoException("general", FICHA_CAMBIADA);
         }
-        personas.actualizar(actual.personaId(), identificacion(actual.rut(), datos));
-        personas.guardarAntecedentes(actual.personaId(), datos.antecedentes());
         Map<String, Object> antes = valores(actual.regionId(), actual.datos().afiliacion());
         Map<String, Object> despues = valores(region, datos.afiliacion());
+        Set<String> cambiados = new LinkedHashSet<>();
+        NOMBRES_DE_DATOS.forEach((dato, nombre) -> {
+            if (!Objects.equals(antes.get(dato), despues.get(dato))) {
+                cambiados.add(nombre);
+            }
+        });
+        if (!cambiados.isEmpty()) {
+            // D-E2-P1-4: lo que guarda este módulo también se avisa a la persona; lo de persona lo avisa persona
+            personas.avisarCambio(actual.personaId(), cambiados);
+        }
+        personas.actualizar(actual.personaId(), identificacion(actual.rut(), datos));
+        personas.guardarAntecedentes(actual.personaId(), datos.antecedentes());
         if (!antes.equals(despues)) {
             auditoria.registrar(new NuevoEvento(MODULO, ENTIDAD, id, "MODIFICAR", antes, despues));
         }

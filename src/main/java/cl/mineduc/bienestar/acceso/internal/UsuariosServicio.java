@@ -116,7 +116,7 @@ class UsuariosServicio {
             throw new UsuarioInvalidoException("rut", "El usuario ya está registrado");
         }
         Persona persona = personas.buscarPorRut(rut)
-                .map(existente -> personas.actualizar(existente.id(), datos))
+                .map(existente -> personas.actualizar(existente.id(), paraPersona(existente, datos)))
                 .orElseGet(() -> personas.registrar(datos));
 
         String clave = GeneradorClave.nueva();
@@ -124,6 +124,7 @@ class UsuariosServicio {
                 persona.id(), codificador.encode(clave), ahora(), actual());
         asignados.forEach(usuario::agregarPerfil);
         usuario.asignarRegion(region);
+        usuario.asignarCorreoAcceso(datos.correoInstitucional());
         usuarios.saveAndFlush(usuario);
         auditoria.registrar(NuevoEvento.creacion(MODULO, ENTIDAD, usuario.getId(), valores(usuario)));
         correo.enviar(datos.correoInstitucional(), datos.nombreCompleto(), login, clave);
@@ -146,14 +147,19 @@ class UsuariosServicio {
         if (dejaDeSerAdministrador && usuario.estaHabilitado() && !usuarios.existeOtroAdministradorActivo(id)) {
             throw new UsuarioInvalidoException("perfiles", ULTIMO_ADMINISTRADOR);
         }
-        Persona persona = usuario.getPersonaId() != null
-                ? personas.actualizar(usuario.getPersonaId(), datos)
-                : personas.buscarPorRut(rut).map(existente -> personas.actualizar(existente.id(), datos))
-                        .orElseGet(() -> personas.registrar(datos));
+        Optional<Persona> existente = usuario.getPersonaId() != null ? personas.buscar(usuario.getPersonaId())
+                : personas.buscarPorRut(rut);
+        String correoAnterior = usuario.getCorreoAcceso();
+        if (correoAnterior != null && !correoAnterior.equals(datos.correoInstitucional())) {
+            existente.ifPresent(p -> personas.avisarCambio(p.id(), Set.of("correo para recibir la contraseña")));
+        }
+        Persona persona = existente.map(p -> personas.actualizar(p.id(), paraPersona(p, datos)))
+                .orElseGet(() -> personas.registrar(datos));
 
         Map<String, Object> antes = valores(usuario);
         usuario.actualizarDatos(datos.nombreCompleto(), rut.valor(), cargo, persona.id(), asignados, ahora(), actual());
         usuario.asignarRegion(region);
+        usuario.asignarCorreoAcceso(datos.correoInstitucional());
         usuarios.saveAndFlush(usuario);
         Map<String, Object> despues = valores(usuario);
         if (!antes.equals(despues)) {
@@ -188,11 +194,11 @@ class UsuariosServicio {
     @Transactional
     public void nuevaClaveTemporal(long id) {
         UsuarioEntidad usuario = buscar(id);
-        String destinatario = personaDe(usuario).map(p -> p.datos().correoInstitucional())
-                .orElseThrow(() -> new UsuarioInvalidoException(null,
-                        "El usuario no tiene correo institucional; complete su ficha"));
+        // D-E2-P1-3: nunca el correo de la persona, que se puede editar sin permisos sobre usuarios
+        String destinatario = usuario.getCorreoAcceso();
         if (destinatario == null) {
-            throw new UsuarioInvalidoException(null, "El usuario no tiene correo institucional; complete su ficha");
+            throw new UsuarioInvalidoException(null,
+                    "El usuario no tiene correo para recibir la contraseña; complete su ficha");
         }
         String clave = GeneradorClave.nueva();
         usuario.asignarClaveTemporal(codificador.encode(clave), ahora(), actual());
@@ -243,6 +249,16 @@ class UsuariosServicio {
         }
     }
 
+    /**
+     * Lo que Usuarios escribe en la persona: nombres y apellidos. El correo del formulario es el de acceso; solo pasa a
+     * ser el institucional de la persona si esta no tenía ninguno (D-E2-P1-3).
+     */
+    private static DatosPersona paraPersona(Persona existente, DatosPersona datos) {
+        String institucional = existente.datos().correoInstitucional();
+        return new DatosPersona(datos.rut(), datos.nombres(), datos.apellidoPaterno(), datos.apellidoMaterno(),
+                institucional != null ? institucional : datos.correoInstitucional());
+    }
+
     private static DatosPersona datosPersona(Rut rut, FormularioUsuario formulario) {
         DatosPersona datos;
         try {
@@ -252,7 +268,8 @@ class UsuariosServicio {
             throw new UsuarioInvalidoException(campoDe(e.getMessage()), e.getMessage());
         }
         if (datos.correoInstitucional() == null) {
-            throw new UsuarioInvalidoException("correoInstitucional", "Debe ingresar el correo institucional");
+            throw new UsuarioInvalidoException("correoInstitucional",
+                    "Debe ingresar el correo para recibir la contraseña");
         }
         return datos;
     }
@@ -330,6 +347,7 @@ class UsuariosServicio {
         valores.put("cargo", usuario.getCargo());
         valores.put("perfiles", new ArrayList<>(usuario.nombresDePerfiles()));
         valores.put("regionId", usuario.getRegionId());
+        valores.put("correoAcceso", usuario.getCorreoAcceso());
         return valores;
     }
 

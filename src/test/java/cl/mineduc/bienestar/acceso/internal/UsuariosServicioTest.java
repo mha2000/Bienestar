@@ -83,11 +83,11 @@ class UsuariosServicioTest {
     }
 
     @Test
-    @DisplayName("Sin correo institucional no se puede enviar una nueva contraseña temporal")
+    @DisplayName("D-E2-P1-3: sin correo de acceso no se envía una contraseña temporal, aunque la persona tenga correo")
     void nuevaTemporalSinCorreo() {
         when(personas.buscar(5L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> servicio.nuevaClaveTemporal(10L))
-                .hasMessage("El usuario no tiene correo institucional; complete su ficha");
+                .hasMessage("El usuario no tiene correo para recibir la contraseña; complete su ficha");
     }
 }

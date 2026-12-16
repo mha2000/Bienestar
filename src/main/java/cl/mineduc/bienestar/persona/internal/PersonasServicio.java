@@ -12,9 +12,13 @@ import cl.mineduc.bienestar.persona.Personas;
 import cl.mineduc.bienestar.persona.Rut;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -31,9 +35,15 @@ class PersonasServicio implements Personas {
     private final ObjectProvider<UsuarioActual> usuarioActual;
     private final AntecedentesServicio antecedentes;
     private final ApplicationEventPublisher eventos;
+    private final AvisosDeCambio avisos;
+
+    /** Nombre con que se informa cada dato en el aviso de cambio. */
+    private static final Map<String, String> NOMBRES_DE_DATOS = Map.of("nombres", "nombres", "apellidoPaterno",
+            "apellido paterno", "apellidoMaterno", "apellido materno", "correoInstitucional", "correo institucional");
 
     PersonasServicio(PersonaRepositorio repositorio, Auditoria auditoria, ObjectProvider<UsuarioActual> usuarioActual,
-            AntecedentesServicio antecedentes, ApplicationEventPublisher eventos) {
+            AntecedentesServicio antecedentes, ApplicationEventPublisher eventos, AvisosDeCambio avisos) {
+        this.avisos = avisos;
         this.antecedentes = antecedentes;
         this.eventos = eventos;
         this.repositorio = repositorio;
@@ -61,6 +71,7 @@ class PersonasServicio implements Personas {
         }
         PersonaEntidad persona = repositorio.saveAndFlush(PersonaEntidad.nueva(datos, ahora(), usuario()));
         auditoria.registrar(NuevoEvento.creacion(MODULO, ENTIDAD, persona.getId(), persona.valores()));
+        avisos.creada(persona.getId());
         return persona.aPersona();
     }
 
@@ -73,12 +84,20 @@ class PersonasServicio implements Personas {
             throw new IllegalArgumentException("El RUT de una persona no cambia");
         }
         Map<String, Object> antes = persona.valores();
+        avisos.antesDeCambiar(personaId, persona.getPrimerCorreo(), persona.aPersona().datos().nombreCompleto());
         persona.actualizar(datos, ahora(), usuario());
         repositorio.saveAndFlush(persona);
         Map<String, Object> despues = persona.valores();
         if (!antes.equals(despues)) {
             auditoria.registrar(new NuevoEvento(MODULO, ENTIDAD, personaId, "MODIFICAR", antes, despues));
             eventos.publishEvent(new PersonaModificada(persona.aPersona()));
+            List<String> cambiados = new ArrayList<>();
+            despues.forEach((dato, valor) -> {
+                if (NOMBRES_DE_DATOS.containsKey(dato) && !Objects.equals(antes.get(dato), valor)) {
+                    cambiados.add(NOMBRES_DE_DATOS.get(dato));
+                }
+            });
+            avisos.cambiaron(personaId, cambiados);
         }
         return persona.aPersona();
     }
@@ -93,6 +112,15 @@ class PersonasServicio implements Personas {
     @Transactional
     public void guardarAntecedentes(long personaId, Antecedentes datos) {
         antecedentes.guardar(personaId, datos);
+    }
+
+    @Override
+    @Transactional
+    public void avisarCambio(long personaId, Set<String> datos) {
+        PersonaEntidad persona = repositorio.findById(personaId)
+                .orElseThrow(() -> new NoSuchElementException("No existe la persona " + personaId));
+        avisos.antesDeCambiar(personaId, persona.getPrimerCorreo(), persona.aPersona().datos().nombreCompleto());
+        avisos.cambiaron(personaId, datos);
     }
 
     private Long usuario() {

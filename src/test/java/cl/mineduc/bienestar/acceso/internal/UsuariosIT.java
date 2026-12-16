@@ -217,7 +217,7 @@ class UsuariosIT {
         assertThat(html(post("/usuarios").cookie(administrador).with(csrf())
                 .param("rut", RutsDePrueba.nuevo().valor()).param("nombres", "Sin correo").param("login", loginNuevo())
                 .param("perfiles", String.valueOf(perfil("Beneficios")))))
-                .contains("Debe ingresar el correo institucional");
+                .contains("Debe ingresar el correo para recibir la contraseña");
         String sinPerfiles = html(post("/usuarios").cookie(administrador).with(csrf())
                 .param("rut", RutsDePrueba.nuevo().valor()).param("nombres", "Escrito")
                 .param("correoInstitucional", "x@ejemplo.cl").param("login", loginNuevo()));

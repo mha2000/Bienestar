@@ -29,4 +29,13 @@ public interface Personas {
      * @throws java.util.NoSuchElementException si la persona no existe
      */
     void guardarAntecedentes(long personaId, Antecedentes antecedentes);
+
+    /**
+     * Avisa a la persona, en su primer correo registrado, que cambiaron datos suyos que guarda otro módulo (D-E2-P1-4).
+     * Los cambios que hace {@code Personas} ya se avisan solos. Se llama dentro de la transacción del cambio: todo lo
+     * que cambie en ella sale en un solo correo, y nada sale si se revierte.
+     *
+     * @param datos nombres de los datos que cambian, sin sus valores; por ejemplo «estado civil»
+     */
+    void avisarCambio(long personaId, java.util.Set<String> datos);
 }

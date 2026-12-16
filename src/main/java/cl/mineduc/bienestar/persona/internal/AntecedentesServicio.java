@@ -48,9 +48,11 @@ class AntecedentesServicio {
     private final Catalogos catalogos;
     private final Auditoria auditoria;
     private final ObjectProvider<UsuarioActual> usuarioActual;
+    private final AvisosDeCambio avisos;
 
     AntecedentesServicio(PersonaRepositorio personas, JdbcClient jdbc, Catalogos catalogos, Auditoria auditoria,
-            ObjectProvider<UsuarioActual> usuarioActual) {
+            ObjectProvider<UsuarioActual> usuarioActual, AvisosDeCambio avisos) {
+        this.avisos = avisos;
         this.personas = personas;
         this.jdbc = jdbc;
         this.catalogos = catalogos;
@@ -81,6 +83,8 @@ class AntecedentesServicio {
         OffsetDateTime ahora = OffsetDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.MICROS);
         Long usuario = usuario();
         PersonaEntidad persona = persona(personaId);
+        avisos.antesDeCambiar(personaId, persona.getPrimerCorreo(), persona.aPersona().datos().nombreCompleto());
+        avisos.cambiaron(personaId, cambiados(actual, nuevo));
         persona.actualizarAntecedentes(nuevo.fechaNacimiento(), nuevo.sexo(), nuevo.correoPersonal(),
                 ahora.toInstant(), usuario);
         personas.saveAndFlush(persona);
@@ -91,6 +95,24 @@ class AntecedentesServicio {
         }
         auditoria.registrar(new NuevoEvento("persona", "persona", personaId, "MODIFICAR", valores(actual),
                 valores(nuevo)));
+    }
+
+    /** Nombres de los antecedentes que cambian, para el aviso a la persona (D-E2-P1-4). */
+    private static List<String> cambiados(Antecedentes antes, Antecedentes despues) {
+        List<String> datos = new ArrayList<>();
+        anotar(datos, "fecha de nacimiento", antes.fechaNacimiento(), despues.fechaNacimiento());
+        anotar(datos, "sexo", antes.sexo(), despues.sexo());
+        anotar(datos, "correo personal", antes.correoPersonal(), despues.correoPersonal());
+        anotar(datos, "dirección particular", antes.particular(), despues.particular());
+        anotar(datos, "dirección laboral", antes.laboral(), despues.laboral());
+        anotar(datos, "contactos", antes.contactos(), despues.contactos());
+        return datos;
+    }
+
+    private static void anotar(List<String> datos, String nombre, Object antes, Object despues) {
+        if (!Objects.equals(antes, despues)) {
+            datos.add(nombre);
+        }
     }
 
     // ------------------------------------------------------------------ validación
