@@ -65,13 +65,6 @@ class AfiliadosControlador {
         this.alcances = alcances;
     }
 
-    @GetMapping("/afiliados")
-    @PreAuthorize("hasAuthority('PERMISO_AFI_V')")
-    public String inicio(Model modelo) {
-        modelo.addAttribute("puedeRegistrar", !alcances.de(AfiliadosServicio.MODULO_MATRIZ, "CX").esNinguno());
-        return "afiliado/afiliados";
-    }
-
     /** Primer paso del registro: el RUT. */
     @GetMapping("/afiliados/nuevo")
     @PreAuthorize("hasAuthority('PERMISO_AFI_C') and hasAuthority('PERMISO_AFI_X')")

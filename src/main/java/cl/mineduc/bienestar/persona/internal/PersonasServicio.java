@@ -6,6 +6,7 @@ import cl.mineduc.bienestar.auditoria.UsuarioActual;
 import cl.mineduc.bienestar.persona.Antecedentes;
 import cl.mineduc.bienestar.persona.DatosPersona;
 import cl.mineduc.bienestar.persona.Persona;
+import cl.mineduc.bienestar.persona.PersonaModificada;
 import cl.mineduc.bienestar.persona.PersonaYaRegistradaException;
 import cl.mineduc.bienestar.persona.Personas;
 import cl.mineduc.bienestar.persona.Rut;
@@ -15,6 +16,7 @@ import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,10 +30,12 @@ class PersonasServicio implements Personas {
     private final Auditoria auditoria;
     private final ObjectProvider<UsuarioActual> usuarioActual;
     private final AntecedentesServicio antecedentes;
+    private final ApplicationEventPublisher eventos;
 
     PersonasServicio(PersonaRepositorio repositorio, Auditoria auditoria, ObjectProvider<UsuarioActual> usuarioActual,
-            AntecedentesServicio antecedentes) {
+            AntecedentesServicio antecedentes, ApplicationEventPublisher eventos) {
         this.antecedentes = antecedentes;
+        this.eventos = eventos;
         this.repositorio = repositorio;
         this.auditoria = auditoria;
         this.usuarioActual = usuarioActual;
@@ -74,6 +78,7 @@ class PersonasServicio implements Personas {
         Map<String, Object> despues = persona.valores();
         if (!antes.equals(despues)) {
             auditoria.registrar(new NuevoEvento(MODULO, ENTIDAD, personaId, "MODIFICAR", antes, despues));
+            eventos.publishEvent(new PersonaModificada(persona.aPersona()));
         }
         return persona.aPersona();
     }

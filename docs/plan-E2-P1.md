@@ -2,7 +2,7 @@
 
 Estado: **aprobado por Mauricio el 16-12-2026, con D-E2-P1-1, D-E2-P1-2 y S-1 a S-6** · Fecha: 16-12-2026 · Aprueba: Mauricio (etapa MVP)
 
-Avance (16-12-2026): P1.1 a P1.4 hechos y verificados con `mvn clean verify` (al cerrar P1.4: 75 pruebas unitarias y 194 de integración en verde, regla de cobertura cumplida).
+Avance (16-12-2026): P1.1 a P1.5 hechos y verificados con `mvn clean verify` (al cerrar P1.5: 75 pruebas unitarias y 214 de integración en verde, regla de cobertura cumplida). Falta P1.6, la revisión de seguridad y la documentación.
 
 Ajustes al implementar:
 
@@ -17,7 +17,10 @@ Ajustes al implementar:
 - P1.3: los obligatorios de S-1 se exigen también al modificar. Las fichas que lleguen incompletas con la importación se resuelven en el plan de E2-P7.
 - P1.4: las pestañas se hacen con botones de opción y CSS, sin JavaScript. Si un campo tiene un error, se abre su pestaña. Los obligatorios los valida el servidor: un `required` en una pestaña oculta bloquearía el envío sin mostrar por qué.
 - P1.4: la ficha muestra «¿era afiliado antes de jubilar?» (RN-049), que estaba en el diccionario y no en el boceto.
-- P1.4: hasta P1.5, `/afiliados` tiene solo el botón para registrar. Las pruebas de la pantalla están en `FichaPantallasIT`. Probado además en el navegador, con datos inventados: registro, error en otra pestaña y cambio de pestaña.
+- P1.4: las pruebas de la ficha están en `FichaPantallasIT`. Probada además en el navegador, con datos inventados: registro, error en otra pestaña y cambio de pestaña.
+- P1.5: `V14` agrega a afiliado.afiliado una copia del RUT y del nombre, para buscar, ordenar y paginar sin consultar las tablas de persona (A-5). persona publica `PersonaModificada` y afiliado actualiza la copia en la misma transacción, también cuando el nombre se cambia desde Usuarios.
+- P1.5: ordenar, paginar y exportar también van por POST, con los filtros. Un texto de 5 a 8 dígitos se busca como comienzo de RUT; cualquier otro, como palabras del nombre en cualquier orden.
+- P1.5: la Coordinación regional no ve el filtro de región.
 
 Parte de docs/plan-E2.md (paso E2-P1). Usa RF-AFI-002 y RF-AFI-005, las secciones 10.4, 10.6 y 10.9 del DRS, la matriz de permisos 0.4 (P-04, C-02) y D-E2-3 (región del afiliado).
 

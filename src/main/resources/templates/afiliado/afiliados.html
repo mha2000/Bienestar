@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{fragmentos :: cabeza('Afiliados')}"></head>
 <body>
 <header th:replace="~{fragmentos :: encabezado}"></header>
@@ -11,18 +11,126 @@
       <nav th:replace="~{fragmentos :: menu('afiliados')}"></nav>
     </div>
     <main class="col-md-9 col-lg-10 py-4 px-4">
-      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h1 class="h3 mb-0">Afiliados</h1>
-        <a th:if="${puedeRegistrar}" th:href="@{/afiliados/nuevo}" class="btn btn-primary">
-          <i class="bi bi-plus-lg" aria-hidden="true"></i> Registrar afiliado existente</a>
-      </div>
+      <!-- Todo va en un formulario POST: buscar, ordenar, paginar y exportar conservan los filtros sin ponerlos en la dirección -->
+      <form th:action="@{/afiliados/buscar}" method="post">
+        <!-- Botón por omisión: la tecla Intro busca -->
+        <button type="submit" class="d-none" tabindex="-1" aria-hidden="true">Buscar</button>
+        <input type="hidden" name="direccion" th:value="${filtro.direccion}">
 
-      <div th:if="${mensaje}" class="alert alert-success alert-dismissible" role="status">
-        <i class="bi bi-check-circle" aria-hidden="true"></i> <span th:text="${mensaje}">Mensaje</span>
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
-      </div>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <h1 class="h3 mb-0">Afiliados</h1>
+          <div class="d-flex flex-wrap gap-2">
+            <a th:if="${puedeRegistrar}" th:href="@{/afiliados/nuevo}" class="btn btn-primary">
+              <i class="bi bi-plus-lg" aria-hidden="true"></i> Registrar afiliado existente</a>
+            <th:block sec:authorize="hasAuthority('PERMISO_AFI_E')">
+              <button type="submit" class="btn btn-outline-primary" name="formato" value="xlsx" th:formaction="@{/afiliados/exportar}">
+                <i class="bi bi-download" aria-hidden="true"></i> Exportar a Excel</button>
+              <button type="submit" class="btn btn-outline-primary" name="formato" value="csv" th:formaction="@{/afiliados/exportar}">
+                <i class="bi bi-download" aria-hidden="true"></i> Exportar a CSV</button>
+            </th:block>
+          </div>
+        </div>
 
-      <p class="text-body-secondary">La búsqueda de afiliados estará disponible aquí.</p>
+        <div th:if="${mensaje}" class="alert alert-success" role="status">
+          <i class="bi bi-check-circle" aria-hidden="true"></i> <span th:text="${mensaje}">Mensaje</span>
+        </div>
+
+        <fieldset class="row g-2 align-items-end mb-3">
+          <legend class="visually-hidden">Filtros</legend>
+          <div class="col-sm-6 col-lg-4">
+            <label for="filtro-texto" class="form-label">RUT o nombre</label>
+            <input type="text" id="filtro-texto" name="texto" class="form-control" maxlength="100" autocomplete="off"
+                   th:value="${filtro.texto}">
+          </div>
+          <div class="col-sm-6 col-lg-4">
+            <label for="filtro-estado" class="form-label">Estado</label>
+            <select id="filtro-estado" name="estado" class="form-select">
+              <option th:each="o : ${estados}" th:value="${o.valor}" th:text="${o.etiqueta}"
+                      th:selected="${o.valor == filtro.estado}">Vigente</option>
+            </select>
+          </div>
+          <div class="col-sm-6 col-lg-4">
+            <label for="filtro-situacion" class="form-label">Situación</label>
+            <select id="filtro-situacion" name="situacion" class="form-select">
+              <option value="">Todas</option>
+              <option th:each="o : ${situaciones}" th:value="${o.valor}" th:text="${o.etiqueta}"
+                      th:selected="${o.valor == filtro.situacion}">Activo</option>
+            </select>
+          </div>
+          <div class="col-sm-6 col-lg-4">
+            <label for="filtro-institucion" class="form-label">Institución</label>
+            <select id="filtro-institucion" name="institucion" class="form-select">
+              <option value="">Todas</option>
+              <option th:each="o : ${instituciones}" th:value="${o.valor}" th:text="${o.etiqueta}"
+                      th:selected="${filtro.institucionId != null and #strings.equals(o.valor, filtro.institucionId)}">Institución</option>
+            </select>
+          </div>
+          <div class="col-sm-6 col-lg-3">
+            <label for="filtro-unidad" class="form-label">Unidad</label>
+            <select id="filtro-unidad" name="unidad" class="form-select">
+              <option value="">Todas</option>
+              <option th:each="o : ${unidades}" th:value="${o.valor}" th:text="${o.etiqueta}"
+                      th:selected="${filtro.unidadId != null and #strings.equals(o.valor, filtro.unidadId)}">Unidad</option>
+            </select>
+          </div>
+          <div class="col-sm-6 col-lg-3" th:if="${conFiltroDeRegion}">
+            <label for="filtro-region" class="form-label">Región</label>
+            <select id="filtro-region" name="region" class="form-select">
+              <option value="">Todas</option>
+              <option th:each="o : ${regiones}" th:value="${o.valor}" th:text="${o.etiqueta}"
+                      th:selected="${filtro.regionId != null and #strings.equals(o.valor, filtro.regionId)}">Región</option>
+            </select>
+          </div>
+          <div class="col-lg-2">
+            <button type="submit" class="btn btn-primary w-100"><i class="bi bi-search" aria-hidden="true"></i> Buscar</button>
+          </div>
+        </fieldset>
+
+        <div class="table-responsive">
+          <table class="table table-striped align-middle">
+            <thead>
+              <tr>
+                <th scope="col">RUT</th>
+                <th scope="col" th:attr="aria-sort=${filtro.direccion == 'asc'} ? 'ascending' : 'descending'">
+                  <button type="submit" class="btn btn-link p-0 fw-semibold text-decoration-none" name="ordenar"
+                          th:value="${filtro.direccion == 'asc'} ? 'desc' : 'asc'">Nombre
+                    <i class="bi" aria-hidden="true" th:classappend="${filtro.direccion == 'asc'} ? 'bi-arrow-down' : 'bi-arrow-up'"></i></button>
+                </th>
+                <th scope="col">Situación</th>
+                <th scope="col">Unidad</th>
+                <th scope="col">Región</th>
+                <th scope="col">Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="f : ${resultado.filas}">
+                <td class="text-nowrap" th:text="${f.rut}">11.111.111-1</td>
+                <td><a th:href="@{/afiliados/{id}(id=${f.id})}" th:text="${f.nombre}">Pérez Inventada, Ana</a></td>
+                <td th:text="${f.situacion}">Activo</td>
+                <td th:text="${f.unidad}">Unidad de prueba</td>
+                <td th:text="${f.region}">Valparaíso</td>
+                <td th:text="${f.estado}">Vigente</td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(resultado.filas)}">
+                <td colspan="6">No hay resultados para los filtros</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <span th:text="'Mostrando ' + ${resultado.desde()} + ' a ' + ${resultado.hasta()} + ' de ' + ${resultado.total}">Mostrando</span>
+          <nav aria-label="Páginas" th:if="${resultado.paginas() > 1}">
+            <ul class="pagination mb-0 flex-wrap">
+              <li class="page-item" th:each="n : ${#numbers.sequence(1, resultado.paginas())}"
+                  th:classappend="${n == resultado.pagina} ? 'active'">
+                <button type="submit" class="page-link" name="pagina" th:value="${n}" th:text="${n}"
+                        th:attr="aria-current=${n == resultado.pagina} ? 'page' : null">1</button>
+              </li>
+            </ul>
+          </nav>
+        </div>
+      </form>
     </main>
   </div>
 </div>

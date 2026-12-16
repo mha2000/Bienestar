@@ -119,7 +119,7 @@ class AfiliadosServicio {
                 })
                 .orElseGet(() -> personas.registrar(identificacion));
         personas.guardarAntecedentes(persona.id(), datos.antecedentes());
-        long id = insertar(persona.id(), region, datos.afiliacion());
+        long id = insertar(persona, region, datos.afiliacion());
         Map<String, Object> valores = valores(region, datos.afiliacion());
         valores.put("personaId", persona.id());
         valores.put("estado", "VIGENTE");
@@ -263,15 +263,20 @@ class AfiliadosServicio {
                 rs.getBoolean("moroso"), rs.getBoolean("habilitado"), rs.getObject("region_id", Long.class), afiliacion);
     }
 
-    private long insertar(long personaId, Long region, DatosAfiliacion datos) {
-        JdbcClient.StatementSpec sentencia = jdbc.sql("insert into afiliado.afiliado (persona_id, estado_afiliacion, "
+    /** El RUT y el nombre son una copia de persona, para buscar; la mantiene al día {@link NombreDeAfiliados}. */
+    private long insertar(Persona persona, Long region, DatosAfiliacion datos) {
+        JdbcClient.StatementSpec sentencia = jdbc.sql("insert into afiliado.afiliado (persona_id, rut, nombres, "
+                + "apellido_paterno, apellido_materno, estado_afiliacion, "
                 + "region_id, estado_civil, situacion_laboral, calidad_juridica, institucion_id, unidad_id, programa_id, "
                 + "escalafon, grado, asignacion_profesional, rol_mineduc, sub_rol, destacado_en, "
                 + "fecha_ingreso_institucion, fecha_afiliacion, fecha_continuidad, afiliado_antes_de_jubilar, "
-                + "institucion_previsional_id, institucion_salud_id, creado_en, creado_por) values (:persona, 'VIGENTE', "
+                + "institucion_previsional_id, institucion_salud_id, creado_en, creado_por) values (:persona, :rutCopia, "
+                + ":nombres, :paterno, :materno, 'VIGENTE', "
                 + ":region, :estadoCivil, :situacion, :calidad, :institucion, :unidad, :programa, :escalafon, :grado, "
                 + ":asignacion, :rol, :subRol, :destacado, :ingreso, :afiliacion, :continuidad, :antesDeJubilar, "
-                + ":prevision, :salud, :ahora, :usuario) returning id").param("persona", personaId);
+                + ":prevision, :salud, :ahora, :usuario) returning id").param("persona", persona.id())
+                .param("rutCopia", persona.rut().valor()).param("nombres", persona.datos().nombres())
+                .param("paterno", persona.datos().apellidoPaterno()).param("materno", persona.datos().apellidoMaterno());
         try {
             return conDatos(sentencia, region, datos).query(Long.class).single();
         } catch (DuplicateKeyException e) {
