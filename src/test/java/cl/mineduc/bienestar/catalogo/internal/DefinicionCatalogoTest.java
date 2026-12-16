@@ -12,13 +12,16 @@ class DefinicionCatalogoTest {
 
     private static final Pattern IDENTIFICADOR = Pattern.compile("[a-z][a-z_]{0,40}");
 
+    /** Segmento de la dirección: letras y guion, por ejemplo {@code codigos-contables}. */
+    private static final Pattern RUTA = Pattern.compile("[a-z][a-z-]{0,40}");
+
     @Test
     @DisplayName("D-P6-4: cada catálogo tiene su definición, con nombres de tabla y columna seguros para el SQL")
     void identificadoresSeguros() {
         assertThat(DefinicionCatalogo.todas()).hasSize(Catalogo.values().length);
         for (DefinicionCatalogo d : DefinicionCatalogo.todas()) {
             assertThat(d.tabla()).as(d.titulo()).matches(IDENTIFICADOR);
-            assertThat(d.ruta()).as(d.titulo()).matches(IDENTIFICADOR);
+            assertThat(d.ruta()).as(d.titulo()).matches(RUTA);
             assertThat(d.grupo()).as(d.titulo()).isIn(DefinicionCatalogo.GRUPOS);
             d.campos().forEach(c -> assertThat(c.columna()).as(d.titulo()).matches(IDENTIFICADOR));
             if (d.columnaCodigo() != null) {
@@ -66,5 +69,31 @@ class DefinicionCatalogoTest {
         assertThat(provincia.nuevo()).isEqualTo("Nueva provincia");
         assertThat(DefinicionCatalogo.de(Catalogo.PARENTESCO).nuevo()).isEqualTo("Nuevo parentesco");
         assertThat(provincia.singularMayuscula()).isEqualTo("Provincia");
+    }
+
+    @Test
+    @DisplayName("RF-CAT-002, RN-004: nemónico en mayúsculas (S-1), carencia entera y casilla de catástrofe")
+    void beneficios() {
+        DefinicionCatalogo beneficio = DefinicionCatalogo.de(Catalogo.BENEFICIO);
+        Campo carencia = beneficio.campo("carencia_meses").orElseThrow();
+        Campo catastrofe = beneficio.campo("es_catastrofe").orElseThrow();
+
+        assertThat(DefinicionCatalogo.de(Catalogo.NEMONICO).campo("codigo")).get().extracting(Campo::mayusculas)
+                .isEqualTo(true);
+        assertThat(beneficio.padre()).get().extracting(Campo::referencia).isEqualTo(Catalogo.NEMONICO);
+        assertThat(carencia.tipo()).isEqualTo(Tipo.ENTERO);
+        assertThat(carencia.mensajeObligatorio()).isEqualTo("Debe ingresar la carencia en meses");
+        assertThat(carencia.mensajeEntero()).isEqualTo("La carencia en meses debe ser un número entero entre 0 y 120");
+        assertThat(catastrofe.tipo()).isEqualTo(Tipo.SINO);
+        assertThat(ListadoCatalogo.mostrar(catastrofe, "t")).isEqualTo("Sí");
+        assertThat(ListadoCatalogo.mostrar(catastrofe, "f")).isEqualTo("No");
+        assertThat(ListadoCatalogo.mostrar(beneficio.campo("tipo").orElseThrow(), "MEDICO")).isEqualTo("Médico");
+        assertThat(ListadoCatalogo.mostrar(carencia, null)).isNull();
+        assertThat(CatalogosServicio.carenciaPorOmision(java.util.Map.of("tipo", "MEDICO", "es_catastrofe", false)))
+                .isEqualTo(1);
+        assertThat(CatalogosServicio.carenciaPorOmision(java.util.Map.of("tipo", "SUBSIDIO", "es_catastrofe", true)))
+                .isEqualTo(1);
+        assertThat(CatalogosServicio.carenciaPorOmision(java.util.Map.of("tipo", "SUBSIDIO", "es_catastrofe", false)))
+                .isEqualTo(6);
     }
 }

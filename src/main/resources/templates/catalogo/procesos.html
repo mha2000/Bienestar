@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragmentos :: cabeza('Procesos anuales')}"></head>
+<body>
+<header th:replace="~{fragmentos :: encabezado}"></header>
+<nav class="ruta px-4 py-2" aria-label="Ruta">Estás en » <a th:href="@{/}">Inicio</a> » <a th:href="@{/catalogos}">Catálogos</a> »
+  <span>Procesos anuales</span></nav>
+
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-md-3 col-lg-2 border-end py-3">
+      <nav th:replace="~{fragmentos :: menu('catalogos')}"></nav>
+    </div>
+    <main class="col-md-9 col-lg-10 py-4 px-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h1 class="h3 mb-0">Catálogos · Procesos anuales</h1>
+        <form sec:authorize="hasAuthority('PERMISO_CAT_M')" th:action="@{/catalogos/procesos/abrir}" method="post"
+              class="d-flex gap-2 align-items-end"
+              data-confirmar="Se abrirá el proceso del año indicado y los folios de todos los procesos partirán en 1.">
+          <div>
+            <label for="anio" class="form-label mb-0">Año</label>
+            <input type="number" id="anio" name="anio" class="form-control" min="2000" max="2100" required
+                   th:value="${siguiente}">
+          </div>
+          <button type="submit" class="btn btn-primary"><i class="bi bi-calendar-plus" aria-hidden="true"></i> Abrir año</button>
+        </form>
+      </div>
+
+      <div th:if="${mensaje}" class="alert alert-success alert-dismissible" role="status">
+        <i class="bi bi-check-circle" aria-hidden="true"></i> <span th:text="${mensaje}">Mensaje</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+      </div>
+      <div th:if="${error}" class="alert alert-danger" role="alert">
+        <i class="bi bi-exclamation-circle" aria-hidden="true"></i> <span th:text="${error}">Error</span>
+      </div>
+
+      <p>Los beneficios se entregan dentro de un proceso anual abierto (RN-011). Al abrir un año, los folios de todos
+        los procesos parten de nuevo en 1; los de años anteriores no cambian. Puede haber dos años abiertos a la vez.</p>
+
+      <table class="table table-striped align-middle">
+        <thead>
+          <tr><th scope="col">Año</th><th scope="col">Abierto el</th><th scope="col">Cerrado el</th>
+            <th scope="col" class="text-end">Reglas del año</th><th scope="col" class="text-end">Folios emitidos</th>
+            <th scope="col">Estado</th><th scope="col">Acciones</th></tr>
+        </thead>
+        <tbody>
+          <tr th:each="p : ${procesos}">
+            <td><a th:href="@{/catalogos/procesos(anio=${p.anio})}" th:text="${p.anio}">2027</a></td>
+            <td th:text="${p.abiertoEn != null} ? ${#temporals.format(p.abiertoEn, 'dd-MM-yyyy')} : '—'">02-01-2027</td>
+            <td th:text="${p.cerradoEn != null} ? ${#temporals.format(p.cerradoEn, 'dd-MM-yyyy')} : '—'">—</td>
+            <td class="text-end" th:text="${p.reglas}">52</td>
+            <td class="text-end" th:text="${p.folios}">0</td>
+            <td><span class="badge" th:text="${p.estado()}"
+                      th:classappend="${p.abierto()} ? 'text-bg-success' : 'text-bg-secondary'">Abierto</span></td>
+            <td>
+              <form sec:authorize="hasAuthority('PERMISO_CAT_M')" th:if="${p.abierto()}" method="post"
+                    th:action="@{/catalogos/procesos/{anio}/cerrar(anio=${p.anio})}"
+                    th:attr="data-confirmar='Se cerrará el proceso ' + ${p.anio} + ': sus folios se conservan y no se asignarán nuevos.'">
+                <button type="submit" class="btn btn-sm btn-outline-danger" th:attr="aria-label='Cerrar el proceso ' + ${p.anio}">Cerrar</button>
+              </form>
+            </td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(procesos)}">
+            <td colspan="7">Todavía no se ha abierto ningún año.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <section th:if="${elegido != null}" aria-labelledby="titulo-folios">
+        <h2 id="titulo-folios" class="h5" th:text="'Folios ' + ${elegido}">Folios 2027</h2>
+        <table class="table table-sm align-middle w-auto">
+          <thead><tr><th scope="col">Proceso</th><th scope="col" class="text-end">Último folio</th></tr></thead>
+          <tbody>
+            <tr th:each="f : ${folios}">
+              <td th:text="${f.proceso}">Solicitudes de beneficio</td>
+              <td class="text-end" th:text="${f.ultimo}">0</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+</div>
+
+<footer th:replace="~{fragmentos :: pie}"></footer>
+<th:block th:replace="~{fragmentos :: scripts}"></th:block>
+<th:block th:replace="~{fragmentos :: confirmacion}"></th:block>
+<th:block th:replace="~{fragmentos :: avisoSesion}"></th:block>
+</body>
+</html>

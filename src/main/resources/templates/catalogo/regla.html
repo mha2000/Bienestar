@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragmentos :: cabeza(${titulo})}"></head>
+<body>
+<header th:replace="~{fragmentos :: encabezado}"></header>
+<nav class="ruta px-4 py-2" aria-label="Ruta">Estás en » <a th:href="@{/}">Inicio</a> » <a th:href="@{/catalogos}">Catálogos</a> »
+  <a th:href="@{/catalogos/reglas}">Reglas y topes</a> » <span th:text="${titulo}">Regla</span></nav>
+
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-md-3 col-lg-2 border-end py-3">
+      <nav th:replace="~{fragmentos :: menu('catalogos')}"></nav>
+    </div>
+    <main class="col-md-9 col-lg-10 py-4 px-4"
+          th:with="editable=${regla == null} ? ${#authorization.expression('hasAuthority(''PERMISO_CAT_C'')')} : ${#authorization.expression('hasAuthority(''PERMISO_CAT_M'')')},
+                   e=${errores != null ? errores : {:}}, version=${modo == 'version'}">
+      <h1 class="h3" th:text="${titulo}">Consulta médica · Fonasa · 2027</h1>
+
+      <div th:if="${mensaje}" class="alert alert-success alert-dismissible" role="status">
+        <i class="bi bi-check-circle" aria-hidden="true"></i> <span th:text="${mensaje}">Mensaje</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+      </div>
+      <div th:if="${e.containsKey('general')}" class="alert alert-danger" role="alert">
+        <i class="bi bi-exclamation-circle" aria-hidden="true"></i> <span th:text="${e.get('general')}">Error</span>
+      </div>
+      <div th:unless="${editable}" class="alert alert-info" role="status">
+        <i class="bi bi-info-circle" aria-hidden="true"></i> Puede ver esta regla, pero no modificarla.
+      </div>
+      <div th:if="${regla != null}" class="alert alert-secondary" role="status">
+        <span th:text="'Vigencia: ' + ${vigencia} + '.'">Vigencia</span>
+        <span th:if="${version}">La regla ya rige: para cambiarla, cree una nueva versión desde una fecha posterior. La versión actual se cerrará el día anterior y se conservará.</span>
+      </div>
+
+      <form method="post"
+            th:action="${regla == null} ? @{/catalogos/reglas} : (${version} ? @{/catalogos/reglas/{id}/version(id=${regla.id})} : @{/catalogos/reglas/{id}(id=${regla.id})})">
+        <fieldset th:disabled="${!editable}">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label for="beneficio_id" class="form-label">Beneficio</label>
+              <select th:if="${regla == null}" id="beneficio_id" name="beneficio_id" class="form-select" required
+                      aria-describedby="error-beneficio_id" th:classappend="${e.containsKey('beneficio_id')} ? 'is-invalid'">
+                <option value="">Elija una opción</option>
+                <option th:each="o : ${beneficios}" th:value="${o.valor}" th:text="${o.etiqueta}"
+                        th:selected="${#strings.equals(o.valor, valores.get('beneficio_id'))}">Consulta médica (CMEDI)</option>
+              </select>
+              <input th:if="${regla != null}" type="text" id="beneficio_id" class="form-control" readonly
+                     th:value="${regla.beneficio} + ' (' + ${regla.nemonico} + ')'">
+              <div id="error-beneficio_id" class="invalid-feedback" th:if="${e.containsKey('beneficio_id')}"
+                   th:text="${e.get('beneficio_id')}">Error</div>
+            </div>
+            <div class="col-md-3">
+              <label for="sistema_salud" class="form-label">Sistema de salud</label>
+              <select th:if="${regla == null}" id="sistema_salud" name="sistema_salud" class="form-select"
+                      aria-describedby="error-sistema_salud" th:classappend="${e.containsKey('sistema_salud')} ? 'is-invalid'">
+                <option value="">Sin sistema (subsidio)</option>
+                <option th:each="o : ${sistemas}" th:value="${o.valor}" th:text="${o.etiqueta}"
+                        th:selected="${#strings.equals(o.valor, valores.get('sistema_salud'))}">Fonasa</option>
+              </select>
+              <input th:if="${regla != null}" type="text" id="sistema_salud" class="form-control" readonly
+                     th:value="${regla.sistemaSalud == null} ? 'Sin sistema' : (${regla.sistemaSalud == 'FONASA'} ? 'Fonasa' : 'Isapre')">
+              <div id="error-sistema_salud" class="invalid-feedback" th:if="${e.containsKey('sistema_salud')}"
+                   th:text="${e.get('sistema_salud')}">Error</div>
+            </div>
+            <div class="col-md-3">
+              <label for="porcentaje" class="form-label">Porcentaje</label>
+              <input type="text" inputmode="decimal" id="porcentaje" name="porcentaje" class="form-control" maxlength="7"
+                     th:value="${valores.get('porcentaje')}" aria-describedby="error-porcentaje"
+                     th:classappend="${e.containsKey('porcentaje')} ? 'is-invalid'">
+              <div id="error-porcentaje" class="invalid-feedback" th:if="${e.containsKey('porcentaje')}"
+                   th:text="${e.get('porcentaje')}">Error</div>
+            </div>
+            <div class="col-md-3">
+              <label for="tope_beneficio" class="form-label">Tope por beneficio ($)</label>
+              <input type="text" inputmode="numeric" id="tope_beneficio" name="tope_beneficio" class="form-control"
+                     maxlength="17" th:value="${valores.get('tope_beneficio')}" aria-describedby="error-tope_beneficio"
+                     th:classappend="${e.containsKey('tope_beneficio')} ? 'is-invalid'">
+              <div id="error-tope_beneficio" class="invalid-feedback" th:if="${e.containsKey('tope_beneficio')}"
+                   th:text="${e.get('tope_beneficio')}">Error</div>
+            </div>
+            <div class="col-md-3">
+              <label for="tope_anual" class="form-label">Tope anual ($)</label>
+              <input type="text" inputmode="numeric" id="tope_anual" name="tope_anual" class="form-control"
+                     maxlength="17" th:value="${valores.get('tope_anual')}" aria-describedby="error-tope_anual"
+                     th:classappend="${e.containsKey('tope_anual')} ? 'is-invalid'">
+              <div id="error-tope_anual" class="invalid-feedback" th:if="${e.containsKey('tope_anual')}"
+                   th:text="${e.get('tope_anual')}">Error</div>
+            </div>
+            <div class="col-md-6 d-flex align-items-end">
+              <div class="form-check mb-2">
+                <input type="checkbox" class="form-check-input" id="tope_por_valor_pagado" name="tope_por_valor_pagado"
+                       value="true" th:checked="${#strings.equals(valores.get('tope_por_valor_pagado'), 'true')}">
+                <label class="form-check-label" for="tope_por_valor_pagado">Tope sobre el valor pagado</label>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <label for="vigente_desde" class="form-label" th:text="${version} ? 'Nueva versión desde' : 'Vigente desde'">Vigente desde</label>
+              <input type="date" id="vigente_desde" name="vigente_desde" class="form-control" required
+                     th:value="${valores.get('vigente_desde')}" aria-describedby="error-vigente_desde"
+                     th:classappend="${e.containsKey('vigente_desde')} ? 'is-invalid'">
+              <div id="error-vigente_desde" class="invalid-feedback" th:if="${e.containsKey('vigente_desde')}"
+                   th:text="${e.get('vigente_desde')}">Error</div>
+            </div>
+            <div class="col-md-3">
+              <label for="vigente_hasta" class="form-label">Vigente hasta</label>
+              <input type="date" id="vigente_hasta" name="vigente_hasta" class="form-control"
+                     th:value="${valores.get('vigente_hasta')}" aria-describedby="error-vigente_hasta ayuda-hasta"
+                     th:classappend="${e.containsKey('vigente_hasta')} ? 'is-invalid'">
+              <div id="error-vigente_hasta" class="invalid-feedback" th:if="${e.containsKey('vigente_hasta')}"
+                   th:text="${e.get('vigente_hasta')}">Error</div>
+              <div id="ayuda-hasta" class="form-text">En blanco: hasta el 31 de diciembre.</div>
+            </div>
+            <div class="col-md-6">
+              <label for="acuerdo_id" class="form-label">Acuerdo del Consejo</label>
+              <select id="acuerdo_id" name="acuerdo_id" class="form-select" required aria-describedby="error-acuerdo_id"
+                      th:classappend="${e.containsKey('acuerdo_id')} ? 'is-invalid'">
+                <option value="">Elija una opción</option>
+                <option th:each="o : ${acuerdos}" th:value="${o.valor}" th:text="${o.etiqueta}"
+                        th:selected="${#strings.equals(o.valor, valores.get('acuerdo_id'))}">Sesión 1/2027 · Acuerdo 2</option>
+              </select>
+              <div id="error-acuerdo_id" class="invalid-feedback" th:if="${e.containsKey('acuerdo_id')}"
+                   th:text="${e.get('acuerdo_id')}">Error</div>
+            </div>
+          </div>
+
+          <h2 class="h5 mt-4">Códigos contables</h2>
+          <div th:if="${e.containsKey('cuentas')}" id="error-cuentas" class="alert alert-danger py-2" role="alert"
+               th:text="${e.get('cuentas')}">Error</div>
+          <table class="table table-sm align-middle" aria-describedby="ayuda-cuentas">
+            <thead>
+              <tr><th scope="col">Código contable</th><th scope="col">Predeterminado</th></tr>
+            </thead>
+            <tbody>
+              <tr th:each="c : ${cuentas}">
+                <td>
+                  <select name="cuenta" class="form-select" th:attr="aria-label='Código contable ' + ${c.indice + 1}">
+                    <option value="">Sin código</option>
+                    <option th:each="o : ${codigos}" th:value="${o.valor}" th:text="${o.etiqueta}"
+                            th:selected="${#strings.equals(o.valor, c.valor)}">53010101 · Reembolsos</option>
+                  </select>
+                </td>
+                <td>
+                  <input type="radio" class="form-check-input" name="predeterminada" th:value="${c.indice}"
+                         th:checked="${c.predeterminada}" th:attr="aria-label='Predeterminado ' + ${c.indice + 1}">
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <p id="ayuda-cuentas" class="form-text">Para quitar un código, deje su fila en «Sin código». Sin un código predeterminado, el beneficio no se puede solicitar.</p>
+        </fieldset>
+
+        <div class="d-flex justify-content-end gap-2 mt-3">
+          <a th:href="@{/catalogos/reglas}" class="btn btn-outline-secondary">Cerrar</a>
+          <button th:if="${editable and !version}" type="submit" class="btn btn-primary">
+            <i class="bi bi-check-lg" aria-hidden="true"></i> Guardar</button>
+          <button th:if="${editable and version}" type="submit" class="btn btn-primary">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> Crear nueva versión</button>
+        </div>
+      </form>
+    </main>
+  </div>
+</div>
+
+<footer th:replace="~{fragmentos :: pie}"></footer>
+<th:block th:replace="~{fragmentos :: scripts}"></th:block>
+<th:block th:replace="~{fragmentos :: avisoSesion}"></th:block>
+</body>
+</html>

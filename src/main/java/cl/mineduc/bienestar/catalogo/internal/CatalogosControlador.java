@@ -1,9 +1,12 @@
 package cl.mineduc.bienestar.catalogo.internal;
 
+import cl.mineduc.bienestar.catalogo.Catalogo;
+import cl.mineduc.bienestar.catalogo.ReglaVigente;
 import cl.mineduc.bienestar.catalogo.ValorCatalogo;
 import cl.mineduc.bienestar.catalogo.internal.Campo.Tipo;
 import cl.mineduc.bienestar.catalogo.internal.CatalogosServicio.Registro;
 import cl.mineduc.bienestar.comun.ExportadorTabular;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -35,13 +38,24 @@ class CatalogosControlador {
     public record Resumen(String ruta, String titulo, long activos) {
     }
 
-    /** Grupo de catálogos de la lista. */
-    public record Grupo(String nombre, List<Resumen> catalogos) {
+    /** Pantalla propia que se muestra en un grupo de la lista, por ejemplo «Reglas y topes». */
+    public record Enlace(String ruta, String titulo) {
     }
 
-    /** Campo de la ficha. {@code tipo} es TEXTO, OPCION o REFERENCIA. */
+    /** Grupo de catálogos de la lista, con sus pantallas propias. */
+    public record Grupo(String nombre, List<Resumen> catalogos, List<Enlace> pantallas) {
+    }
+
+    /** Pantallas propias del grupo Beneficios (P6B). */
+    static final List<Enlace> PANTALLAS_BENEFICIOS = List.of(new Enlace("reglas", "Reglas y topes"),
+            new Enlace("parametros", "Parámetros"), new Enlace("procesos", "Procesos anuales"));
+
+    /**
+     * Campo de la ficha. {@code tipo} es TEXTO, OPCION, REFERENCIA, ENTERO o SINO; {@code ayuda} es nula si no hay
+     * texto de ayuda.
+     */
     public record VistaCampo(String columna, String etiqueta, String tipo, int largo, boolean obligatorio,
-            List<Opcion> opciones) {
+            List<Opcion> opciones, String ayuda) {
     }
 
     /** Opción de una lista de selección. */
@@ -55,11 +69,14 @@ class CatalogosControlador {
     private final CatalogosServicio servicio;
     private final ListadoCatalogo listado;
     private final ExportacionCatalogo exportacion;
+    private final ReglasServicio reglas;
 
-    CatalogosControlador(CatalogosServicio servicio, ListadoCatalogo listado, ExportacionCatalogo exportacion) {
+    CatalogosControlador(CatalogosServicio servicio, ListadoCatalogo listado, ExportacionCatalogo exportacion,
+            ReglasServicio reglas) {
         this.servicio = servicio;
         this.listado = listado;
         this.exportacion = exportacion;
+        this.reglas = reglas;
     }
 
     @GetMapping("/catalogos")
@@ -68,7 +85,8 @@ class CatalogosControlador {
         List<Grupo> grupos = new ArrayList<>();
         for (String grupo : DefinicionCatalogo.GRUPOS) {
             grupos.add(new Grupo(grupo, DefinicionCatalogo.todas().stream().filter(d -> d.grupo().equals(grupo))
-                    .map(d -> new Resumen(d.ruta(), d.titulo(), listado.activos(d))).toList()));
+                    .map(d -> new Resumen(d.ruta(), d.titulo(), listado.activos(d))).toList(),
+                    "Beneficios".equals(grupo) ? PANTALLAS_BENEFICIOS : List.of()));
         }
         modelo.addAttribute("grupos", grupos);
         return "catalogo/catalogos";
@@ -203,7 +221,10 @@ class CatalogosControlador {
                 }
             }
             campos.add(new VistaCampo(c.columna(), c.etiqueta(), c.tipo().name(), c.largo(), c.obligatorio(),
-                    opciones));
+                    opciones, ayuda(d, c)));
+        }
+        if (d.catalogo() == Catalogo.NEMONICO && registro != null) {
+            reglasDelNemonico(modelo, registro.id());
         }
         modelo.addAttribute("catalogo", vista(d));
         modelo.addAttribute("id", registro == null ? null : registro.id());
@@ -213,6 +234,58 @@ class CatalogosControlador {
         modelo.addAttribute("nombreValor", registro == null ? null
                 : servicio.buscar(d.catalogo(), registro.id()).map(ValorCatalogo::nombre).orElse(null));
         return "catalogo/ficha";
+    }
+
+    /**
+     * RF-CAT-002: la ficha del nemónico lista sus beneficios con las reglas vigentes hoy y sus códigos contables, y
+     * avisa lo que falta para que un beneficio activo sea solicitable.
+     */
+    private void reglasDelNemonico(Model modelo, long nemonicoId) {
+        LocalDate hoy = Formatos.hoy();
+        List<CatalogosServicio.BeneficioDeNemonico> beneficios = servicio.beneficiosDe(nemonicoId);
+        List<ReglaVigente> vigentes = reglas.vigentesDelNemonico(nemonicoId, hoy);
+        Map<Long, String> resumen = new HashMap<>();
+        List<String> avisos = new ArrayList<>();
+        String medico = DefinicionCatalogo.TIPOS_BENEFICIO.get("MEDICO");
+        for (CatalogosServicio.BeneficioDeNemonico b : beneficios) {
+            List<ReglaVigente> suyas = vigentes.stream().filter(r -> r.beneficioId() == b.id()).toList();
+            resumen.put(b.id(), suyas.isEmpty() ? "Sin regla vigente" : String.join(" · ", suyas.stream()
+                    .map(r -> ReglasServicio.sistema(r.sistemaSalud()) + " ("
+                            + (r.codigoContable() == null ? "sin código" : r.codigoContable()) + ")")
+                    .toList()));
+            if (!b.activo()) {
+                continue;
+            }
+            List<String> sistemas = medico.equals(b.tipo()) ? List.of("FONASA", "ISAPRE") : new ArrayList<>();
+            if (sistemas.isEmpty()) {
+                suyas.forEach(r -> sistemas.add(r.sistemaSalud()));
+                if (sistemas.isEmpty()) {
+                    avisos.add(b.nombre() + ": falta la regla vigente");
+                }
+            }
+            for (String sistema : sistemas) {
+                String para = sistema == null ? "" : " para " + ReglasServicio.sistema(sistema);
+                Optional<ReglaVigente> regla = suyas.stream()
+                        .filter(r -> java.util.Objects.equals(r.sistemaSalud(), sistema)).findFirst();
+                if (regla.isEmpty()) {
+                    avisos.add(b.nombre() + ": falta la regla vigente" + para);
+                } else if (regla.get().codigoContable() == null) {
+                    avisos.add(b.nombre() + ": falta el código contable" + para);
+                }
+            }
+        }
+        modelo.addAttribute("beneficios", beneficios);
+        modelo.addAttribute("reglasPorBeneficio", resumen);
+        modelo.addAttribute("avisos", avisos);
+        modelo.addAttribute("anioReglas", hoy.getYear());
+    }
+
+    /** RN-004: explica la carencia que se propone si el campo queda en blanco. */
+    private static String ayuda(DefinicionCatalogo d, Campo c) {
+        if (d.catalogo() == Catalogo.BENEFICIO && "carencia_meses".equals(c.columna())) {
+            return "Si la deja en blanco: 1 mes para los beneficios médicos o de catástrofe y 6 para los demás (RN-004).";
+        }
+        return null;
     }
 
     /** Filtros por nivel superior: región y provincia en comunas; región en provincias. */

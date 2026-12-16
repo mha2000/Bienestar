@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Copiar reglas de un año')}"></head>
+<body>
+<header th:replace="~{fragmentos :: encabezado}"></header>
+<nav class="ruta px-4 py-2" aria-label="Ruta">Estás en » <a th:href="@{/}">Inicio</a> » <a th:href="@{/catalogos}">Catálogos</a> »
+  <a th:href="@{/catalogos/reglas}">Reglas y topes</a> » <span>Copiar año</span></nav>
+
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-md-3 col-lg-2 border-end py-3">
+      <nav th:replace="~{fragmentos :: menu('catalogos')}"></nav>
+    </div>
+    <main class="col-md-9 col-lg-10 py-4 px-4" th:with="e=${errores != null ? errores : {:}}">
+      <h1 class="h3">Copiar reglas de un año</h1>
+      <p>Se copian las reglas vigentes al 31 de diciembre del año de origen, con sus códigos contables, desde el
+        1 de enero del año de destino y con el acuerdo que se indique. Los beneficios inactivos y los que ya tienen
+        regla en el año de destino no se copian.</p>
+
+      <form th:action="@{/catalogos/reglas/copiar}" method="post"
+            data-confirmar="Se crearán las reglas del año de destino con el acuerdo indicado.">
+        <div class="row g-3">
+          <div class="col-md-3">
+            <label for="origen" class="form-label">Año de origen</label>
+            <input type="number" id="origen" name="origen" class="form-control" min="2000" max="2100" required
+                   th:value="${valores.get('origen')}" aria-describedby="error-origen"
+                   th:classappend="${e.containsKey('origen')} ? 'is-invalid'">
+            <div id="error-origen" class="invalid-feedback" th:if="${e.containsKey('origen')}" th:text="${e.get('origen')}">Error</div>
+          </div>
+          <div class="col-md-3">
+            <label for="destino" class="form-label">Año de destino</label>
+            <input type="number" id="destino" name="destino" class="form-control" min="2000" max="2100" required
+                   th:value="${valores.get('destino')}" aria-describedby="error-destino"
+                   th:classappend="${e.containsKey('destino')} ? 'is-invalid'">
+            <div id="error-destino" class="invalid-feedback" th:if="${e.containsKey('destino')}" th:text="${e.get('destino')}">Error</div>
+          </div>
+          <div class="col-md-6">
+            <label for="acuerdo_id" class="form-label">Acuerdo del Consejo</label>
+            <select id="acuerdo_id" name="acuerdo_id" class="form-select" required aria-describedby="error-acuerdo_id"
+                    th:classappend="${e.containsKey('acuerdo_id')} ? 'is-invalid'">
+              <option value="">Elija una opción</option>
+              <option th:each="o : ${acuerdos}" th:value="${o.valor}" th:text="${o.etiqueta}"
+                      th:selected="${#strings.equals(o.valor, valores.get('acuerdo_id'))}">Sesión 1/2027 · Acuerdo 2</option>
+            </select>
+            <div id="error-acuerdo_id" class="invalid-feedback" th:if="${e.containsKey('acuerdo_id')}"
+                 th:text="${e.get('acuerdo_id')}">Error</div>
+          </div>
+        </div>
+        <div class="d-flex justify-content-end gap-2 mt-3">
+          <a th:href="@{/catalogos/reglas}" class="btn btn-outline-secondary">Cerrar</a>
+          <button type="submit" class="btn btn-primary"><i class="bi bi-files" aria-hidden="true"></i> Copiar reglas</button>
+        </div>
+      </form>
+    </main>
+  </div>
+</div>
+
+<footer th:replace="~{fragmentos :: pie}"></footer>
+<th:block th:replace="~{fragmentos :: scripts}"></th:block>
+<th:block th:replace="~{fragmentos :: confirmacion}"></th:block>
+<th:block th:replace="~{fragmentos :: avisoSesion}"></th:block>
+</body>
+</html>

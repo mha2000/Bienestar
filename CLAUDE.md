@@ -156,6 +156,10 @@ Aprobación del código en GitHub:
 
 - 15-12-2026 · Actualización desde el arquetipo skill_final al 15-12-2026 (sus pull requests #6 a #8): skills genéricas, procedimiento «Actualizar desde el arquetipo», «Aprobación del código en GitHub» y plantilla de pull request; se conservan los archivos propios del proyecto · Mauricio
 - 15-12-2026 · Se agregan .github/CODEOWNERS, con @mha2000 como dueño de los archivos sensibles, y la regla docs/fuentes/*.pdf binary en .gitattributes · Mauricio
+- 15-12-2026 · D-P6B-1: P6B trae nemónicos, beneficios, códigos contables, reglas y topes, parámetros, proceso anual y folios (RF-CAT-002 y 004); prestaciones, coberturas e importación pasan a P6C, cuando llegue PA-11 · Mauricio
+- 15-12-2026 · D-P6B-2: nemónicos, beneficios, códigos contables, reglas y parámetros no se siembran en Flyway; se cargan por pantalla o con la migración de datos · Mauricio
+- 15-12-2026 · D-P6B-3: toda regla de beneficio y todo parámetro nuevo exige el acuerdo del Consejo (RN-037); las filas migradas pueden no tenerlo · Mauricio
+- 15-12-2026 · Plan de P6B aprobado con S-1 a S-6 (docs/plan-E1-P6B.md): nemónico en mayúsculas; lo vigente se cambia con una versión nueva; copiar año; dos años abiertos a la vez y abrir o cerrar con M; parámetros sin lista fija (TOPE_ANUAL_AFILIADO); vigencias validadas en el servicio, sin btree_gist · Mauricio
 
 ## Fuera de alcance
 
@@ -190,4 +194,8 @@ Aprobación del código en GitHub:
 - Correo (INT-03): remitente oficial y servidor SMTP de QA y operaciones.
 - Forma de aprobación del código en GitHub: cuenta de servicio para Claude o segundo revisor. Mientras tanto, Claude sube las ramas con la cuenta de Mauricio y cada pull request indica quién lo revisó y cuándo.
 - Repositorio en GitHub (skill revision, configuracion-github.md): hoy mha2000/Bienestar es público y está en una cuenta personal. Decidir si pasa a privado o interno, en una organización del equipo, o registrar la aprobación de que sea público; y aplicar la protección de main, el escaneo de secretos y la integración con merge commit.
+- P6C: prestaciones, coberturas e importación (RF-CAT-003); espera el formato y una muestra del archivo de prestaciones (PA-11).
+- Significado de «tope sobre el valor pagado» (tope_por_valor_pagado) en el cálculo de RF-BEN-002, según el reglamento; y si la carencia distingue por sistema de salud (RF-CAT-004 la menciona; el diccionario la deja en el beneficio).
+- Valores reales de nemónicos, beneficios, códigos contables (PA-28), topes y parámetros, como TOPE_ANUAL_AFILIADO: los carga Mauricio por pantalla o llegan con la migración (D-P6B-2).
+- Si un proceso anual cerrado se puede reabrir y quién lo autoriza (hoy no se reabre).
 - API PDF (INT-14), detalle en .claude/skills/arquitectura/api-pdf.md: URL de producción (existe, falta entregarla), autenticación (la documentación no declara ninguna), sintaxis de las plantillas y de los parámetros, quién registra y versiona las plantillas, límites y tiempos de respuesta, y qué hacer si no responde.

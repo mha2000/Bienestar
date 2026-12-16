@@ -23,6 +23,7 @@ Dec 10, 2026 · @Mauricio
 | 0.2 + P4 del 14-12-2026 | 14-12-2026 | Permisos con aprobar, exportar y alcance en acceso.perfil\_permiso (D-P4-1); la Jefatura de Bienestar aprueba el ingreso de los usuarios (D-P4-2); las jefaturas exportan (D-P4-5); el RUT del usuario se guarda en acceso.usuario.run. Aprobado por Mauricio |
 | 0.2 + P5 del 14-12-2026 | 14-12-2026 | Consejo: sesión Ordinaria o Extraordinaria (D-P5-1); integrantes con nombre, representación y asistencia en consejo.sesion\_integrante (D-P5-2); materia del acuerdo en texto libre (D-P5-3); cambios auditados aun con el acta aprobada (D-P5-4); módulo compartido comun para exportar. Aprobado por Mauricio |
 | 0.2 + P6A del 15-12-2026 | 15-12-2026 | Catálogos simples: columna activo en todos (D-P6-3), CUT en región, provincia y comuna (D-P6-6), semilla de fuentes oficiales con copia en docs/fuentes (D-P6-2), pantalla genérica (D-P6-4), perfil Coordinación regional y región del usuario (D-P6-5, D-P4-3). Aprobado por Mauricio |
+| 0.2 + P6B del 15-12-2026 | 15-12-2026 | Nemónicos, beneficios y códigos contables con activo; reglas y topes con montos en pesos, versiones (S-2) y acuerdo obligatorio (D-P6B-3); parámetros sin lista fija (S-5); proceso anual con dos años abiertos (S-4) y folios por proceso; sin semilla de estas tablas (D-P6B-2); prestaciones y coberturas pasan a P6C (D-P6B-1). Aprobado por Mauricio |
 
 **Marcas usadas.** \[SUPUESTO\]: se asume por falta de dato y se justifica. \[SUGERIDO\]: no está en los insumos y requiere validación. PA-nn: pregunta abierta de la sección 18.
 
@@ -1289,7 +1290,7 @@ Cada módulo expone solo su interfaz pública. Las dependencias de esta tabla no
 | auditoria | Registro de eventos de auditoría | ninguno | - |
 | comun | Utilidades compartidas: exportar tablas a CSV y Excel | ninguno | - |
 | consejo | Sesiones, actas y acuerdos del Consejo. Los módulos que citan acuerdos implementan EnlacesDeAcuerdo | documento, auditoria, comun | - |
-| catalogo | Catálogos, reglas y parámetros. Pantalla genérica para los catálogos simples (D-P6-4) | consejo, auditoria, comun | - |
+| catalogo | Catálogos, reglas y parámetros. Pantalla genérica para los catálogos simples (D-P6-4). Interfaces públicas: Catalogos, ReglasDeBeneficio, Parametros, ProcesosAnuales y Folios; implementa EnlacesDeAcuerdo de consejo (P6B) | consejo, auditoria, comun | - |
 | persona | Datos de personas, direcciones y contactos | catalogo, auditoria | - |
 | acceso | Usuarios, perfiles y permisos | persona, catalogo, auditoria, comun | - |
 | documento | Adjuntos, certificados y firma | auditoria | DocumentoFirmado |
@@ -1340,10 +1341,10 @@ El modelo cubre todos los módulos; las tablas del MVP deben aprobarse antes de 
 
 **Folios.** Todos los procesos llevan un folio secuencial y anual, que parte nuevamente al abrir el año. Los contadores de cada proceso son independientes.
 
-- `catalogo.folio_secuencia`: proceso varchar(30), anio smallint, ultimo int (parte en 0); PK (proceso, anio).
+- `catalogo.folio_secuencia`: proceso varchar(30), anio smallint →proceso\_anual(anio), ultimo int (parte en 0); PK (proceso, anio); CHECK de los ocho procesos de la interfaz `ProcesoFolio` (P6B).
 - Las tablas `solicitud_incorporacion`, `desafiliacion`, `prestamo`, `convenio_solicitud` y `postulacion` agregan folio\_anio smallint y folio int, con UK (folio\_anio, folio); en filas migradas pueden quedar vacíos.
 - En `solicitud`, `nomina` y `egreso` el folio es su número anual.
-- &#91;SUGERIDO\] El folio se asigna al guardar, dentro de la misma transacción; un registro anulado conserva el suyo.
+- El folio se asigna al guardar, dentro de la misma transacción, con `Folios.siguiente` (P6B); si la transacción se revierte, el número no se consume. Un registro anulado conserva el suyo. Sin año abierto no hay folio (RN-011).
 
 ### 10.2 Diagrama entidad-relación del MVP
 
@@ -1436,18 +1437,18 @@ erDiagram
 | catalogo.institucion\_salud | sistema varchar(6), nombre varchar(80), activo boolean | CHECK FONASA o ISAPRE; UK nombre |
 | catalogo.parentesco | nombre varchar(40), activo boolean | UK nombre |
 | catalogo.programa | codigo varchar(5), nombre? varchar(100), activo boolean | UK codigo. Programa presupuestario o centro de costo |
-| catalogo.nemonico | codigo varchar(12), nombre varchar(150) | UK lower(codigo) |
-| catalogo.beneficio | nemonico\_id →nemonico, nombre varchar(200), tipo varchar(10), es\_catastrofe boolean, carencia\_meses smallint, activo boolean | CHECK tipo MEDICO o SUBSIDIO; carencia >= 0 |
-| catalogo.codigo\_contable | codigo varchar(10), descripcion varchar(150) | UK codigo |
-| catalogo.beneficio\_regla | beneficio\_id →beneficio, sistema\_salud? varchar(6), anio smallint, porcentaje? numeric(5,2), tope\_beneficio? numeric, tope\_anual? numeric, tope\_por\_valor\_pagado boolean, vigente\_desde date, vigente\_hasta? date, acuerdo\_id? →acuerdo | CHECK porcentaje 0 a 100; sin vigencias superpuestas por (beneficio, sistema). Sistema nulo: subsidio que no depende de salud |
+| catalogo.nemonico | codigo varchar(12), nombre varchar(150), activo boolean | UK lower(codigo); CHECK codigo en mayúsculas (S-1 de P6B) |
+| catalogo.beneficio | nemonico\_id →nemonico, nombre varchar(200), tipo varchar(10), es\_catastrofe boolean, carencia\_meses smallint, activo boolean | CHECK tipo MEDICO o SUBSIDIO; carencia >= 0; UK (nemonico\_id, lower(nombre)). Carencia propuesta por RN-004: 1 mes si es médico o de catástrofe, 6 en los demás casos |
+| catalogo.codigo\_contable | codigo varchar(10), descripcion varchar(150), activo boolean | UK codigo |
+| catalogo.beneficio\_regla | beneficio\_id →beneficio, sistema\_salud? varchar(6), anio smallint, porcentaje? numeric(5,2), tope\_beneficio? numeric(12,0), tope\_anual? numeric(12,0), tope\_por\_valor\_pagado boolean, vigente\_desde date, vigente\_hasta? date, acuerdo\_id? →acuerdo | CHECK porcentaje 0 a 100, montos >= 0, sistema FONASA o ISAPRE y vigencia dentro de anio; sin vigencias superpuestas por (beneficio, sistema), validado por el servicio (S-6 de P6B). Sistema nulo: subsidio que no depende de salud; un beneficio médico exige sistema. Lo vigente se cambia con una nueva versión (S-2 de P6B); acuerdo obligatorio en reglas nuevas (D-P6B-3) |
 | catalogo.beneficio\_regla\_cuenta | beneficio\_regla\_id →beneficio\_regla, codigo\_contable\_id →codigo\_contable, predeterminada boolean | PK (beneficio\_regla\_id, codigo\_contable\_id); una sola predeterminada por regla. Admite varios códigos por nemónico y sistema |
 | catalogo.prestacion | codigo\_fonasa varchar(10), nombre text, grupo? varchar(2), subgrupo? varchar(2), procedencia varchar(10) | UK codigo\_fonasa; CHECK procedencia FONASA o BIENESTAR (códigos propios) |
 | catalogo.cobertura | prestacion\_id →prestacion, beneficio\_regla\_id →beneficio\_regla, codigo\_contable\_id →codigo\_contable, tope\_bono? numeric, porcentaje? numeric(5,2), tope\_por\_valor\_pagado? boolean | UK (prestacion\_id, beneficio\_regla\_id); FK (beneficio\_regla\_id, codigo\_contable\_id) →beneficio\_regla\_cuenta |
-| catalogo.parametro | codigo varchar(40), valor numeric(14,4), vigente\_desde date, vigente\_hasta? date, definido\_por? varchar(80), acuerdo\_id? →acuerdo | UK (codigo, vigente\_desde) |
+| catalogo.parametro | codigo varchar(40), valor numeric(14,4), vigente\_desde date, vigente\_hasta? date, definido\_por? varchar(80), acuerdo\_id? →acuerdo | UK (codigo, vigente\_desde); CHECK codigo con mayúsculas, números y guion bajo; sin vigencias superpuestas por código. Sin lista fija de códigos (S-5 de P6B); acuerdo obligatorio en parámetros nuevos (D-P6B-3) |
 | consejo.sesion | anio smallint, numero int, fecha date, tipo varchar(15), integrantes smallint, asistentes smallint, acta\_documento\_id? →documento, aprobada\_en\_sesion\_id? →sesion | UK (anio, numero); CHECK asistentes <= integrantes; CHECK tipo ORDINARIA o EXTRAORDINARIA (D-P5-1); anio es el de la fecha. Integrantes y asistentes se calculan de sesion\_integrante |
 | consejo.sesion\_integrante | sesion\_id →sesion, orden int, nombre varchar(120), representacion? varchar(80), asistio boolean | PK (sesion\_id, orden), sin id propio. Nombre y representación, sin RUT (D-P5-2) |
 | consejo.acuerdo | sesion\_id →sesion, numero smallint, materia varchar(30), texto text | UK (sesion\_id, numero) |
-| catalogo.proceso\_anual | anio smallint, abierto\_en? date, cerrado\_en? date | UK anio |
+| catalogo.proceso\_anual | anio smallint, abierto\_en? date, cerrado\_en? date | UK anio. Puede haber dos años abiertos; un año cerrado no se reabre (S-4 de P6B) |
 
 ### 10.6 Diccionario: afiliado, beneficio y pago
 
@@ -1517,6 +1518,7 @@ erDiagram
 | Instituciones | Las cinco de la sección 3.5 | R1 |
 | Perfiles | Administrador, Jefatura de Bienestar, Beneficios, Finanzas, Jefe de Finanzas, Coordinación regional (P6A, D-P6-5) | R7; PA-03 y PA-32; definidos el 14-12-2026 |
 | Territorio, AFP, Isapres, unidades, parentescos, beneficios | Se cargan desde la migración | R4, DBF |
+| Nemónicos, beneficios, códigos contables, reglas y topes, parámetros | Sin semilla: se cargan por pantalla o con la migración (D-P6B-2) | Reglamento de Bienestar, PA-09, PA-28 |
 
 ### 10.9 Validaciones de datos
 

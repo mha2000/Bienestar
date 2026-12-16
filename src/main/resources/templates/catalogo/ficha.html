@@ -46,7 +46,16 @@
                      th:name="${campo.columna}" th:value="${valor}" th:attr="maxlength=${campo.largo},
                      aria-describedby='error-' + ${campo.columna}" th:required="${campo.obligatorio}"
                      th:classappend="${conError} ? 'is-invalid'">
-              <select th:unless="${campo.tipo == 'TEXTO'}" class="form-select" th:id="${campo.columna}"
+              <input th:if="${campo.tipo == 'ENTERO'}" type="number" class="form-control" th:id="${campo.columna}"
+                     th:name="${campo.columna}" th:value="${valor}" min="0" step="1" th:attr="max=${campo.largo},
+                     aria-describedby='error-' + ${campo.columna} + ' ayuda-' + ${campo.columna}"
+                     th:required="${campo.obligatorio}" th:classappend="${conError} ? 'is-invalid'">
+              <div th:if="${campo.tipo == 'SINO'}" class="form-check mt-2">
+                <input type="checkbox" class="form-check-input" th:id="${campo.columna}" th:name="${campo.columna}"
+                       value="true" th:checked="${#strings.equals(valor, 'true')}">
+                <label class="form-check-label" th:for="${campo.columna}">Sí</label>
+              </div>
+              <select th:if="${campo.tipo == 'OPCION' or campo.tipo == 'REFERENCIA'}" class="form-select" th:id="${campo.columna}"
                       th:name="${campo.columna}" th:required="${campo.obligatorio}"
                       th:attr="aria-describedby='error-' + ${campo.columna}" th:classappend="${conError} ? 'is-invalid'">
                 <option value="" th:text="${campo.obligatorio} ? 'Elija una opción' : 'Sin valor'">Elija</option>
@@ -55,6 +64,8 @@
               </select>
               <div th:id="'error-' + ${campo.columna}" class="invalid-feedback" th:if="${conError}"
                    th:text="${e.get(campo.columna)}">Error</div>
+              <div th:if="${campo.ayuda}" th:id="'ayuda-' + ${campo.columna}" class="form-text"
+                   th:text="${campo.ayuda}">Ayuda</div>
             </div>
           </div>
         </fieldset>
@@ -63,6 +74,34 @@
           <button th:if="${editable}" type="submit" class="btn btn-primary"><i class="bi bi-check-lg" aria-hidden="true"></i> Guardar</button>
         </div>
       </form>
+
+      <section th:if="${beneficios != null}" class="border-top mt-4 pt-3" aria-labelledby="titulo-beneficios">
+        <h2 id="titulo-beneficios" class="h5">Beneficios del nemónico</h2>
+        <table class="table table-sm align-middle">
+          <thead>
+            <tr><th scope="col">Beneficio</th><th scope="col">Tipo</th><th scope="col">Catástrofe</th>
+              <th scope="col">Carencia</th><th scope="col" th:text="'Reglas vigentes hoy (' + ${anioReglas} + ')'">Reglas</th>
+              <th scope="col">Estado</th></tr>
+          </thead>
+          <tbody>
+            <tr th:each="b : ${beneficios}">
+              <td><a th:href="@{/catalogos/beneficios/{id}(id=${b.id})}" th:text="${b.nombre}">Consulta médica</a></td>
+              <td th:text="${b.tipo}">Médico</td>
+              <td th:text="${b.catastrofe} ? 'Sí' : 'No'">No</td>
+              <td th:text="${b.carenciaMeses} + (${b.carenciaMeses == 1} ? ' mes' : ' meses')">1 mes</td>
+              <td th:text="${reglasPorBeneficio.get(b.id)}">Fonasa (53010101) · Isapre (sin código)</td>
+              <td th:text="${b.activo} ? 'Activo' : 'Inactivo'">Activo</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(beneficios)}">
+              <td colspan="6">El nemónico todavía no agrupa beneficios.</td>
+            </tr>
+          </tbody>
+        </table>
+        <div th:unless="${#lists.isEmpty(avisos)}" class="alert alert-warning" role="status">
+          <p class="mb-1"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Estos beneficios no se pueden solicitar hoy:</p>
+          <ul class="mb-0"><li th:each="a : ${avisos}" th:text="${a}">Exámenes: falta el código contable para Isapre</li></ul>
+        </div>
+      </section>
 
       <div th:if="${id != null}" class="border-top mt-4 pt-3">
         <h2 class="h5">Acciones</h2>

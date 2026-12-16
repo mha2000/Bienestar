@@ -42,7 +42,8 @@ soporte». Para encontrar el error:
   de la aplicación depende de la configuración de Alloy).
 
 Las fuentes oficiales de las semillas de catálogos (territorio, AFP e Isapres) están en `docs/fuentes/`, con su
-huella SHA-256 en `docs/fuentes/README.md`.
+huella SHA-256 en `docs/fuentes/README.md`. Nemónicos, beneficios, códigos contables, reglas y parámetros no tienen
+semilla: se cargan en Catálogos » Beneficios. Para emitir folios, primero se abre el año en Catálogos » Procesos anuales.
 
 La página que el ingress debe mostrar cuando la aplicación no responde (502, 503 y 504) está en
 `despliegue/ingress/`.
