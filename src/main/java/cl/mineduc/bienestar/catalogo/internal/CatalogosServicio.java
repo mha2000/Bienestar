@@ -5,6 +5,7 @@ import cl.mineduc.bienestar.auditoria.NuevoEvento;
 import cl.mineduc.bienestar.auditoria.UsuarioActual;
 import cl.mineduc.bienestar.catalogo.Catalogo;
 import cl.mineduc.bienestar.catalogo.Catalogos;
+import cl.mineduc.bienestar.catalogo.RegionDeUnidadesModificada;
 import cl.mineduc.bienestar.catalogo.ValorCatalogo;
 import cl.mineduc.bienestar.catalogo.internal.Campo.Tipo;
 import cl.mineduc.bienestar.catalogo.internal.DefinicionCatalogo.Unico;
@@ -17,9 +18,11 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -41,8 +44,11 @@ class CatalogosServicio implements Catalogos {
     private final JdbcClient jdbc;
     private final Auditoria auditoria;
     private final ObjectProvider<UsuarioActual> usuarioActual;
+    private final ApplicationEventPublisher eventos;
 
-    CatalogosServicio(JdbcClient jdbc, Auditoria auditoria, ObjectProvider<UsuarioActual> usuarioActual) {
+    CatalogosServicio(JdbcClient jdbc, Auditoria auditoria, ObjectProvider<UsuarioActual> usuarioActual,
+            ApplicationEventPublisher eventos) {
+        this.eventos = eventos;
         this.jdbc = jdbc;
         this.auditoria = auditoria;
         this.usuarioActual = usuarioActual;
@@ -61,6 +67,45 @@ class CatalogosServicio implements Catalogos {
         DefinicionCatalogo d = DefinicionCatalogo.de(catalogo);
         return jdbc.sql(seleccionValor(d) + " where t.id = :id").param("id", id).query((rs, n) -> valor(rs))
                 .optional();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<Long> regionDeUnidad(long unidadId) {
+        return jdbc.sql("select p.region_id from catalogo.unidad u join catalogo.comuna c on c.id = u.comuna_id "
+                        + "join catalogo.provincia p on p.id = c.provincia_id where u.id = :id")
+                .param("id", unidadId).query(Long.class).optional();
+    }
+
+    /** Avisa a quienes guardan la región de una unidad si el cambio pudo moverla (D-E2-3). */
+    private void avisarCambioDeRegion(Catalogo catalogo, long id, Map<String, Object> antes,
+            Map<String, Object> despues) {
+        String columna;
+        String unidades;
+        switch (catalogo) {
+            case UNIDAD -> {
+                columna = "comuna_id";
+                unidades = "select id from catalogo.unidad where id = :id";
+            }
+            case COMUNA -> {
+                columna = "provincia_id";
+                unidades = "select id from catalogo.unidad where comuna_id = :id";
+            }
+            case PROVINCIA -> {
+                columna = "region_id";
+                unidades = "select u.id from catalogo.unidad u join catalogo.comuna c on c.id = u.comuna_id "
+                        + "where c.provincia_id = :id";
+            }
+            default -> {
+                return;
+            }
+        }
+        if (!Objects.equals(normalizar(antes).get(columna), normalizar(despues).get(columna))) {
+            List<Long> afectadas = jdbc.sql(unidades).param("id", id).query(Long.class).list();
+            if (!afectadas.isEmpty()) {
+                eventos.publishEvent(new RegionDeUnidadesModificada(afectadas));
+            }
+        }
     }
 
     /** Valores activos cuyo padre es el indicado, por ejemplo las provincias de una región. */
@@ -128,6 +173,7 @@ class CatalogosServicio implements Catalogos {
         sentencia.param("ahora", ahora()).param("usuario", usuario()).param("id", id).update();
         if (!normalizar(actual.valores()).equals(normalizar(valores))) {
             auditoria.registrar(new NuevoEvento(MODULO, d.tabla(), id, "MODIFICAR", actual.valores(), valores));
+            avisarCambioDeRegion(catalogo, id, actual.valores(), valores);
         }
     }
 
