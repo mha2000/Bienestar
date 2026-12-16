@@ -160,6 +160,11 @@ Aprobación del código en GitHub:
 - 15-12-2026 · D-P6B-2: nemónicos, beneficios, códigos contables, reglas y parámetros no se siembran en Flyway; se cargan por pantalla o con la migración de datos · Mauricio
 - 15-12-2026 · D-P6B-3: toda regla de beneficio y todo parámetro nuevo exige el acuerdo del Consejo (RN-037); las filas migradas pueden no tenerlo · Mauricio
 - 15-12-2026 · Plan de P6B aprobado con S-1 a S-6 (docs/plan-E1-P6B.md): nemónico en mayúsculas; lo vigente se cambia con una versión nueva; copiar año; dos años abiertos a la vez y abrir o cerrar con M; parámetros sin lista fija (TOPE_ANUAL_AFILIADO); vigencias validadas en el servicio, sin btree_gist · Mauricio
+- 16-12-2026 · D-E2-1: el ensayo de migración de afiliados y cargas es un proceso de importación probado solo con datos inventados; lo ejecuta Mauricio en su PC con datos enmascarados · Mauricio
+- 16-12-2026 · D-E2-2: hasta que existan los descuentos (E4), la morosidad es una marca manual de la Jefatura de Bienestar, con motivo e historial, que recalcula la habilitación · Mauricio
+- 16-12-2026 · D-E2-3: la región de un afiliado es la de la comuna de su unidad; sin unidad o sin comuna, no lo ve ninguna Coordinación regional · Mauricio
+- 16-12-2026 · D-E2-4: el banco de la cuenta bancaria sale de un catálogo sembrado desde la lista oficial de la CMF, con copia y huella en docs/fuentes · Mauricio
+- 16-12-2026 · Plan de E2 aprobado con S-1 a S-5 (docs/plan-E2.md): plan y pull request por paso en ramas `feature/E2-Pn-nombre`; sin habilitación manual excepcional en E2; solo la renuncia exige acuerdo del Consejo; aviso de vencimiento en una sola réplica; importación desde CSV en UTF-8 · Mauricio
 
 ## Fuera de alcance
 
