@@ -80,7 +80,7 @@ Qué aprueba cada X:
 | ID | Permiso | Condición |
 |---|---|---|
 | C-01 | P-06, P-07 | [SUGERIDO] Quien registra no aprueba ni autoriza el pago de lo registrado (RN-033). Excepción temporal (12-12-2026): BNF puede aprobar las solicitudes que creó |
-| C-02 | P-04, P-06, P-13 | Coordinación regional solo ve datos de su región y no paga (RN-028). Perfil sembrado en P6A con alcance R; el usuario debe tener región (D-P6-5) y el filtro de datos se aplica en cada módulo |
+| C-02 | P-04, P-06, P-13 | Coordinación regional solo ve datos de su región y no paga (RN-028). Perfil sembrado en P6A con alcance R; el usuario debe tener región (D-P6-5) y el filtro de datos se aplica en cada módulo, con `AlcanceActual`. Aplicado en afiliados desde E2-P1: ve la ficha completa de su región, en solo lectura (D-E2-P1-2) |
 | C-03 | Todos | [SUGERIDO] Ningún registro de negocio se elimina físicamente (RN-032) |
 | C-04 | P-01 | Debe existir al menos un usuario Administrador activo [SUGERIDO] (RF-ACC-004) |
 | C-05 | Todos (rol AFI) | El acceso del afiliado es de fase 2 (PA-02, cerrada el 12-12-2026) |
@@ -88,6 +88,7 @@ Qué aprueba cada X:
 | C-07 | P-04 | FIN modifica solo la cuenta de transferencia (la semilla le da solo V en AFI; el módulo de afiliados habilita este cambio). Todo cambio se avisa al afiliado, y si lo hizo el afiliado también a Finanzas (RN-055); la cuenta nueva no entra en una nómina sin la aprobación de JFI (RN-040, RN-046) |
 | C-08 | P-06 | Nadie aprueba una solicitud en la que tenga interés (RN-057) |
 | C-09 | Todos (rol FIN) | Finanzas no elimina registros (RN-057) |
+| C-10 | P-04 | Registrar a quien ya está afiliado exige crear y aprobar con un mismo perfil: lo hace la Jefatura de Bienestar (D-E2-P1-1). Crear con un perfil y aprobar con otro no alcanza |
 | C-10 | P-07, P-08, P-12 | [SUGERIDO] JFI solo agrega sus aprobaciones; para operar pagos, aportes y conciliación se le asigna también FIN |
 
 ## 6. Pantallas por rol

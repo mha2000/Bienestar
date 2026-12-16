@@ -168,6 +168,8 @@ Aprobación del código en GitHub:
 - 16-12-2026 · D-E2-P1-1: a quien ya está afiliado hoy lo registra solo la Jefatura de Bienestar, con su fecha de afiliación; los afiliados nuevos entran por la solicitud de incorporación (E2-P2) · Mauricio
 - 16-12-2026 · D-E2-P1-2: la Coordinación regional ve la ficha completa de los afiliados de su región, en solo lectura · Mauricio
 - 16-12-2026 · Plan de E2-P1 aprobado con S-1 a S-6 (docs/plan-E2-P1.md): campos obligatorios, con calidad jurídica opcional para jubilados; RUT no editable; una dirección particular, una laboral y varios contactos; exportación sin datos particulares, AFP ni Isapre; sin pestaña Historial en P1; título y SERBIMA ocultos hasta PA-07 · Mauricio
+- 16-12-2026 · D-E2-P1-3: el correo que recibe las contraseñas temporales es propio del usuario (acceso.usuario.correo_acceso) y solo se cambia desde Usuarios, sin autocompletado; la confirmación del reseteo muestra la dirección. Ninguna credencial se envía a un correo editable desde otro módulo (hallazgo de la revisión de seguridad de E2-P1) · Mauricio
+- 16-12-2026 · D-E2-P1-4: cuando cambia cualquier dato personal, se avisa a la persona en su primer correo registrado (persona.primer_correo), que ninguna pantalla modifica; el aviso dice qué cambió, sin los valores · Mauricio
 
 ## Fuera de alcance
 
@@ -206,4 +208,7 @@ Aprobación del código en GitHub:
 - Significado de «tope sobre el valor pagado» (tope_por_valor_pagado) en el cálculo de RF-BEN-002, según el reglamento; y si la carencia distingue por sistema de salud (RF-CAT-004 la menciona; el diccionario la deja en el beneficio).
 - Valores reales de nemónicos, beneficios, códigos contables (PA-28), topes y parámetros, como TOPE_ANUAL_AFILIADO: los carga Mauricio por pantalla o llegan con la migración (D-P6B-2).
 - Si un proceso anual cerrado se puede reabrir y quién lo autoriza (hoy no se reabre).
+- Regla de alerta en Grafana (desde Loki) para evento=AVISO_CAMBIO_NO_ENVIADO: el cambio de datos se guardó, pero el aviso a la persona no salió.
+- Qué hacer con el aviso de cambio de datos cuando la persona no tiene ningún correo, o cuando su primer correo ya no le pertenece: quién puede corregir esa dirección y con qué verificación (D-E2-P1-4).
+- Si debe auditarse quién consulta la ficha de un afiliado, además de quién la modifica o la exporta (Ley 21.719).
 - API PDF (INT-14), detalle en .claude/skills/arquitectura/api-pdf.md: URL de producción (existe, falta entregarla), autenticación (la documentación no declara ninguna), sintaxis de las plantillas y de los parámetros, quién registra y versiona las plantillas, límites y tiempos de respuesta, y qué hacer si no responde.

@@ -45,6 +45,10 @@ Las fuentes oficiales de las semillas de catálogos (territorio, AFP e Isapres) 
 huella SHA-256 en `docs/fuentes/README.md`. Nemónicos, beneficios, códigos contables, reglas y parámetros no tienen
 semilla: se cargan en Catálogos » Beneficios. Para emitir folios, primero se abre el año en Catálogos » Procesos anuales.
 
+El sistema envía dos tipos de correo: contraseñas temporales y avisos a una persona cuando cambian sus datos
+personales. En desarrollo use un servidor de correo local de prueba. Si un aviso no se puede enviar, el cambio
+se guarda igual y queda un log con `evento=AVISO_CAMBIO_NO_ENVIADO`.
+
 La página que el ingress debe mostrar cuando la aplicación no responde (502, 503 y 504) está en
 `despliegue/ingress/`.
 

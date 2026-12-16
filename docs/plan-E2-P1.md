@@ -2,7 +2,7 @@
 
 Estado: **aprobado por Mauricio el 16-12-2026, con D-E2-P1-1, D-E2-P1-2 y S-1 a S-6** · Fecha: 16-12-2026 · Aprueba: Mauricio (etapa MVP)
 
-Avance (16-12-2026): P1.1 a P1.5 hechos y verificados con `mvn clean verify` (al cerrar P1.5: 75 pruebas unitarias y 214 de integración en verde, regla de cobertura cumplida). Falta P1.6, la revisión de seguridad y la documentación.
+Avance (16-12-2026): P1.1 a P1.6 hechos, con `mvn clean verify` en verde (75 pruebas unitarias y 228 de integración, regla de cobertura cumplida). Falta la prueba manual de la sección 1, que hace Mauricio en su PC; para los avisos y las contraseñas temporales necesita el servidor de correo local.
 
 Ajustes al implementar:
 
@@ -21,6 +21,7 @@ Ajustes al implementar:
 - P1.5: `V14` agrega a afiliado.afiliado una copia del RUT y del nombre, para buscar, ordenar y paginar sin consultar las tablas de persona (A-5). persona publica `PersonaModificada` y afiliado actualiza la copia en la misma transacción, también cuando el nombre se cambia desde Usuarios.
 - P1.5: ordenar, paginar y exportar también van por POST, con los filtros. Un texto de 5 a 8 dígitos se busca como comienzo de RUT; cualquier otro, como palabras del nombre en cualquier orden.
 - P1.5: la Coordinación regional no ve el filtro de región.
+- P1.6: la revisión de seguridad encontró una falla alta, introducida por la rama: la contraseña temporal se enviaba al correo institucional de la persona, que P1 hizo editable desde la ficha; quien editara la ficha de un usuario podía recibir su clave. Mauricio decidió el arreglo (D-E2-P1-3, con `V15`) y agregó el aviso de cambio de datos personales al primer correo registrado (D-E2-P1-4, con `V16`). `CorreoDeAccesoIT` reproduce el ataque.
 
 Parte de docs/plan-E2.md (paso E2-P1). Usa RF-AFI-002 y RF-AFI-005, las secciones 10.4, 10.6 y 10.9 del DRS, la matriz de permisos 0.4 (P-04, C-02) y D-E2-3 (región del afiliado).
 
