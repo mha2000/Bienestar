@@ -2,7 +2,7 @@
 
 Estado: **aprobado por Mauricio el 17-12-2026, con D-E2-P2-1 a D-E2-P2-4 y S-1 a S-5** · Fecha: 17-12-2026 · Aprueba: Mauricio (etapa MVP)
 
-Avance (17-12-2026): P2.1 y P2.2 hechos y verificados con `mvn clean verify` (75 pruebas unitarias y 258 de integración en verde, regla de cobertura cumplida).
+Avance (17-12-2026): P2.1 a P2.3 hechos y verificados con `mvn clean verify` (75 pruebas unitarias y 272 de integración en verde, regla de cobertura cumplida).
 
 Ajustes al implementar:
 
@@ -12,6 +12,7 @@ Ajustes al implementar:
 - P2.1: se puede ingresar una solicitud incompleta; desde el inicio se exigen solo RUT, nombres y apellido paterno. El RUT no se corrige: si está mal, la solicitud se rechaza y se ingresa otra.
 - P2.2: hay a lo más un documento vigente de cada clase; volver a adjuntar lo reemplaza y el anterior se conserva con borrado lógico. Los adjuntos se cambian solo con la solicitud en preparación, y cada cambio sube su versión.
 - P2.2: la descarga se pide por solicitud y clase, nunca por id de documento. Adjuntar y quitar quedan en el servicio; sus formularios llegan con las pantallas de P2.3.
+- P2.3: la entrada del menú se muestra solo con alcance total en AFI, porque la Coordinación regional tiene V pero no ve solicitudes (S-5). El formulario parte en blanco aunque la persona ya esté en el sistema; qué se conserva de sus datos anteriores se resuelve al registrar la afiliación, en P2.4.
 
 Parte de docs/plan-E2.md (paso E2-P2) y depende de E2-P1. Usa RF-AFI-001, RN-002, RN-004, RN-033, RN-049, RN-050 y el formulario «Solicitud de afiliación funcionario/a activo/a 2026» del Servicio de Bienestar, entregado por Mauricio el 17-12-2026.
 

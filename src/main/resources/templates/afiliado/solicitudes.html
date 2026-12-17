@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Solicitudes de incorporación')}"></head>
+<body>
+<header th:replace="~{fragmentos :: encabezado}"></header>
+<nav th:replace="~{fragmentos :: ruta('Solicitudes de incorporación')}"></nav>
+
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-md-3 col-lg-2 border-end py-3">
+      <nav th:replace="~{fragmentos :: menu('solicitudes')}"></nav>
+    </div>
+    <main class="col-md-9 col-lg-10 py-4 px-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h1 class="h3 mb-0">Solicitudes de incorporación</h1>
+        <a th:if="${puedeIngresar}" th:href="@{/afiliados/solicitudes/nueva}" class="btn btn-primary">
+          <i class="bi bi-plus-lg" aria-hidden="true"></i> Nueva solicitud</a>
+      </div>
+
+      <!-- Buscar y paginar van por POST: el RUT y el nombre no quedan en la dirección -->
+      <form th:action="@{/afiliados/solicitudes/buscar}" method="post">
+        <button type="submit" class="d-none" tabindex="-1" aria-hidden="true">Buscar</button>
+        <fieldset class="row g-2 align-items-end mb-3">
+          <legend class="visually-hidden">Filtros</legend>
+          <div class="col-sm-6 col-lg-4">
+            <label for="filtro-estado" class="form-label">Estado</label>
+            <select id="filtro-estado" name="estado" class="form-select">
+              <option value="">Todos</option>
+              <option th:each="o : ${estados}" th:value="${o.valor}" th:text="${o.etiqueta}"
+                      th:selected="${o.valor == estado}">En revisión</option>
+            </select>
+          </div>
+          <div class="col-sm-6 col-lg-6">
+            <label for="filtro-texto" class="form-label">RUT o nombre</label>
+            <input type="text" id="filtro-texto" name="texto" class="form-control" maxlength="100" autocomplete="off"
+                   th:value="${texto}">
+          </div>
+          <div class="col-lg-2">
+            <button type="submit" class="btn btn-primary w-100"><i class="bi bi-search" aria-hidden="true"></i> Buscar</button>
+          </div>
+        </fieldset>
+
+        <div class="table-responsive">
+          <table class="table table-striped align-middle">
+            <thead>
+              <tr>
+                <th scope="col">Folio</th>
+                <th scope="col">Recibida</th>
+                <th scope="col">RUT</th>
+                <th scope="col">Nombre</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Adjuntos</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="f : ${resultado.filas}">
+                <td class="text-nowrap"><a th:href="@{/afiliados/solicitudes/{id}(id=${f.id})}" th:text="${f.folio}">2026-12</a></td>
+                <td class="text-nowrap" th:text="${f.recibida}">15-12-2026</td>
+                <td class="text-nowrap" th:text="${f.rut}">11.111.111-1</td>
+                <td th:text="${f.nombre}">Pérez Inventada, Ana</td>
+                <td th:text="${f.estado}">En revisión</td>
+                <td class="text-nowrap" th:text="${f.adjuntos}">3 de 3</td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(resultado.filas)}">
+                <td colspan="6">No hay resultados para los filtros</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <span th:text="'Mostrando ' + ${resultado.desde()} + ' a ' + ${resultado.hasta()} + ' de ' + ${resultado.total}">Mostrando</span>
+          <nav aria-label="Páginas" th:if="${resultado.paginas() > 1}">
+            <ul class="pagination mb-0 flex-wrap">
+              <li class="page-item" th:each="n : ${#numbers.sequence(1, resultado.paginas())}"
+                  th:classappend="${n == resultado.pagina} ? 'active'">
+                <button type="submit" class="page-link" name="pagina" th:value="${n}" th:text="${n}"
+                        th:attr="aria-current=${n == resultado.pagina} ? 'page' : null">1</button>
+              </li>
+            </ul>
+          </nav>
+        </div>
+      </form>
+    </main>
+  </div>
+</div>
+
+<footer th:replace="~{fragmentos :: pie}"></footer>
+<th:block th:replace="~{fragmentos :: scripts}"></th:block>
+<th:block th:replace="~{fragmentos :: avisoSesion}"></th:block>
+</body>
+</html>

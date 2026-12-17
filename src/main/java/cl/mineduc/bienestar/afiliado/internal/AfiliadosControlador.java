@@ -1,8 +1,5 @@
 package cl.mineduc.bienestar.afiliado.internal;
 
-import cl.mineduc.bienestar.catalogo.Catalogo;
-import cl.mineduc.bienestar.catalogo.Catalogos;
-import cl.mineduc.bienestar.catalogo.ValorCatalogo;
 import cl.mineduc.bienestar.comun.AlcanceActual;
 import cl.mineduc.bienestar.persona.AntecedenteInvalidoException;
 import cl.mineduc.bienestar.persona.Rut;
@@ -44,24 +41,16 @@ class AfiliadosControlador {
     public record FilaContacto(int indice) {
     }
 
-    private static final Map<String, String> SEXOS = mapa("F", "Femenino", "M", "Masculino");
-    private static final Map<String, String> ESTADOS_CIVILES = mapa("SOLTERO", "Soltero", "CASADO", "Casado", "VIUDO",
-            "Viudo", "OTRO", "Otro");
-    private static final Map<String, String> SITUACIONES = mapa("ACTIVO", "Activo", "JUBILADO", "Jubilado");
-    private static final Map<String, String> CALIDADES = mapa("PLANTA", "Planta", "CONTRATA", "Contrata");
-    private static final Map<String, String> ESCALAFONES = mapa("DIRECTIVO", "Directivo", "PROFESIONAL", "Profesional",
-            "TECNICO", "Técnico", "ADMINISTRATIVO", "Administrativo", "AUXILIAR", "Auxiliar");
-    private static final Map<String, String> SI_NO = mapa("true", "Sí", "false", "No");
     private static final Map<String, String> ESTADOS = mapa("VIGENTE", "Vigente", "RENUNCIADO", "Renunciado",
             "FALLECIDO", "Fallecido");
 
     private final AfiliadosServicio servicio;
-    private final Catalogos catalogos;
+    private final ListasFicha listas;
     private final AlcanceActual alcances;
 
-    AfiliadosControlador(AfiliadosServicio servicio, Catalogos catalogos, AlcanceActual alcances) {
+    AfiliadosControlador(AfiliadosServicio servicio, ListasFicha listas, AlcanceActual alcances) {
         this.servicio = servicio;
-        this.catalogos = catalogos;
+        this.listas = listas;
         this.alcances = alcances;
     }
 
@@ -183,21 +172,7 @@ class AfiliadosControlador {
         modelo.addAttribute(ERRORES, errores);
         modelo.addAttribute("pestana", pestana(errores));
         modelo.addAttribute("contactos", filasDeContacto(valores, editable));
-        modelo.addAttribute("sexos", opciones(SEXOS));
-        modelo.addAttribute("estadosCiviles", opciones(ESTADOS_CIVILES));
-        modelo.addAttribute("situaciones", opciones(SITUACIONES));
-        modelo.addAttribute("calidades", opciones(CALIDADES));
-        modelo.addAttribute("escalafones", opciones(ESCALAFONES));
-        modelo.addAttribute("siNo", opciones(SI_NO));
-        List<Opcion> comunas = opciones(catalogos.vigentes(Catalogo.COMUNA));
-        modelo.addAttribute("comunasParticular", conElegido(comunas, Catalogo.COMUNA, valores.get("particular_comuna")));
-        modelo.addAttribute("comunasLaboral", conElegido(comunas, Catalogo.COMUNA, valores.get("laboral_comuna")));
-        modelo.addAttribute("instituciones", vigentesConElegido(Catalogo.INSTITUCION, valores.get("institucion_id")));
-        modelo.addAttribute("unidades", vigentesConElegido(Catalogo.UNIDAD, valores.get("unidad_id")));
-        modelo.addAttribute("programas", vigentesConElegido(Catalogo.PROGRAMA, valores.get("programa_id")));
-        modelo.addAttribute("previsiones",
-                vigentesConElegido(Catalogo.PREVISION, valores.get("institucion_previsional_id")));
-        modelo.addAttribute("saludes", vigentesConElegido(Catalogo.SALUD, valores.get("institucion_salud_id")));
+        listas.agregar(modelo, valores);
         return VISTA_FICHA;
     }
 
@@ -251,30 +226,6 @@ class AfiliadosControlador {
             contactos.add(new FilaContacto(i));
         }
         return contactos;
-    }
-
-    private List<Opcion> vigentesConElegido(Catalogo catalogo, String elegido) {
-        return conElegido(opciones(catalogos.vigentes(catalogo)), catalogo, elegido);
-    }
-
-    /** D-P6-3: el valor que ya tenía se sigue mostrando aunque esté inactivo. */
-    private List<Opcion> conElegido(List<Opcion> vigentes, Catalogo catalogo, String elegido) {
-        if (elegido == null || !elegido.matches("\\d{1,18}")
-                || vigentes.stream().anyMatch(o -> o.valor().equals(elegido))) {
-            return vigentes;
-        }
-        List<Opcion> opciones = new ArrayList<>(vigentes);
-        catalogos.buscar(catalogo, Long.parseLong(elegido))
-                .ifPresent(v -> opciones.add(0, new Opcion(elegido, v.etiqueta())));
-        return opciones;
-    }
-
-    private static List<Opcion> opciones(List<ValorCatalogo> valores) {
-        return valores.stream().map(v -> new Opcion(String.valueOf(v.id()), v.etiqueta())).toList();
-    }
-
-    private static List<Opcion> opciones(Map<String, String> valores) {
-        return valores.entrySet().stream().map(e -> new Opcion(e.getKey(), e.getValue())).toList();
     }
 
     private static Map<String, String> mapa(String... pares) {

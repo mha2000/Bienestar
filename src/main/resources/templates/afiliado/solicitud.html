@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza(${titulo})}"></head>
+<body>
+<header th:replace="~{fragmentos :: encabezado}"></header>
+<nav class="ruta px-4 py-2" aria-label="Ruta">Estás en » <a th:href="@{/}">Inicio</a> »
+  <a th:href="@{/afiliados/solicitudes}">Solicitudes de incorporación</a> » <span th:text="${titulo}">Solicitud</span></nav>
+
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-md-3 col-lg-2 border-end py-3">
+      <nav th:replace="~{fragmentos :: menu('solicitudes')}"></nav>
+    </div>
+    <main class="col-md-9 col-lg-10 py-4 px-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+          <h1 class="h3 mb-0" th:text="${titulo}">Solicitud 2026-12</h1>
+          <p class="text-body-secondary mb-0" th:text="${rutFormateado}">11.111.111-1</p>
+        </div>
+        <span th:unless="${nueva}" class="badge fs-6 text-bg-secondary" th:text="${solicitud.estado.nombre}">En preparación</span>
+      </div>
+
+      <div th:if="${mensaje}" class="alert alert-success" role="status">
+        <i class="bi bi-check-circle" aria-hidden="true"></i> <span th:text="${mensaje}">Mensaje</span>
+      </div>
+      <div th:if="${!errores.isEmpty()}" class="alert alert-danger" role="alert">
+        <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+        <span th:each="e : ${errores}" th:text="${e.value}">Error</span>
+      </div>
+      <div th:if="${!nueva and solicitud.motivo != null and solicitud.estado.name() == 'EN_PREPARACION'}"
+           class="alert alert-warning" role="status">
+        <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+        La Jefatura devolvió esta solicitud: <span th:text="${solicitud.motivo}">Motivo</span>
+      </div>
+      <div th:if="${!nueva and solicitud.motivo != null and solicitud.estado.name() == 'RECHAZADA'}"
+           class="alert alert-secondary" role="status">
+        <i class="bi bi-x-circle" aria-hidden="true"></i>
+        Motivo del rechazo: <span th:text="${solicitud.motivo}">Motivo</span>
+      </div>
+
+      <form method="post" novalidate
+            th:action="${nueva} ? @{/afiliados/solicitudes} : @{/afiliados/solicitudes/{id}(id=${solicitud.id})}">
+        <input th:if="${nueva}" type="hidden" name="rut" th:value="${rutNormalizado}">
+        <input th:unless="${nueva}" type="hidden" name="version" th:value="${v.get('version')}">
+
+        <!-- Pestañas sin JavaScript, como en la ficha -->
+        <div class="pestanas">
+          <input type="radio" class="pestana-opcion" name="_pestana" id="pestana-personal" value="personal"
+                 th:checked="${pestana == 'personal'}">
+          <label class="pestana-titulo" for="pestana-personal">Personal</label>
+          <input type="radio" class="pestana-opcion" name="_pestana" id="pestana-laboral" value="laboral"
+                 th:checked="${pestana == 'laboral'}">
+          <label class="pestana-titulo" for="pestana-laboral">Laboral</label>
+          <input type="radio" class="pestana-opcion" name="_pestana" id="pestana-prevision" value="prevision"
+                 th:checked="${pestana == 'prevision'}">
+          <label class="pestana-titulo" for="pestana-prevision">Previsión y salud</label>
+
+          <fieldset class="pestana-panel" data-pestana="personal" th:disabled="${!editable}">
+            <legend class="visually-hidden">Datos personales</legend>
+            <div class="row g-3">
+              <div class="col-md-4" th:insert="~{afiliado/campos :: texto('nombres', 'Nombres *', 100, 'text')}"></div>
+              <div class="col-md-4" th:insert="~{afiliado/campos :: texto('apellido_paterno', 'Apellido paterno *', 60, 'text')}"></div>
+              <div class="col-md-4" th:insert="~{afiliado/campos :: texto('apellido_materno', 'Apellido materno', 60, 'text')}"></div>
+              <div class="col-md-4" th:insert="~{afiliado/campos :: texto('fecha_nacimiento', 'Fecha de nacimiento', 10, 'date')}"></div>
+              <div class="col-md-4" th:insert="~{afiliado/campos :: lista('sexo', 'Sexo', ${sexos})}"></div>
+              <div class="col-md-4" th:insert="~{afiliado/campos :: lista('estado_civil', 'Estado civil', ${estadosCiviles})}"></div>
+              <div class="col-md-6" th:insert="~{afiliado/campos :: texto('correo_personal', 'Correo personal', 150, 'email')}"></div>
+              <div class="col-md-6" th:insert="~{afiliado/campos :: texto('correo_institucional', 'Correo institucional', 150, 'email')}"></div>
+            </div>
+            <h2 class="h6 mt-4">Domicilio particular</h2>
+            <div class="row g-3">
+              <div class="col-md-6" th:insert="~{afiliado/campos :: texto('particular_calle', 'Calle y número', 254, 'text')}"></div>
+              <div class="col-md-3" th:insert="~{afiliado/campos :: lista('particular_comuna', 'Comuna', ${comunasParticular})}"></div>
+              <div class="col-md-3" th:insert="~{afiliado/campos :: texto('particular_telefono', 'Teléfono móvil', 140, 'text')}"></div>
+            </div>
+          </fieldset>
+
+          <fieldset class="pestana-panel" data-pestana="laboral" th:disabled="${!editable}">
+            <legend class="visually-hidden">Datos laborales</legend>
+            <div class="row g-3">
+              <div class="col-md-4" th:insert="~{afiliado/campos :: lista('calidad_juridica', 'Planta o contrata', ${calidades})}"></div>
+              <div class="col-md-4" th:insert="~{afiliado/campos :: lista('escalafon', 'Escalafón', ${escalafones})}"></div>
+              <div class="col-md-4" th:insert="~{afiliado/campos :: texto('grado', 'Grado', 2, 'text')}"></div>
+              <div class="col-md-6" th:insert="~{afiliado/campos :: lista('institucion_id', 'Institución', ${instituciones})}"></div>
+              <div class="col-md-6" th:insert="~{afiliado/campos :: lista('unidad_id', 'Dependencia (unidad)', ${unidades})}"></div>
+              <div class="col-md-4" th:insert="~{afiliado/campos :: texto('fecha_ingreso_institucion', 'Ingreso al Mineduc', 10, 'date')}"></div>
+              <div class="col-md-4" th:insert="~{afiliado/campos :: texto('laboral_telefono', 'Teléfono laboral', 140, 'text')}"></div>
+            </div>
+          </fieldset>
+
+          <fieldset class="pestana-panel" data-pestana="prevision" th:disabled="${!editable}">
+            <legend class="visually-hidden">Previsión y salud</legend>
+            <div class="row g-3">
+              <div class="col-md-6" th:insert="~{afiliado/campos :: lista('institucion_previsional_id', 'AFP o IPS', ${previsiones})}"></div>
+              <div class="col-md-6" th:insert="~{afiliado/campos :: lista('institucion_salud_id', 'Fonasa o Isapre', ${saludes})}"></div>
+            </div>
+          </fieldset>
+        </div>
+
+        <p th:if="${editable}" class="form-text mt-3">* Necesario para guardar. El resto se puede completar después, antes de enviar.</p>
+        <div class="d-flex justify-content-end gap-2 mt-3">
+          <a th:href="@{/afiliados/solicitudes}" class="btn btn-outline-secondary">Cerrar</a>
+          <button th:if="${editable}" type="submit" class="btn" th:classappend="${nueva} ? 'btn-primary' : 'btn-outline-primary'">
+            <i class="bi bi-check-lg" aria-hidden="true"></i> <span th:text="${nueva} ? 'Ingresar solicitud' : 'Guardar datos'">Guardar</span></button>
+        </div>
+      </form>
+
+      <th:block th:unless="${nueva}">
+        <section id="adjuntos" class="border-top mt-4 pt-3" aria-labelledby="titulo-adjuntos">
+          <h2 id="titulo-adjuntos" class="h5">Documentos adjuntos</h2>
+          <p th:if="${editable}" class="form-text">PDF, JPEG o PNG, hasta 10 MB cada uno. Guarde antes los cambios en los datos.</p>
+          <div th:if="${errorAdjunto}" class="alert alert-danger" role="alert">
+            <i class="bi bi-exclamation-circle" aria-hidden="true"></i> <span th:text="${errorAdjunto}">Error</span>
+          </div>
+          <ul class="list-group">
+            <li class="list-group-item" th:each="a : ${adjuntos}">
+              <div class="d-flex flex-wrap align-items-center gap-2">
+                <i class="bi" aria-hidden="true" th:classappend="${a.documento != null} ? 'bi-check-circle-fill text-success' : 'bi-circle text-body-secondary'"></i>
+                <strong th:text="${a.clase.nombre} + (${a.clase.obligatorio} ? '' : ' (opcional)')">Formulario firmado</strong>
+                <th:block th:if="${a.documento != null}">
+                  <span class="text-break" th:text="${a.documento.nombre}">formulario.pdf</span>
+                  <a th:href="@{/afiliados/solicitudes/{id}/adjuntos/{clase}(id=${solicitud.id},clase=${a.clase.name()})}">
+                    <i class="bi bi-download" aria-hidden="true"></i> Descargar</a>
+                </th:block>
+                <span th:if="${a.documento == null}" class="text-body-secondary">Sin archivo</span>
+              </div>
+              <div th:if="${editable}" class="d-flex flex-wrap align-items-start gap-2 mt-2">
+                <form method="post" enctype="multipart/form-data" class="d-flex flex-wrap align-items-start gap-2"
+                      th:action="@{/afiliados/solicitudes/{id}/adjuntos/{clase}(id=${solicitud.id},clase=${a.clase.name()})}">
+                  <input type="hidden" name="version" th:value="${solicitud.version}">
+                  <div>
+                    <input type="file" name="archivo" class="form-control form-control-sm" accept=".pdf,.jpg,.jpeg,.png" required
+                           data-max-bytes="10485760" th:attr="aria-label='Archivo para ' + ${a.clase.nombre}">
+                    <div class="invalid-feedback"></div>
+                  </div>
+                  <button type="submit" class="btn btn-sm btn-outline-primary"><i class="bi bi-upload" aria-hidden="true"></i>
+                    <span th:text="${a.documento == null} ? 'Adjuntar' : 'Reemplazar'">Adjuntar</span></button>
+                </form>
+                <form th:if="${a.documento != null}" method="post" data-confirmar="El documento dejará de estar en la solicitud."
+                      th:action="@{/afiliados/solicitudes/{id}/adjuntos/{clase}/quitar(id=${solicitud.id},clase=${a.clase.name()})}">
+                  <input type="hidden" name="version" th:value="${solicitud.version}">
+                  <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-x-lg" aria-hidden="true"></i> Quitar</button>
+                </form>
+              </div>
+            </li>
+          </ul>
+        </section>
+
+        <section th:if="${editable}" class="border-top mt-4 pt-3" aria-labelledby="titulo-enviar">
+          <h2 id="titulo-enviar" class="h5">Enviar a la Jefatura</h2>
+          <p>Se envía lo que está guardado. Mientras la Jefatura la revise, no podrá cambiar los datos ni los documentos.</p>
+          <form method="post" th:action="@{/afiliados/solicitudes/{id}/enviar(id=${solicitud.id})}"
+                data-confirmar="La solicitud pasará a revisión de la Jefatura de Bienestar.">
+            <input type="hidden" name="version" th:value="${solicitud.version}">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-send" aria-hidden="true"></i> Enviar a la Jefatura</button>
+          </form>
+        </section>
+      </th:block>
+    </main>
+  </div>
+</div>
+
+<footer th:replace="~{fragmentos :: pie}"></footer>
+<th:block th:replace="~{fragmentos :: scripts}"></th:block>
+<script th:src="@{/js/adjuntos.js}"></script>
+<th:block th:replace="~{fragmentos :: confirmacion}"></th:block>
+<th:block th:replace="~{fragmentos :: avisoSesion}"></th:block>
+</body>
+</html>

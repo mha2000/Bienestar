@@ -119,6 +119,24 @@ class SolicitudesServicio {
     }
 
     /**
+     * Comprueba, antes de llenar el formulario, que esta persona puede presentar una solicitud. {@link #crear} lo
+     * vuelve a exigir.
+     *
+     * @throws AfiliadoInvalidoException si ya es afiliada vigente o tiene una solicitud abierta
+     */
+    @Transactional(readOnly = true)
+    public void comprobarPuedeSolicitar(Rut rut) {
+        exigir("C");
+        exigirSinAfiliacionVigente(rut);
+        boolean abierta = jdbc.sql("select exists (select 1 from afiliado.solicitud_incorporacion where rut = :rut "
+                        + "and estado in ('EN_PREPARACION', 'EN_REVISION', 'APROBADA'))")
+                .param("rut", rut.valor()).query(Boolean.class).single();
+        if (abierta) {
+            throw new AfiliadoInvalidoException("rut", YA_ABIERTA);
+        }
+    }
+
+    /**
      * @throws NoSuchElementException si no existe o el usuario no puede ver solicitudes
      */
     @Transactional(readOnly = true)
