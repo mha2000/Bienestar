@@ -1,6 +1,15 @@
 # Plan del paso E2-P2 · Solicitud de incorporación
 
-Estado: **propuesto, pendiente de aprobación** · Fecha: 17-12-2026 · Aprueba: Mauricio (etapa MVP)
+Estado: **aprobado por Mauricio el 17-12-2026, con D-E2-P2-1 a D-E2-P2-4 y S-1 a S-5** · Fecha: 17-12-2026 · Aprueba: Mauricio (etapa MVP)
+
+Avance (17-12-2026): P2.1 hecho y verificado con `mvn clean verify` (75 pruebas unitarias y 247 de integración en verde, regla de cobertura cumplida).
+
+Ajustes al implementar:
+
+- P2.1: los adjuntos se guardan en documento.documento, que ya registra tipo y entidad; `V17` crea solo `afiliado.solicitud_incorporacion` y no hace falta `solicitud_documento`.
+- P2.1: la regla de los tres adjuntos (D-E2-P2-2) se exige al enviar y otra vez al aprobar.
+- P2.1: tampoco aprueba quien *envió* la solicitud, además de quien la ingresó (S-2): de otro modo la Jefatura podría completar y enviar una solicitud ajena y aprobársela.
+- P2.1: se puede ingresar una solicitud incompleta; desde el inicio se exigen solo RUT, nombres y apellido paterno. El RUT no se corrige: si está mal, la solicitud se rechaza y se ingresa otra.
 
 Parte de docs/plan-E2.md (paso E2-P2) y depende de E2-P1. Usa RF-AFI-001, RN-002, RN-004, RN-033, RN-049, RN-050 y el formulario «Solicitud de afiliación funcionario/a activo/a 2026» del Servicio de Bienestar, entregado por Mauricio el 17-12-2026.
 

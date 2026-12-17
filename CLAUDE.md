@@ -170,6 +170,11 @@ Aprobación del código en GitHub:
 - 16-12-2026 · Plan de E2-P1 aprobado con S-1 a S-6 (docs/plan-E2-P1.md): campos obligatorios, con calidad jurídica opcional para jubilados; RUT no editable; una dirección particular, una laboral y varios contactos; exportación sin datos particulares, AFP ni Isapre; sin pestaña Historial en P1; título y SERBIMA ocultos hasta PA-07 · Mauricio
 - 16-12-2026 · D-E2-P1-3: el correo que recibe las contraseñas temporales es propio del usuario (acceso.usuario.correo_acceso) y solo se cambia desde Usuarios, sin autocompletado; la confirmación del reseteo muestra la dirección. Ninguna credencial se envía a un correo editable desde otro módulo (hallazgo de la revisión de seguridad de E2-P1) · Mauricio
 - 16-12-2026 · D-E2-P1-4: cuando cambia cualquier dato personal, se avisa a la persona en su primer correo registrado (persona.primer_correo), que ninguna pantalla modifica; el aviso dice qué cambió, sin los valores · Mauricio
+- 17-12-2026 · D-E2-P2-1: el formulario de afiliación no trae sexo ni institución; los completa Beneficios al ingresar la solicitud · Mauricio
+- 17-12-2026 · D-E2-P2-2: para pasar a la Jefatura, la solicitud de incorporación exige formulario firmado, última liquidación de sueldo y designación de beneficiario; la REX de cargas es opcional · Mauricio
+- 17-12-2026 · D-E2-P2-3: la fecha de afiliación es el día en que la Jefatura aprueba la solicitud; la del primer descuento se registra aparte · Mauricio
+- 17-12-2026 · D-E2-P2-4: la cuenta bancaria del formulario se ingresa en E2-P4; en E2-P2 queda solo en el formulario adjunto · Mauricio
+- 17-12-2026 · Plan de E2-P2 aprobado con S-1 a S-5 (docs/plan-E2-P2.md): la Jefatura puede devolver una solicitud; quien la ingresó no la aprueba; aprobar exige crear y aprobar con un mismo perfil; una solicitud abierta por persona; la Coordinación regional no ve solicitudes · Mauricio
 
 ## Fuera de alcance
 
