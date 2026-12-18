@@ -2,7 +2,7 @@
 
 Estado: **aprobado por Mauricio el 18-12-2026, con S-1 a S-5 (S-4 cambia: sin aviso)** · Fecha: 18-12-2026
 
-Avance (18-12-2026): P3.1 a P3.3 hechos y verificado con `mvn clean verify`.
+Avance (18-12-2026): P3.1 a P3.4 hechos y verificados con `mvn clean verify`.
 
 Ajustes al implementar:
 
@@ -11,6 +11,7 @@ Ajustes al implementar:
 - P3.3: para mostrar quién hizo cada cambio, `comun` publica `NombresDeUsuarios` (solo el nombre) y `acceso` la implementa; afiliado sigue sin depender de acceso.
 - P3.3: el respaldo de la solicitud de renuncia se descarga desde la misma pantalla, siempre como archivo adjunto.
 - P3.2: una renuncia resuelta con «acepta» fija la fecha de baja y el estado Renunciado en la misma transacción; con «rechaza» no cambia nada y se puede presentar otra solicitud. Si el afiliado deja de estar vigente mientras espera al Consejo, ya no se acepta la baja.
+- P3.4: revisión de seguridad de todo E2-P3, sin hallazgos. Se comprobó: permiso en cada ruta (V para ver y descargar; M y X para morosidad, resolución y baja; C para la solicitud) y el mismo control en el servicio; alcance por región (fuera de la región, 404, también en la descarga); una desafiliación de otro afiliado en la dirección da 404; descarga siempre como archivo adjunto, con tipo detectado por su contenido y `nosniff`; versión comprobada en cada cambio; consultas con parámetros; formularios con token CSRF y textos escapados (sin `th:utext`); los datos viajan en el cuerpo del POST; el historial solo muestra el nombre de quien cambió; el registro y la auditoría no guardan datos personales.
 - P3.2: el acuerdo debe ser de una sesión de fecha igual o posterior a la solicitud (RN-034: el Consejo resuelve en su sesión siguiente).
 - P3.2: el respaldo de la solicitud de renuncia se guarda como documento de tipo SOLICITUD_RENUNCIA; es obligatorio.
 - P3.1: una desafiliación puede tener a lo más una renuncia pendiente de resolución por afiliado (índice único parcial en V18). · Aprueba: Mauricio (etapa MVP)

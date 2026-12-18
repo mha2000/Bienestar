@@ -220,4 +220,6 @@ Aprobación del código en GitHub:
 - Si debe auditarse quién consulta la ficha de un afiliado, además de quién la modifica o la exporta (Ley 21.719).
 - Solicitud de incorporación aprobada que ya no se puede registrar (la persona se afilió por otra vía o un catálogo se desactivó): hoy solo se avisa y la solicitud sigue abierta; definir quién la cierra y cómo (E2-P2).
 - Si los jubilados usan otro formulario de afiliación (RN-049), cómo llegan las solicitudes por correo y si se avisa el resultado a quien postuló (E2-P2).
+- Aviso a la persona cuando se registra su baja o su morosidad, y qué hacer con sus préstamos y descuentos vigentes al desafiliarla (E2-P3; depende de E4 y E5).
+- Si una baja registrada por error se corrige solo anulando el registro o necesita un procedimiento propio, y quién lo autoriza (S-3 de E2-P3).
 - API PDF (INT-14), detalle en .claude/skills/arquitectura/api-pdf.md: URL de producción (existe, falta entregarla), autenticación (la documentación no declara ninguna), sintaxis de las plantillas y de los parámetros, quién registra y versiona las plantillas, límites y tiempos de respuesta, y qué hacer si no responde.

@@ -88,6 +88,7 @@ Qué aprueba cada X:
 | C-07 | P-04 | FIN modifica solo la cuenta de transferencia (la semilla le da solo V en AFI; el módulo de afiliados habilita este cambio). Todo cambio se avisa al afiliado, y si lo hizo el afiliado también a Finanzas (RN-055); la cuenta nueva no entra en una nómina sin la aprobación de JFI (RN-040, RN-046) |
 | C-08 | P-06 | Nadie aprueba una solicitud en la que tenga interés (RN-057) |
 | C-09 | Todos (rol FIN) | Finanzas no elimina registros (RN-057) |
+| C-12 | P-04 | Estados y desafiliación (E2-P3): marcar o quitar la morosidad, resolver una renuncia y dar de baja por los otros motivos exigen modificar y aprobar con un mismo perfil (la Jefatura de Bienestar); registrar la solicitud de renuncia exige C (Beneficios o la Jefatura); ver el estado y descargar el respaldo exigen V, con alcance por región |
 | C-11 | P-04 | Solicitud de incorporación (E2-P2): ingresar y corregir exigen C o M de AFI con alcance total; aprobar, devolver y rechazar exigen crear y aprobar con un mismo perfil, y no los hace quien la ingresó ni quien la envió; registrar la afiliación exige C. La Coordinación regional no ve solicitudes (S-5) |
 | C-10 | P-04 | Registrar a quien ya está afiliado exige crear y aprobar con un mismo perfil: lo hace la Jefatura de Bienestar (D-E2-P1-1). Crear con un perfil y aprobar con otro no alcanza |
 | C-10 | P-07, P-08, P-12 | [SUGERIDO] JFI solo agrega sus aprobaciones; para operar pagos, aportes y conciliación se le asigna también FIN |

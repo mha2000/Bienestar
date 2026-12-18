@@ -2,7 +2,7 @@
 
 Estado: **aprobado por Mauricio el 16-12-2026, con D-E2-1 a D-E2-4 y S-1 a S-5** · Fecha: 16-12-2026 · Aprueba: Mauricio (etapa MVP)
 
-Avance: E2-P1 implementado el 16-12-2026 en `feature/E2-P1-afiliados` (docs/plan-E2-P1.md) y E2-P2 el 18-12-2026 en `feature/E2-P2-incorporacion` (docs/plan-E2-P2.md). Sigue E2-P3.
+Avance: E2-P1 implementado el 16-12-2026 en `feature/E2-P1-afiliados` (docs/plan-E2-P1.md) y E2-P2 el 18-12-2026 en `feature/E2-P2-incorporacion` (docs/plan-E2-P2.md) y E2-P3 el 18-12-2026 en `feature/E2-P3-estados` (docs/plan-E2-P3.md). Sigue E2-P4.
 
 Sección 20.1 del DRS: «E2 Afiliados: AFI, CAR y primer ensayo de migración». Usa las secciones 6.4 y 6.5 (requisitos), 10.4 y 10.6 (modelo de datos), 11 (PT-06 a PT-08), 14 (migración), la matriz de permisos 0.4 (P-04, P-05, C-01, C-02, C-07) y lo construido en E1: persona, catálogos, Consejo, documentos, folios y proceso anual.
 
