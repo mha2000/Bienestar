@@ -97,6 +97,11 @@ class AntecedentesServicio {
                 valores(nuevo)));
     }
 
+    /** Valida antecedentes de una persona que todavía no existe. */
+    void validar(Antecedentes antecedentes) {
+        validar(antecedentes, Antecedentes.sinDatos());
+    }
+
     /** Nombres de los antecedentes que cambian, para el aviso a la persona (D-E2-P1-4). */
     private static List<String> cambiados(Antecedentes antes, Antecedentes despues) {
         List<String> datos = new ArrayList<>();

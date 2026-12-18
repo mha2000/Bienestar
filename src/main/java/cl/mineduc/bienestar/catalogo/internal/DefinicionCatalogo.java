@@ -144,6 +144,11 @@ record DefinicionCatalogo(Catalogo catalogo, String tabla, String ruta, String t
                         texto("descripcion", "Descripción", true, 150, true)),
                 List.of(codigoUnico), "codigo", "t.codigo || ' · ' || t.descripcion"));
 
+        // E2-P4.1, D-E2-4: bancos con su código SBIF, sembrados desde la lista de la CMF
+        lista.add(new DefinicionCatalogo(Catalogo.BANCO, "banco", "bancos", "Bancos", "banco", false,
+                "Instituciones", List.of(texto("codigo", "Código", false, 3, true), nombre80),
+                List.of(codigoUnico, nombreUnico), "codigo", "t.nombre"));
+
         Map<Catalogo, DefinicionCatalogo> mapa = new EnumMap<>(Catalogo.class);
         lista.forEach(d -> mapa.put(d.catalogo(), d));
         return Collections.unmodifiableMap(mapa);

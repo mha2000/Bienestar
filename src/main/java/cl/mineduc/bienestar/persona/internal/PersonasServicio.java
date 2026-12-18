@@ -115,6 +115,12 @@ class PersonasServicio implements Personas {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public void validarAntecedentes(Antecedentes datos) {
+        antecedentes.validar(datos);
+    }
+
+    @Override
     @Transactional
     public void avisarCambio(long personaId, Set<String> datos) {
         PersonaEntidad persona = repositorio.findById(personaId)

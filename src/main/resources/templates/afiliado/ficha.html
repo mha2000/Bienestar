@@ -17,7 +17,9 @@
           <h1 class="h3 mb-0" th:text="${titulo}">Persona Inventada</h1>
           <p class="text-body-secondary mb-0" th:text="${rutFormateado}">11.111.111-1</p>
         </div>
-        <div th:unless="${nuevo}" class="d-flex gap-2">
+        <div th:unless="${nuevo}" class="d-flex flex-wrap gap-2 align-items-center">
+          <a th:href="@{/afiliados/{id}/estado(id=${ficha.id})}" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-clock-history" aria-hidden="true"></i> Estado e historial</a>
           <span class="badge fs-6" th:text="${estado}"
                 th:classappend="${ficha.estado == 'VIGENTE'} ? 'text-bg-success' : 'text-bg-secondary'">Vigente</span>
           <span class="badge fs-6" th:text="${ficha.habilitado} ? 'Habilitado' : 'No habilitado'"

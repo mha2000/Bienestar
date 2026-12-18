@@ -41,6 +41,9 @@
       <a th:href="@{/afiliados}" class="list-group-item list-group-item-action"
          th:classappend="${actual == 'afiliados'} ? 'active'" th:attr="aria-current=${actual == 'afiliados'} ? 'page' : null">
         <i class="bi bi-person-vcard" aria-hidden="true"></i> Afiliados</a>
+      <a th:if="${@menuAfiliados.veSolicitudes()}" th:href="@{/afiliados/solicitudes}" class="list-group-item list-group-item-action"
+         th:classappend="${actual == 'solicitudes'} ? 'active'" th:attr="aria-current=${actual == 'solicitudes'} ? 'page' : null">
+        <i class="bi bi-person-plus" aria-hidden="true"></i> Solicitudes de incorporación</a>
     </th:block>
     <th:block sec:authorize="hasAuthority('PERMISO_CSJ_V')">
       <div class="list-group-item list-group-titulo">Consejo</div>

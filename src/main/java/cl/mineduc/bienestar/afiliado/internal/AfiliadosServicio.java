@@ -8,6 +8,7 @@ import cl.mineduc.bienestar.comun.Alcance;
 import cl.mineduc.bienestar.comun.AlcanceActual;
 import cl.mineduc.bienestar.persona.Antecedentes;
 import cl.mineduc.bienestar.persona.DatosPersona;
+import cl.mineduc.bienestar.persona.Direccion;
 import cl.mineduc.bienestar.persona.Persona;
 import cl.mineduc.bienestar.persona.Personas;
 import cl.mineduc.bienestar.persona.Rut;
@@ -29,6 +30,7 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -140,6 +142,55 @@ class AfiliadosServicio {
         valores.put("estado", "VIGENTE");
         auditoria.registrar(NuevoEvento.creacion(MODULO, ENTIDAD, id, valores));
         return id;
+    }
+
+    /**
+     * Crea la ficha de quien tiene una solicitud de incorporación aprobada (RN-050). Si la persona ya está en el
+     * sistema, lo que la solicitud trae en blanco no borra lo que tenía, y sus contactos se conservan.
+     *
+     * <p>No valida permisos ni el estado de la solicitud: solo lo llama {@link SolicitudesServicio}, después de
+     * hacerlo y dentro de su transacción.
+     *
+     * @return el id del afiliado
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public long registrarDesdeSolicitud(Rut rut, DatosFicha solicitados) {
+        Optional<Persona> existente = personas.buscarPorRut(rut);
+        existente.ifPresent(p -> exigirSinAfiliacionVigente(p.id()));
+        DatosFicha datos = existente.map(p -> completarCon(solicitados, p)).orElse(solicitados);
+        validador.validar(datos, null);
+        DatosPersona identificacion = identificacion(rut, datos);
+        Persona persona = existente.map(p -> personas.actualizar(p.id(), identificacion))
+                .orElseGet(() -> personas.registrar(identificacion));
+        personas.guardarAntecedentes(persona.id(), datos.antecedentes());
+        Long region = region(datos.afiliacion());
+        long id = insertar(persona, region, datos.afiliacion());
+        Map<String, Object> valores = valores(region, datos.afiliacion());
+        valores.put("personaId", persona.id());
+        valores.put("estado", "VIGENTE");
+        auditoria.registrar(NuevoEvento.creacion(MODULO, ENTIDAD, id, valores));
+        return id;
+    }
+
+    private DatosFicha completarCon(DatosFicha nuevos, Persona persona) {
+        DatosPersona p = persona.datos();
+        Antecedentes antes = personas.antecedentes(persona.id());
+        Antecedentes a = nuevos.antecedentes();
+        return new DatosFicha(nuevos.nombres(), nuevos.apellidoPaterno(),
+                o(nuevos.apellidoMaterno(), p.apellidoMaterno()), o(nuevos.correoInstitucional(), p.correoInstitucional()),
+                new Antecedentes(o(a.fechaNacimiento(), antes.fechaNacimiento()), o(a.sexo(), antes.sexo()),
+                        o(a.correoPersonal(), antes.correoPersonal()), completar(a.particular(), antes.particular()),
+                        completar(a.laboral(), antes.laboral()), antes.contactos()),
+                nuevos.afiliacion());
+    }
+
+    private static Direccion completar(Direccion nueva, Direccion anterior) {
+        return new Direccion(o(nueva.calle(), anterior.calle()), o(nueva.comunaId(), anterior.comunaId()),
+                o(nueva.telefono(), anterior.telefono()));
+    }
+
+    private static <T> T o(T nuevo, T anterior) {
+        return nuevo != null ? nuevo : anterior;
     }
 
     /**
