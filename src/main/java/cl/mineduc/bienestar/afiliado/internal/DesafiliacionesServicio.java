@@ -104,6 +104,23 @@ class DesafiliacionesServicio {
     }
 
     /**
+     * El respaldo de la solicitud de renuncia; la descarga queda auditada por el módulo de documentos.
+     *
+     * @throws NoSuchElementException si no existe, no tiene respaldo o el afiliado está fuera del alcance del usuario
+     */
+    @Transactional
+    public AdjuntosServicio.Descarga respaldo(long id) {
+        Desafiliacion d = leer(id);
+        afiliados.ficha(d.afiliadoId());
+        if (d.documentoId() == null) {
+            throw new NoSuchElementException("La desafiliación " + id + " no tiene respaldo");
+        }
+        var documento = documentos.buscar(d.documentoId())
+                .orElseThrow(() -> new NoSuchElementException("La desafiliación " + id + " no tiene respaldo"));
+        return new AdjuntosServicio.Descarga(documento, documentos.leerContenido(documento.id()));
+    }
+
+    /**
      * Registra la solicitud escrita de renuncia. El afiliado sigue vigente hasta que el Consejo resuelva.
      *
      * @return el id de la desafiliación

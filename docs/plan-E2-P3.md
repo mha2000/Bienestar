@@ -2,11 +2,14 @@
 
 Estado: **aprobado por Mauricio el 18-12-2026, con S-1 a S-5 (S-4 cambia: sin aviso)** · Fecha: 18-12-2026
 
-Avance (18-12-2026): P3.1 y P3.2 hechos y verificado con `mvn clean verify`.
+Avance (18-12-2026): P3.1 a P3.3 hechos y verificado con `mvn clean verify`.
 
 Ajustes al implementar:
 
 - P3.1: el historial guarda quién hizo el cambio por su id (`cambiado_por`); `afiliado` no depende de `acceso` y no puede mostrar su nombre. La pantalla de P3.3 resuelve cómo mostrarlo.
+- P3.3: el estado y el historial van en una pantalla propia, «Estado e historial», que se abre desde la ficha, y no en una pestaña: las pestañas de la ficha están dentro de su formulario y los de morosidad, renuncia y baja no pueden anidarse.
+- P3.3: para mostrar quién hizo cada cambio, `comun` publica `NombresDeUsuarios` (solo el nombre) y `acceso` la implementa; afiliado sigue sin depender de acceso.
+- P3.3: el respaldo de la solicitud de renuncia se descarga desde la misma pantalla, siempre como archivo adjunto.
 - P3.2: una renuncia resuelta con «acepta» fija la fecha de baja y el estado Renunciado en la misma transacción; con «rechaza» no cambia nada y se puede presentar otra solicitud. Si el afiliado deja de estar vigente mientras espera al Consejo, ya no se acepta la baja.
 - P3.2: el acuerdo debe ser de una sesión de fecha igual o posterior a la solicitud (RN-034: el Consejo resuelve en su sesión siguiente).
 - P3.2: el respaldo de la solicitud de renuncia se guarda como documento de tipo SOLICITUD_RENUNCIA; es obligatorio.

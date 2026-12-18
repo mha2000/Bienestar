@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Estado e historial')}"></head>
+<body>
+<header th:replace="~{fragmentos :: encabezado}"></header>
+<nav class="ruta px-4 py-2" aria-label="Ruta">Estás en » <a th:href="@{/}">Inicio</a> » <a th:href="@{/afiliados}">Afiliados</a> »
+  <a th:href="@{/afiliados/{id}(id=${ficha.id})}" th:text="${titulo}">Ficha</a> » <span>Estado e historial</span></nav>
+
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-md-3 col-lg-2 border-end py-3">
+      <nav th:replace="~{fragmentos :: menu('afiliados')}"></nav>
+    </div>
+    <main class="col-md-9 col-lg-10 py-4 px-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+          <h1 class="h3 mb-0" th:text="${titulo}">Persona Inventada</h1>
+          <p class="text-body-secondary mb-0" th:text="${rutFormateado}">11.111.111-1</p>
+        </div>
+        <div class="d-flex gap-2">
+          <span class="badge fs-6" th:text="${estado}"
+                th:classappend="${vigente} ? 'text-bg-success' : 'text-bg-secondary'">Vigente</span>
+          <span class="badge fs-6" th:text="${ficha.habilitado} ? 'Habilitado' : 'No habilitado'"
+                th:classappend="${ficha.habilitado} ? 'text-bg-success' : 'text-bg-warning'">Habilitado</span>
+        </div>
+      </div>
+
+      <div th:if="${mensaje}" class="alert alert-success" role="status">
+        <i class="bi bi-check-circle" aria-hidden="true"></i> <span th:text="${mensaje}">Mensaje</span>
+      </div>
+      <div th:if="${!errores.isEmpty()}" class="alert alert-danger" role="alert">
+        <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+        <span th:each="e : ${errores}" th:text="${e.value}">Error</span>
+      </div>
+
+      <!-- Morosidad -->
+      <section class="mb-4" aria-labelledby="titulo-morosidad">
+        <h2 id="titulo-morosidad" class="h5">Morosidad</h2>
+        <p>Cuota social: <strong th:text="${ficha.moroso} ? 'Con morosidad' : 'Al día'">Al día</strong>.
+          Un afiliado moroso queda no habilitado y no recibe beneficios nuevos.</p>
+        <form th:if="${puedeMorosidad}" method="post" class="row g-2 align-items-end"
+              th:action="@{/afiliados/{id}/estado/morosidad(id=${ficha.id})}"
+              th:attr="data-confirmar=${ficha.moroso} ? 'Se quitará la morosidad y el afiliado volverá a estar habilitado.' : 'El afiliado quedará no habilitado.'">
+          <input type="hidden" name="version" th:value="${ficha.version}">
+          <input type="hidden" name="moroso" th:value="${!ficha.moroso}">
+          <div class="col-md-8">
+            <label for="motivo-morosidad" class="form-label">Motivo *</label>
+            <input type="text" id="motivo-morosidad" name="motivo" class="form-control" maxlength="300" required
+                   th:classappend="${errores.containsKey('motivo')} ? 'is-invalid'">
+          </div>
+          <div class="col-md-4">
+            <button type="submit" class="btn" th:classappend="${ficha.moroso} ? 'btn-outline-primary' : 'btn-outline-danger'">
+              <i class="bi bi-cash-coin" aria-hidden="true"></i>
+              <span th:text="${ficha.moroso} ? 'Quitar morosidad' : 'Marcar como moroso'">Marcar como moroso</span></button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Desafiliación -->
+      <section class="border-top pt-3 mb-4" aria-labelledby="titulo-desafiliacion">
+        <h2 id="titulo-desafiliacion" class="h5">Desafiliación</h2>
+        <p th:if="${#lists.isEmpty(desafiliaciones)}" class="text-body-secondary">Sin desafiliaciones registradas.</p>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(desafiliaciones)}">
+          <table class="table table-sm align-middle">
+            <thead>
+              <tr>
+                <th scope="col">Folio</th>
+                <th scope="col">Motivo</th>
+                <th scope="col">Solicitada</th>
+                <th scope="col">Resolución</th>
+                <th scope="col">Baja</th>
+                <th scope="col">Respaldo</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="d : ${desafiliaciones}">
+                <td class="text-nowrap" th:text="${d.folio}">2026-1</td>
+                <td><span th:text="${d.motivo}">Renuncia</span>
+                  <span th:if="${d.detalle != null}" class="text-body-secondary" th:text="'· ' + ${d.detalle}">detalle</span></td>
+                <td class="text-nowrap" th:text="${d.solicitada ?: '—'}">10-12-2026</td>
+                <td>
+                  <span th:if="${d.pendiente}">Pendiente de sesión del Consejo</span>
+                  <span th:if="${!d.pendiente and d.resolucion != null}"><span th:text="${d.resolucion}">Aceptada</span>
+                    · <span th:text="${d.acuerdo}">Acuerdo N.º 1 de la sesión 1/2026</span></span>
+                  <span th:if="${!d.pendiente and d.resolucion == null}">No requiere el Consejo</span>
+                </td>
+                <td class="text-nowrap" th:text="${d.baja ?: '—'}">—</td>
+                <td><a th:if="${d.conRespaldo}"
+                       th:href="@{/afiliados/{id}/estado/renuncia/{d}/respaldo(id=${ficha.id},d=${d.id})}">
+                  <i class="bi bi-download" aria-hidden="true"></i> Descargar</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Resolver una renuncia pendiente -->
+        <th:block th:if="${puedeResolver}" th:each="d : ${desafiliaciones}">
+          <form th:if="${d.pendiente}" method="post" class="border rounded p-3 mb-3"
+                th:action="@{/afiliados/{id}/estado/renuncia/{d}/resolver(id=${ficha.id},d=${d.id})}"
+                data-confirmar="La resolución del Consejo quedará registrada. Si acepta, el afiliado dejará de estar vigente.">
+            <input type="hidden" name="version" th:value="${d.version}">
+            <h3 class="h6">Resolución del Consejo · renuncia <span th:text="${d.folio}">2026-1</span></h3>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="acuerdo" class="form-label">Acuerdo del Consejo *</label>
+                <select id="acuerdo" name="acuerdo" class="form-select" required
+                        th:classappend="${errores.containsKey('acuerdo')} ? 'is-invalid'">
+                  <option value="">Elija el acuerdo</option>
+                  <option th:each="a : ${acuerdos}" th:value="${a.valor}" th:text="${a.etiqueta}">Acuerdo</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label for="resolucion" class="form-label">Resolución *</label>
+                <select id="resolucion" name="resolucion" class="form-select" required>
+                  <option value="">Elija</option>
+                  <option value="ACEPTA">Acepta</option>
+                  <option value="RECHAZA">Rechaza</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label for="fecha-baja-renuncia" class="form-label">Fecha de baja (si acepta)</label>
+                <input type="date" id="fecha-baja-renuncia" name="fecha" class="form-control" th:max="${hoy}"
+                       th:classappend="${errores.containsKey('fecha')} ? 'is-invalid'">
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary mt-3"><i class="bi bi-check2-square" aria-hidden="true"></i> Registrar resolución</button>
+          </form>
+        </th:block>
+
+        <!-- Solicitud de renuncia -->
+        <form th:if="${puedeSolicitar}" method="post" enctype="multipart/form-data" class="border rounded p-3 mb-3"
+              th:action="@{/afiliados/{id}/estado/renuncia(id=${ficha.id})}">
+          <h3 class="h6">Registrar la solicitud de renuncia</h3>
+          <p class="form-text">La renuncia es voluntaria y se pide por escrito. El afiliado sigue vigente hasta que el Consejo resuelva.</p>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label for="fecha-solicitud" class="form-label">Fecha de la solicitud *</label>
+              <input type="date" id="fecha-solicitud" name="fecha_solicitud" class="form-control" th:max="${hoy}" required
+                     th:classappend="${errores.containsKey('fecha_solicitud')} ? 'is-invalid'">
+            </div>
+            <div class="col-md-8">
+              <label for="respaldo" class="form-label">Solicitud escrita (PDF, JPEG o PNG, hasta 10 MB) *</label>
+              <input type="file" id="respaldo" name="archivo" class="form-control" accept=".pdf,.jpg,.jpeg,.png" required
+                     data-max-bytes="10485760" th:classappend="${errores.containsKey('respaldo')} ? 'is-invalid'">
+              <div class="invalid-feedback"></div>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-outline-primary mt-3"><i class="bi bi-upload" aria-hidden="true"></i> Registrar solicitud</button>
+        </form>
+
+        <!-- Baja por otros motivos -->
+        <form th:if="${puedeResolver}" method="post" class="border rounded p-3"
+              th:action="@{/afiliados/{id}/estado/baja(id=${ficha.id})}"
+              data-confirmar="El afiliado dejará de estar vigente y no habilitado. Una baja no se deshace desde la pantalla.">
+          <input type="hidden" name="version" th:value="${ficha.version}">
+          <h3 class="h6">Dar de baja por otro motivo</h3>
+          <p class="form-text">Fallecimiento, desvinculación, no pago de aporte, permiso sin goce de sueldo u otro. No pasa por el Consejo.</p>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label for="motivo-baja" class="form-label">Motivo *</label>
+              <select id="motivo-baja" name="motivo" class="form-select" required
+                      th:classappend="${errores.containsKey('motivo')} ? 'is-invalid'">
+                <option value="">Elija el motivo</option>
+                <option th:each="m : ${motivosBaja}" th:value="${m.valor}" th:text="${m.etiqueta}">Motivo</option>
+              </select>
+            </div>
+            <div class="col-md-5">
+              <label for="detalle-baja" class="form-label">Detalle (obligatorio si es «otro»)</label>
+              <input type="text" id="detalle-baja" name="detalle" class="form-control" maxlength="300"
+                     th:classappend="${errores.containsKey('detalle')} ? 'is-invalid'">
+            </div>
+            <div class="col-md-3">
+              <label for="fecha-baja" class="form-label">Fecha de baja *</label>
+              <input type="date" id="fecha-baja" name="fecha" class="form-control" th:max="${hoy}" required>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-outline-danger mt-3"><i class="bi bi-person-dash" aria-hidden="true"></i> Dar de baja</button>
+        </form>
+      </section>
+
+      <!-- Historial -->
+      <section class="border-top pt-3" aria-labelledby="titulo-historial">
+        <h2 id="titulo-historial" class="h5">Historial</h2>
+        <p th:if="${#lists.isEmpty(historial)}" class="text-body-secondary">Todavía no hay cambios.</p>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(historial)}">
+          <table class="table table-striped table-sm align-middle">
+            <thead>
+              <tr>
+                <th scope="col">Cuándo</th>
+                <th scope="col">Qué cambió</th>
+                <th scope="col">Cambio</th>
+                <th scope="col">Motivo</th>
+                <th scope="col">Quién</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="h : ${historial}">
+                <td class="text-nowrap" th:text="${h.cuando}">17-12-2026 14:02</td>
+                <td th:text="${h.atributo}">Morosidad</td>
+                <td class="text-nowrap" th:text="${h.cambio}">No → Sí</td>
+                <td th:text="${h.motivo}">Cuota social impaga</td>
+                <td th:text="${h.quien}">Persona Inventada</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="d-flex justify-content-end mt-4">
+        <a th:href="@{/afiliados/{id}(id=${ficha.id})}" class="btn btn-outline-secondary">Volver a la ficha</a>
+      </div>
+    </main>
+  </div>
+</div>
+
+<footer th:replace="~{fragmentos :: pie}"></footer>
+<th:block th:replace="~{fragmentos :: scripts}"></th:block>
+<script th:src="@{/js/adjuntos.js}"></script>
+<th:block th:replace="~{fragmentos :: confirmacion}"></th:block>
+<th:block th:replace="~{fragmentos :: avisoSesion}"></th:block>
+</body>
+</html>
