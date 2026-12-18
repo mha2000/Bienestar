@@ -45,6 +45,17 @@ Módulos (Spring Modulith): auditoria, documento, persona, acceso, consejo, cata
 - **Lo que escribe Claude lo aprueba Mauricio;** lo que modifica Mauricio requiere otro revisor (CLAUDE.md).
 - **Preguntar antes** de cambiar una regla de protección (por ejemplo, `.gitignore`), descargar un archivo o tocar algo fuera del plan aprobado.
 
+## Reglas para gastar menos tokens
+
+Análisis del 18-12-2026: el gasto viene de conversaciones muy largas (contexto medio de ~525.000 tokens releído en cada llamada) y de retomarlas tras pausas, que reescribe todo el contexto.
+
+- **Un chat por paso:** plan, implementación y pull request, y se cierra. El estado está en este archivo, en CLAUDE.md y en los planes. Si el contexto pasa de ~250.000 tokens, abrir un chat nuevo.
+- **No dejar pausas largas con contexto grande:** antes de almorzar, de la noche o del fin de semana, cerrar el chat y retomar en uno nuevo.
+- **Modelo:** Opus para planificar y decidir; Sonnet para implementar pasos mecánicos (la mitad del precio por token).
+- **Escribir menos:** editar en lugar de reescribir archivos completos, planes y explicaciones breves, y `mvn clean verify` completo al cerrar el paso.
+- **Hecho:** las decisiones fechadas pasaron de CLAUDE.md a docs/decisiones.md (18-12-2026), y CLAUDE.md bajó de 25 KB a 12 KB.
+- **Pendiente de decidir:** documentar el DRS por etapa y no por paso, y desactivar los conectores sin uso en esta carpeta.
+
 ## Reglas de datos y secretos
 
 - Nunca leer ni mostrar el `.env` de Mauricio; las claves van en `.env` (desarrollo) o en Vault, nunca en el repositorio ni en el chat.
