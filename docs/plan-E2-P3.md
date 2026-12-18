@@ -1,6 +1,6 @@
 # Plan del paso E2-P3 · Estados, morosidad, habilitación y desafiliación
 
-Estado: **propuesto, pendiente de aprobación** · Fecha: 18-12-2026 · Aprueba: Mauricio (etapa MVP)
+Estado: **propuesto; S-1 a S-5 respondidos por Mauricio el 18-12-2026 (S-4 cambia: sin aviso); pendiente la aprobación del plan** · Fecha: 18-12-2026 · Aprueba: Mauricio (etapa MVP)
 
 Parte de docs/plan-E2.md (paso E2-P3) y depende de E2-P1. Usa RF-AFI-003 y RF-AFI-004, RN-003, RN-005, RN-007, RN-032, RN-034, RN-035 y RN-037, D-E2-2 y el módulo Consejo (P5). Responde a lo ya decidido: sin habilitación manual excepcional en E2 (S-2 del plan de E2) y solo la renuncia exige acuerdo del Consejo (S-3).
 
@@ -36,7 +36,7 @@ Se comprueba con `mvn clean verify` en verde (cobertura de 80 % o más) y esta p
 | Fallecimiento, desvinculación, no pago de aporte, permiso sin goce de sueldo, otro | La Jefatura elige el motivo, indica la fecha y confirma. «Otro» exige detalle |
 
 - La baja queda con el estado de afiliación que corresponda y no se borra nada (RN-032).
-- Quien se desafilia no tiene derecho a devolución de aportes (RN-035): se muestra como aviso en la pantalla; no hay cálculo en E2.
+- Quien se desafilia no tiene derecho a devolución de aportes (RN-035): la regla queda en el DRS; la pantalla no la muestra ni calcula nada (S-4).
 - Los préstamos con saldo generan alerta (RF-AFI-004): los préstamos no existen todavía; se agrega cuando se construyan.
 - Una persona dada de baja puede volver a afiliarse con una solicitud nueva (E2-P2): la restricción de una afiliación vigente por persona ya lo permite.
 
@@ -106,11 +106,11 @@ Rama `feature/E2-P3-estados`, que parte de `feature/E2-P2-incorporacion` porque 
 
 | N.º | Propuesta [SUGERIDO] |
 |---|---|
-| S-1 | El estado de afiliación suma **Desafiliado** para no pago de aporte, desvinculación, permiso sin goce de sueldo y otro. Renunciado y Fallecido se mantienen para sus motivos. El motivo exacto queda en la desafiliación |
-| S-2 | La Jefatura puede registrar también la solicitud de renuncia (Beneficios la registra, pero no siempre estará) |
-| S-3 | Una baja no se deshace. Si se dio por error, la Jefatura la corrige con la anulación del registro (N) y la persona vuelve a afiliarse con una solicitud nueva |
-| S-4 | La pantalla avisa «quien se desafilia no tiene derecho a la devolución de sus aportes» (RN-035), sin calcular nada |
-| S-5 | La fecha de baja no puede ser futura ni anterior a la fecha de afiliación; la de la solicitud de renuncia, tampoco futura |
+| S-1 | Aprobada. El estado de afiliación suma **Desafiliado** para no pago de aporte, desvinculación, permiso sin goce de sueldo y otro. Renunciado y Fallecido se mantienen para sus motivos. El motivo exacto queda en la desafiliación |
+| S-2 | Aprobada. La Jefatura puede registrar también la solicitud de renuncia (Beneficios la registra, pero no siempre estará) |
+| S-3 | Aprobada. Una baja no se deshace. Si se dio por error, la Jefatura la corrige con la anulación del registro (N) y la persona vuelve a afiliarse con una solicitud nueva |
+| S-4 | **Cambia:** la pantalla no muestra aviso sobre la devolución de aportes (RN-035); la regla queda solo en el DRS |
+| S-5 | Aprobada. La fecha de baja no puede ser futura ni anterior a la fecha de afiliación; la de la solicitud de renuncia, tampoco futura |
 
 ## 9. Pendientes
 
