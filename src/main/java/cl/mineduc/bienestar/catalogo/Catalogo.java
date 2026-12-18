@@ -13,5 +13,6 @@ public enum Catalogo {
     PROGRAMA,
     NEMONICO,
     BENEFICIO,
-    CODIGO_CONTABLE
+    CODIGO_CONTABLE,
+    BANCO
 }

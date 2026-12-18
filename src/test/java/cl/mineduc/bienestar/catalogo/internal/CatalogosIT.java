@@ -77,6 +77,15 @@ class CatalogosIT {
     }
 
     @Test
+    @DisplayName("D-E2-4: semilla de los 18 bancos de la CMF, con códigos únicos de tres cifras")
+    void semillaDeBancos() {
+        assertThat(catalogos.vigentes(Catalogo.BANCO)).hasSize(18).extracting(ValorCatalogo::nombre)
+                .contains("Banco de Chile", "Banco del Estado de Chile", "Banco Santander-Chile", "Tenpo Bank Chile");
+        assertThat(catalogos.vigentes(Catalogo.BANCO)).extracting(ValorCatalogo::codigo).doesNotHaveDuplicates()
+                .allMatch(c -> c.matches("[0-9]{3}"));
+    }
+
+    @Test
     @DisplayName("RF-CAT-001: crea y modifica un valor, con validaciones y auditoría; sin cambios no audita")
     void crearYModificar() {
         String nombre = "Parentesco Inventado " + codigo("");
