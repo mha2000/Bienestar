@@ -1,6 +1,13 @@
 # Plan del paso E2-P3 · Estados, morosidad, habilitación y desafiliación
 
-Estado: **propuesto; S-1 a S-5 respondidos por Mauricio el 18-12-2026 (S-4 cambia: sin aviso); pendiente la aprobación del plan** · Fecha: 18-12-2026 · Aprueba: Mauricio (etapa MVP)
+Estado: **aprobado por Mauricio el 18-12-2026, con S-1 a S-5 (S-4 cambia: sin aviso)** · Fecha: 18-12-2026
+
+Avance (18-12-2026): P3.1 hecho y verificado con `mvn clean verify`.
+
+Ajustes al implementar:
+
+- P3.1: el historial guarda quién hizo el cambio por su id (`cambiado_por`); `afiliado` no depende de `acceso` y no puede mostrar su nombre. La pantalla de P3.3 resuelve cómo mostrarlo.
+- P3.1: una desafiliación puede tener a lo más una renuncia pendiente de resolución por afiliado (índice único parcial en V18). · Aprueba: Mauricio (etapa MVP)
 
 Parte de docs/plan-E2.md (paso E2-P3) y depende de E2-P1. Usa RF-AFI-003 y RF-AFI-004, RN-003, RN-005, RN-007, RN-032, RN-034, RN-035 y RN-037, D-E2-2 y el módulo Consejo (P5). Responde a lo ya decidido: sin habilitación manual excepcional en E2 (S-2 del plan de E2) y solo la renuncia exige acuerdo del Consejo (S-3).
 

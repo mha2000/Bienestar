@@ -176,6 +176,7 @@ Aprobación del código en GitHub:
 - 17-12-2026 · D-E2-P2-4: la cuenta bancaria del formulario se ingresa en E2-P4; en E2-P2 queda solo en el formulario adjunto · Mauricio
 - 17-12-2026 · Plan de E2-P2 aprobado con S-1 a S-5 (docs/plan-E2-P2.md): la Jefatura puede devolver una solicitud; quien la ingresó no la aprueba; aprobar exige crear y aprobar con un mismo perfil; una solicitud abierta por persona; la Coordinación regional no ve solicitudes · Mauricio
 - 18-12-2026 · D-E2-P2-5: al registrar la afiliación de una persona que ya estaba en el sistema, lo que la solicitud trae en blanco no borra lo que tenía y sus contactos se conservan; la registra Beneficios o la Jefatura, con la fecha del primer descuento, que no puede ser anterior a la aprobación · Mauricio
+- 18-12-2026 · Plan de E2-P3 aprobado con S-1 a S-5 (docs/plan-E2-P3.md): estado Desafiliado para las bajas que no son renuncia ni fallecimiento; la Jefatura y Beneficios registran la solicitud de renuncia; una baja no se deshace (se anula el registro y se presenta una solicitud nueva); sin aviso en pantalla sobre la devolución de aportes; la baja no puede ser futura ni anterior a la afiliación · Mauricio
 
 ## Fuera de alcance
 
