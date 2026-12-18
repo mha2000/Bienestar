@@ -4,7 +4,7 @@ Resumen de traspaso al 18-12-2026, para retomar en una sesión nueva. Las fuente
 
 ## En qué quedamos
 
-`main` está en `90a8def` y ya contiene E2-P1, E2-P2 y E2-P3 completos, el plan de E2-P4 y sus pasos P4.1 y P4.2 (entraron con los pull requests #15 y #16, sin pull request propio: revisó Mauricio el 18-12-2026). La rama `feature/E2-P4-cuenta-bancaria` tiene E2-P4 completo (P4.1 a P4.4) y espera su pull request.
+`main` está en `c7283d5` (pull request #17) y contiene E1 y E2-P1 a E2-P4 completos. E2-P2, E2-P3 y los pasos P4.1 y P4.2 de E2-P4 entraron con los pull requests #15 y #16, sin pull request propio: revisó Mauricio el 18-12-2026. La siguiente rama sale de `main`.
 
 | Paso | Contenido | Plan | Pull request |
 |---|---|---|---|
@@ -18,11 +18,11 @@ Resumen de traspaso al 18-12-2026, para retomar en una sesión nueva. Las fuente
 | Arquetipo | Skills, CLAUDE.md y .github actualizados desde skill_final | — | #12 |
 | P6B | Nemónicos, beneficios y códigos contables; reglas y topes con versiones; parámetros; proceso anual y folios | docs/plan-E1-P6B.md | #13 |
 | E2-P1 | Afiliados: ficha, búsqueda y exportación con alcance por región; correo de acceso separado y aviso de cambio de datos | docs/plan-E2-P1.md | #14 |
-| E2-P2 | Solicitud de incorporación: folio, adjuntos, aprobación de la Jefatura y registro de la afiliación | docs/plan-E2-P2.md | en main |
-| E2-P3 | Estados, morosidad manual, habilitación y desafiliación con la resolución del Consejo | docs/plan-E2-P3.md | en main |
-| E2-P4 | Cuenta bancaria y catálogo de bancos de la CMF | docs/plan-E2-P4.md | pendiente |
+| E2-P2 | Solicitud de incorporación: folio, adjuntos, aprobación de la Jefatura y registro de la afiliación | docs/plan-E2-P2.md | #15 y #16 |
+| E2-P3 | Estados, morosidad manual, habilitación y desafiliación con la resolución del Consejo | docs/plan-E2-P3.md | #15 y #16 |
+| E2-P4 | Cuenta bancaria y catálogo de bancos de la CMF | docs/plan-E2-P4.md | #17 |
 
-Última verificación (rama de E2-P4): `mvn clean verify` en verde, con 75 pruebas unitarias y 328 de integración, y cobertura sobre 80 %. Migraciones Flyway: V1 a V20.
+Última verificación (main): `mvn clean verify` en verde, con 75 pruebas unitarias y 328 de integración, y cobertura sobre 80 %. Migraciones Flyway: V1 a V20.
 
 Módulos (Spring Modulith): auditoria, documento, persona, acceso, consejo, catalogo, afiliado, comun y web.
 
