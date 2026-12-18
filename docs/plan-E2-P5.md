@@ -4,7 +4,7 @@ Estado: **aprobado por Mauricio el 18-12-2026, con D-E2-P5-1 a D-E2-P5-4 y S-1 a
 
 Parte de docs/plan-E2.md (paso E2-P5) y depende de E2-P1. Cubre RF-CAR-001 y RF-CAR-002, RN-012, RN-033 y RN-032 (sin borrado físico), y la pantalla PT-08. El aviso de vencimiento (RF-CAR-003) es E2-P6. Una «carga» es una persona que depende de un afiliado y puede recibir beneficios: en el diccionario, `afiliado.beneficiario` y `afiliado.prorroga`.
 
-Avance (18-12-2026): P5.1 hecho y verificado con `mvn clean verify` (75 unitarias y 335 de integración). P5.2 hecho (aprobar y rechazar, prórrogas, vigencia, corrección de datos personales). P5.3 hecho (pantallas). Sigue P5.4.
+Avance (18-12-2026): P5.1 hecho y verificado con `mvn clean verify` (75 unitarias y 335 de integración). P5.2 hecho (aprobar y rechazar, prórrogas, vigencia, corrección de datos personales). P5.1 a P5.4 hechos.
 
 Ajustes al implementar:
 
@@ -14,6 +14,7 @@ Ajustes al implementar:
 - P5.1: el respaldo es un documento de tipo REX_CARGA con entidad beneficiario; la descarga queda auditada por el módulo de documentos.
 - P5.2: aprueba quien tiene crear y aprobar con un mismo perfil en CAR (`CX`); quien registró no aprueba. Las prórrogas usan la entidad `prorroga` para su respaldo REX_CARGA. `disponible(id)` y `terminoVigente(id)` dicen si la carga está vigente. `corregirPersona` corrige datos personales en cualquier estado, con auditoría (acción MODIFICAR_PERSONA).
 - P5.3: la lista PT-08 es por afiliado (`/afiliados/{id}/cargas`) con filtros de estado, vigencia y parentesco; el filtro por texto se omitió para no poner nombres de menores en la dirección, y no hay lista global de cargas. La carga tiene su pantalla (`/cargas/{id}`) con prórrogas, respaldos y aprobación. La pantalla no ofrece aún corregir una carga rechazada ni los datos personales (el servicio ya los permite): queda como pendiente para decidir con Mauricio.
+- P5.4: revisión de seguridad sin hallazgos: permiso y alcance en cada lectura y cambio (404 fuera de la región), la prórroga y su respaldo se verifican como propios de la carga, los datos personales viajan en el cuerpo de un POST y no en la dirección ni en logs, descargas siempre como adjunto y auditadas, formularios con CSRF, versión comprobada en cada cambio. Se corrigieron los diseños de `beneficiario` y `prorroga` en diseno-proyecto.md.
 
 ## 1. Decisiones ya tomadas (respuestas del 18-12-2026)
 
