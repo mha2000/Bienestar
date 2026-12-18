@@ -4,7 +4,7 @@ Resumen de traspaso al 18-12-2026, para retomar en una sesión nueva. Las fuente
 
 ## En qué quedamos
 
-`main` está en `c0c6a5e` (pull request #13, P6B). La rama `feature/E2-P1-afiliados` tiene E2-P1 completo y espera su pull request. La rama `feature/E2-P2-incorporacion`, que parte de ella, tiene E2-P2 completo; su pull request se abre después de integrar el de E2-P1. La rama `feature/E2-P3-estados`, que parte de la anterior, tiene E2-P3 completo; su pull request se abre después de integrar el de E2-P2.
+`main` está en `90a8def` y ya contiene E2-P1, E2-P2 y E2-P3 completos, el plan de E2-P4 y sus pasos P4.1 y P4.2 (entraron con los pull requests #15 y #16, sin pull request propio: revisó Mauricio el 18-12-2026). La rama `feature/E2-P4-cuenta-bancaria` está al día con `main`; falta P4.3 y P4.4.
 
 | Paso | Contenido | Plan | Pull request |
 |---|---|---|---|
@@ -17,17 +17,19 @@ Resumen de traspaso al 18-12-2026, para retomar en una sesión nueva. Las fuente
 | P6A | Catálogos simples con pantalla genérica, territorio oficial con CUT, fuentes en docs/fuentes, región del usuario y Coordinación regional | docs/plan-E1-P6A.md | #10 |
 | Arquetipo | Skills, CLAUDE.md y .github actualizados desde skill_final | — | #12 |
 | P6B | Nemónicos, beneficios y códigos contables; reglas y topes con versiones; parámetros; proceso anual y folios | docs/plan-E1-P6B.md | #13 |
-| E2-P1 | Afiliados: ficha, búsqueda y exportación con alcance por región; correo de acceso separado y aviso de cambio de datos | docs/plan-E2-P1.md | pendiente |
-| E2-P2 | Solicitud de incorporación: folio, adjuntos, aprobación de la Jefatura y registro de la afiliación | docs/plan-E2-P2.md | pendiente |
-| E2-P3 | Estados, morosidad manual, habilitación y desafiliación con la resolución del Consejo | docs/plan-E2-P3.md | pendiente |
+| E2-P1 | Afiliados: ficha, búsqueda y exportación con alcance por región; correo de acceso separado y aviso de cambio de datos | docs/plan-E2-P1.md | #14 |
+| E2-P2 | Solicitud de incorporación: folio, adjuntos, aprobación de la Jefatura y registro de la afiliación | docs/plan-E2-P2.md | en main |
+| E2-P3 | Estados, morosidad manual, habilitación y desafiliación con la resolución del Consejo | docs/plan-E2-P3.md | en main |
 
-Última verificación (rama de E2-P3): `mvn clean verify` en verde, con 75 pruebas unitarias y 313 de integración, y cobertura sobre 80 %. Migraciones Flyway: V1 a V18.
+| E2-P4 | Cuenta bancaria y catálogo de bancos de la CMF | docs/plan-E2-P4.md | en curso: P4.1 y P4.2 hechos |
+
+Última verificación (main): `mvn clean verify` en verde, con 75 pruebas unitarias y 323 de integración, y cobertura sobre 80 %. Migraciones Flyway: V1 a V20.
 
 Módulos (Spring Modulith): auditoria, documento, persona, acceso, consejo, catalogo, afiliado, comun y web.
 
 ## Lo que sigue
 
-1. **E2-P4:** siguiente paso de E2 (docs/plan-E2.md): cuenta bancaria con el catálogo de bancos de la CMF (pedir permiso antes de descargar la lista), por planificar.
+1. **E2-P4.3 y P4.4** (docs/plan-E2-P4.md): pantalla «Cuenta bancaria» con botón en la ficha y aviso por correo del cambio sin el número (S-6, S-8); luego revisión de seguridad y documentación. Después, E2-P5 (cargas).
 2. **E1-P6C:** prestaciones, coberturas e importación (RF-CAT-003). Espera el formato y una muestra del archivo (PA-11).
 3. **E1-P7:** pipeline de Jenkins con Sonar, Dependency-Check y Trivy. Depende de los pendientes de CLAUDE.md sobre Jenkins, Sonar y el registro de imágenes.
 
