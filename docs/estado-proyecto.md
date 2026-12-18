@@ -28,7 +28,7 @@ Módulos (Spring Modulith): auditoria, documento, persona, acceso, consejo, cata
 
 ## Lo que sigue
 
-1. **E2-P5:** cargas (PT-08): registro con respaldo, prórrogas y aprobación de la Jefatura (docs/plan-E2.md), por planificar.
+1. **E2-P5 (cargas), en curso** en la rama local `feature/E2-P5-cargas` (sin subir): plan aprobado (docs/plan-E2-P5.md) y P5.1 hecho (commit `efd188d`, V21). Siguen P5.2 (aprobar, rechazar, prórrogas y vigencia), P5.3 (pantallas PT-08) y P5.4 (seguridad y documentación).
 2. **E1-P6C:** prestaciones, coberturas e importación (RF-CAT-003). Espera el formato y una muestra del archivo (PA-11).
 3. **E1-P7:** pipeline de Jenkins con Sonar, Dependency-Check y Trivy. Depende de los pendientes de CLAUDE.md sobre Jenkins, Sonar y el registro de imágenes.
 

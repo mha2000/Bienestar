@@ -4,6 +4,15 @@ Estado: **aprobado por Mauricio el 18-12-2026, con D-E2-P5-1 a D-E2-P5-4 y S-1 a
 
 Parte de docs/plan-E2.md (paso E2-P5) y depende de E2-P1. Cubre RF-CAR-001 y RF-CAR-002, RN-012, RN-033 y RN-032 (sin borrado físico), y la pantalla PT-08. El aviso de vencimiento (RF-CAR-003) es E2-P6. Una «carga» es una persona que depende de un afiliado y puede recibir beneficios: en el diccionario, `afiliado.beneficiario` y `afiliado.prorroga`.
 
+Avance (18-12-2026): P5.1 hecho y verificado con `mvn clean verify` (75 unitarias y 335 de integración). Siguen P5.2, P5.3 y P5.4.
+
+Ajustes al implementar:
+
+- P5.1: el respaldo es obligatorio al registrar, así que no hay un paso aparte de «enviar a aprobación»: la carga nace Pendiente, ya con su respaldo.
+- P5.1: `afiliado` no consulta tablas de otros módulos: los datos de la persona vienen de `Personas` y el nombre del parentesco de `Catalogos`.
+- P5.1: V21 usa resuelta_por y resuelta_en (como la cuenta bancaria) y no aprobado_por y aprobado_en del diseño; se corrige el diseño en P5.4.
+- P5.1: el respaldo es un documento de tipo REX_CARGA con entidad beneficiario; la descarga queda auditada por el módulo de documentos.
+
 ## 1. Decisiones ya tomadas (respuestas del 18-12-2026)
 
 - **D-E2-P5-1:** parentescos de una carga: Hijo(a), Cónyuge o conviviente, Padre y Madre. «Duplo» queda fuera hasta cerrar PA-07. No se siembran en Flyway: se cargan por pantalla, como los demás datos de Bienestar (D-P6B-2).
