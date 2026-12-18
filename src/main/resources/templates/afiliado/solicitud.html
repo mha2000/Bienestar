@@ -146,6 +146,59 @@
           </ul>
         </section>
 
+        <section th:if="${resuelve}" class="border-top mt-4 pt-3" aria-labelledby="titulo-resolver">
+          <h2 id="titulo-resolver" class="h5">Resolver la solicitud</h2>
+          <div th:if="${propia}" class="alert alert-info" role="status">
+            <i class="bi bi-info-circle" aria-hidden="true"></i>
+            Usted ingresó o envió esta solicitud: la debe aprobar otra persona de la Jefatura.
+          </div>
+          <form th:unless="${propia}" method="post" class="mb-4"
+                th:action="@{/afiliados/solicitudes/{id}/aprobar(id=${solicitud.id})}"
+                data-confirmar="La solicitud quedará aprobada y la fecha de hoy será la fecha de afiliación.">
+            <input type="hidden" name="version" th:value="${solicitud.version}">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg" aria-hidden="true"></i> Aprobar</button>
+          </form>
+          <div class="row g-3">
+            <form class="col-md-6" method="post" th:action="@{/afiliados/solicitudes/{id}/devolver(id=${solicitud.id})}">
+              <input type="hidden" name="version" th:value="${solicitud.version}">
+              <label for="motivo-devolver" class="form-label">Qué hay que corregir</label>
+              <textarea id="motivo-devolver" name="motivo" class="form-control mb-2" rows="2" maxlength="300" required></textarea>
+              <button type="submit" class="btn btn-outline-primary"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Devolver</button>
+            </form>
+            <form class="col-md-6" method="post" th:action="@{/afiliados/solicitudes/{id}/rechazar(id=${solicitud.id})}"
+                  data-confirmar="La solicitud quedará rechazada y no se podrá reabrir.">
+              <input type="hidden" name="version" th:value="${solicitud.version}">
+              <label for="motivo-rechazar" class="form-label">Motivo del rechazo</label>
+              <textarea id="motivo-rechazar" name="motivo" class="form-control mb-2" rows="2" maxlength="300" required></textarea>
+              <button type="submit" class="btn btn-outline-danger"><i class="bi bi-x-circle" aria-hidden="true"></i> Rechazar</button>
+            </form>
+          </div>
+        </section>
+
+        <section th:if="${solicitud.fechaAprobacion != null}" class="border-top mt-4 pt-3" aria-labelledby="titulo-afiliacion">
+          <h2 id="titulo-afiliacion" class="h5">Afiliación</h2>
+          <p>Aprobada el <span th:text="${#temporals.format(solicitud.fechaAprobacion, 'dd-MM-yyyy')}">17-12-2026</span>.
+            Esa es la fecha de afiliación.</p>
+          <form th:if="${registrable}" method="post" novalidate
+                th:action="@{/afiliados/solicitudes/{id}/registrar(id=${solicitud.id})}"
+                data-confirmar="Se creará la ficha de la persona como afiliada vigente.">
+            <input type="hidden" name="version" th:value="${solicitud.version}">
+            <div class="row">
+              <div class="col-md-4">
+                <label for="fecha_primer_descuento" class="form-label">Fecha del primer descuento *</label>
+                <input type="date" id="fecha_primer_descuento" name="fecha_primer_descuento" class="form-control" required
+                       th:classappend="${errores.containsKey('fecha_primer_descuento')} ? 'is-invalid'">
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary mt-3"><i class="bi bi-person-check" aria-hidden="true"></i> Registrar la afiliación</button>
+          </form>
+          <th:block th:if="${solicitud.afiliadoId != null}">
+            <p>Primer descuento: <span th:text="${#temporals.format(solicitud.fechaPrimerDescuento, 'dd-MM-yyyy')}">31-01-2027</span></p>
+            <a class="btn btn-outline-primary" th:href="@{/afiliados/{id}(id=${solicitud.afiliadoId})}">
+              <i class="bi bi-person-vcard" aria-hidden="true"></i> Ver la ficha</a>
+          </th:block>
+        </section>
+
         <section th:if="${editable}" class="border-top mt-4 pt-3" aria-labelledby="titulo-enviar">
           <h2 id="titulo-enviar" class="h5">Enviar a la Jefatura</h2>
           <p>Se envía lo que está guardado. Mientras la Jefatura la revise, no podrá cambiar los datos ni los documentos.</p>

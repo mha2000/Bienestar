@@ -61,13 +61,14 @@ class SolicitudesServicio {
     private final Personas personas;
     private final Documentos documentos;
     private final ValidadorFicha validador;
+    private final AfiliadosServicio afiliados;
     private final AlcanceActual alcances;
     private final Auditoria auditoria;
     private final ObjectProvider<UsuarioActual> usuarioActual;
 
     @SuppressWarnings("java:S107")
     SolicitudesServicio(JdbcClient jdbc, JsonMapper json, Folios folios, Personas personas, Documentos documentos,
-            ValidadorFicha validador, AlcanceActual alcances, Auditoria auditoria,
+            ValidadorFicha validador, AfiliadosServicio afiliados, AlcanceActual alcances, Auditoria auditoria,
             ObjectProvider<UsuarioActual> usuarioActual) {
         this.jdbc = jdbc;
         this.json = json;
@@ -75,6 +76,7 @@ class SolicitudesServicio {
         this.personas = personas;
         this.documentos = documentos;
         this.validador = validador;
+        this.afiliados = afiliados;
         this.alcances = alcances;
         this.auditoria = auditoria;
         this.usuarioActual = usuarioActual;
@@ -221,6 +223,36 @@ class SolicitudesServicio {
         registrarCambio(filas, actual, Estado.APROBADA, "APROBAR", null);
     }
 
+    /**
+     * RN-050: registra la afiliación de una solicitud aprobada. Nace la ficha del afiliado, activo y con fecha de
+     * afiliación igual al día de la aprobación (D-E2-P2-3).
+     *
+     * @return el id del afiliado
+     */
+    @Transactional
+    public long registrar(long id, int version, LocalDate primerDescuento) {
+        Solicitud actual = leer(id);
+        exigir("C");
+        exigirEstado(actual, Estado.APROBADA, "Solo se registra la afiliación de una solicitud aprobada");
+        if (primerDescuento == null) {
+            throw new AfiliadoInvalidoException("fecha_primer_descuento", "Debe ingresar la fecha del primer descuento");
+        }
+        if (primerDescuento.isBefore(actual.fechaAprobacion())) {
+            throw new AfiliadoInvalidoException("fecha_primer_descuento",
+                    "El primer descuento no puede ser anterior a la aprobación");
+        }
+        if (version != actual.version()) {
+            throw new AfiliadoInvalidoException("general", CAMBIADA);
+        }
+        DatosFicha datos = actual.datos();
+        long afiliadoId = afiliados.registrarDesdeSolicitud(actual.rut(), comoFicha(datos, actual.fechaAprobacion()));
+        int filas = jdbc.sql(cambio("estado = 'REGISTRADA', afiliado_id = :afiliado, fecha_primer_descuento = :descuento"))
+                .param("afiliado", afiliadoId).param("descuento", primerDescuento).param("ahora", ahora())
+                .param("usuario", usuario()).param("id", id).param("version", version).update();
+        registrarCambio(filas, actual, Estado.REGISTRADA, "REGISTRAR", null);
+        return afiliadoId;
+    }
+
     // ------------------------------------------------------------------ reglas
 
     private Solicitud paraResolver(long id) {
@@ -265,17 +297,22 @@ class SolicitudesServicio {
      * funcionarios activos, y la fecha de afiliación todavía no existe: se valida con la de hoy.
      */
     private void validarCompleta(DatosFicha datos) {
+        validador.validar(comoFicha(datos, hoy()), null);
+        personas.validarAntecedentes(datos.antecedentes());
+    }
+
+    /** Los datos de la solicitud como ficha de un funcionario activo, con la fecha de afiliación indicada. */
+    private static DatosFicha comoFicha(DatosFicha datos, LocalDate fechaAfiliacion) {
         DatosAfiliacion a = datos.afiliacion();
         if (a == null) {
             throw new AfiliadoInvalidoException("institucion_id", "Debe elegir la institución");
         }
-        DatosAfiliacion comoFicha = new DatosAfiliacion(a.estadoCivil(), "ACTIVO", a.calidadJuridica(),
-                a.institucionId(), a.unidadId(), a.programaId(), a.escalafon(), a.grado(), a.asignacionProfesional(),
-                a.rolMineduc(), a.subRol(), a.destacadoEn(), a.fechaIngresoInstitucion(), hoy(), a.fechaContinuidad(),
-                null, a.institucionPrevisionalId(), a.institucionSaludId());
-        validador.validar(new DatosFicha(datos.nombres(), datos.apellidoPaterno(), datos.apellidoMaterno(),
-                datos.correoInstitucional(), datos.antecedentes(), comoFicha), null);
-        personas.validarAntecedentes(datos.antecedentes());
+        return new DatosFicha(datos.nombres(), datos.apellidoPaterno(), datos.apellidoMaterno(),
+                datos.correoInstitucional(), datos.antecedentes(),
+                new DatosAfiliacion(a.estadoCivil(), "ACTIVO", a.calidadJuridica(), a.institucionId(), a.unidadId(),
+                        a.programaId(), a.escalafon(), a.grado(), a.asignacionProfesional(), a.rolMineduc(), a.subRol(),
+                        a.destacadoEn(), a.fechaIngresoInstitucion(), fechaAfiliacion, a.fechaContinuidad(), null,
+                        a.institucionPrevisionalId(), a.institucionSaludId()));
     }
 
     private void exigirAdjuntos(long id) {
@@ -334,7 +371,8 @@ class SolicitudesServicio {
                 Estado.valueOf(rs.getString("estado")), new Rut(rs.getString("rut")),
                 rs.getObject("fecha_recepcion", LocalDate.class), rs.getString("motivo"),
                 rs.getObject("fecha_aprobacion", LocalDate.class), rs.getObject("creado_por", Long.class),
-                rs.getObject("enviada_por", Long.class), json.readValue(rs.getString("datos"), DatosFicha.class));
+                rs.getObject("enviada_por", Long.class), rs.getObject("fecha_primer_descuento", LocalDate.class),
+                rs.getObject("afiliado_id", Long.class), json.readValue(rs.getString("datos"), DatosFicha.class));
     }
 
     private static NoSuchElementException noExiste(long id) {

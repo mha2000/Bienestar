@@ -10,10 +10,11 @@ import java.time.LocalDate;
  *                        solicitud, para que nadie apruebe algo distinto de lo que leyó
  * @param motivo          por qué se devolvió o se rechazó; nulo si nunca ocurrió
  * @param fechaAprobacion día en que la aprobó la Jefatura, que será la fecha de afiliación (D-E2-P2-3)
+ * @param afiliadoId      la ficha que nació de esta solicitud; nulo hasta que se registra la afiliación
  */
 public record Solicitud(long id, int version, int folioAnio, int folio, Estado estado, Rut rut,
         LocalDate fechaRecepcion, String motivo, LocalDate fechaAprobacion, Long creadaPor, Long enviadaPor,
-        DatosFicha datos) {
+        LocalDate fechaPrimerDescuento, Long afiliadoId, DatosFicha datos) {
 
     /** Estados de la solicitud, con su nombre para mostrar. */
     public enum Estado {

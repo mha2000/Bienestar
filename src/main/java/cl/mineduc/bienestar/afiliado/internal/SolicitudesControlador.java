@@ -2,6 +2,7 @@ package cl.mineduc.bienestar.afiliado.internal;
 
 import cl.mineduc.bienestar.afiliado.internal.AfiliadosControlador.Opcion;
 import cl.mineduc.bienestar.afiliado.internal.Solicitud.Estado;
+import cl.mineduc.bienestar.auditoria.UsuarioActual;
 import cl.mineduc.bienestar.comun.AlcanceActual;
 import cl.mineduc.bienestar.documento.DocumentoGuardado;
 import cl.mineduc.bienestar.persona.AntecedenteInvalidoException;
@@ -9,10 +10,13 @@ import cl.mineduc.bienestar.persona.Rut;
 import cl.mineduc.bienestar.persona.RutInvalidoException;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -49,9 +53,11 @@ class SolicitudesControlador {
     private final ListadoSolicitudes listado;
     private final ListasFicha listas;
     private final AlcanceActual alcances;
+    private final ObjectProvider<UsuarioActual> usuarioActual;
 
     SolicitudesControlador(SolicitudesServicio solicitudes, AdjuntosServicio adjuntos, ListadoSolicitudes listado,
-            ListasFicha listas, AlcanceActual alcances) {
+            ListasFicha listas, AlcanceActual alcances, ObjectProvider<UsuarioActual> usuarioActual) {
+        this.usuarioActual = usuarioActual;
         this.solicitudes = solicitudes;
         this.adjuntos = adjuntos;
         this.listado = listado;
@@ -166,6 +172,78 @@ class SolicitudesControlador {
         }
     }
 
+    @PostMapping(BASE + "/{id}/aprobar")
+    @PreAuthorize("hasAuthority('PERMISO_AFI_C') and hasAuthority('PERMISO_AFI_X')")
+    public String aprobar(@PathVariable long id, @RequestParam int version, Model modelo,
+            RedirectAttributes redireccion) {
+        Solicitud solicitud = solicitudes.leer(id);
+        try {
+            solicitudes.aprobar(id, version);
+            redireccion.addFlashAttribute(MENSAJE, "Solicitud aprobada");
+            return redirigir(id);
+        } catch (AfiliadoInvalidoException e) {
+            return guardada(modelo, solicitud, valores(solicitud), Map.of(e.campo(), e.getMessage()));
+        } catch (AntecedenteInvalidoException e) {
+            return guardada(modelo, solicitud, valores(solicitud), Map.of(e.campo(), e.getMessage()));
+        }
+    }
+
+    @PostMapping(BASE + "/{id}/devolver")
+    @PreAuthorize("hasAuthority('PERMISO_AFI_C') and hasAuthority('PERMISO_AFI_X')")
+    public String devolver(@PathVariable long id, @RequestParam int version,
+            @RequestParam(defaultValue = "") String motivo, Model modelo, RedirectAttributes redireccion) {
+        Solicitud solicitud = solicitudes.leer(id);
+        try {
+            solicitudes.devolver(id, version, motivo);
+            redireccion.addFlashAttribute(MENSAJE, "Solicitud devuelta para corregir");
+            return redirigir(id);
+        } catch (AfiliadoInvalidoException e) {
+            return guardada(modelo, solicitud, valores(solicitud), Map.of(e.campo(), e.getMessage()));
+        }
+    }
+
+    @PostMapping(BASE + "/{id}/rechazar")
+    @PreAuthorize("hasAuthority('PERMISO_AFI_C') and hasAuthority('PERMISO_AFI_X')")
+    public String rechazar(@PathVariable long id, @RequestParam int version,
+            @RequestParam(defaultValue = "") String motivo, Model modelo, RedirectAttributes redireccion) {
+        Solicitud solicitud = solicitudes.leer(id);
+        try {
+            solicitudes.rechazar(id, version, motivo);
+            redireccion.addFlashAttribute(MENSAJE, "Solicitud rechazada");
+            return redirigir(id);
+        } catch (AfiliadoInvalidoException e) {
+            return guardada(modelo, solicitud, valores(solicitud), Map.of(e.campo(), e.getMessage()));
+        }
+    }
+
+    @PostMapping(BASE + "/{id}/registrar")
+    @PreAuthorize("hasAuthority('PERMISO_AFI_C')")
+    public String registrar(@PathVariable long id, @RequestParam int version,
+            @RequestParam(name = "fecha_primer_descuento", defaultValue = "") String fecha, Model modelo,
+            RedirectAttributes redireccion) {
+        Solicitud solicitud = solicitudes.leer(id);
+        try {
+            solicitudes.registrar(id, version, fecha(fecha));
+            redireccion.addFlashAttribute(MENSAJE, "Afiliación registrada");
+            return redirigir(id);
+        } catch (AfiliadoInvalidoException e) {
+            return guardada(modelo, solicitud, valores(solicitud), Map.of(e.campo(), e.getMessage()));
+        } catch (AntecedenteInvalidoException e) {
+            return guardada(modelo, solicitud, valores(solicitud), Map.of(e.campo(), e.getMessage()));
+        }
+    }
+
+    private static LocalDate fecha(String texto) {
+        if (texto.isBlank()) {
+            return null;
+        }
+        try {
+            return LocalDate.parse(texto);
+        } catch (DateTimeParseException e) {
+            throw new AfiliadoInvalidoException("fecha_primer_descuento", "La fecha no es válida");
+        }
+    }
+
     @PostMapping(BASE + "/{id}/adjuntos/{clase}")
     @PreAuthorize("hasAuthority('PERMISO_AFI_M')")
     public String adjuntar(@PathVariable long id, @PathVariable Adjunto clase, @RequestParam int version,
@@ -216,6 +294,12 @@ class SolicitudesControlador {
         Map<Adjunto, DocumentoGuardado> subidos = adjuntos.listar(solicitud.id());
         List<FilaAdjunto> filas = Arrays.stream(Adjunto.values()).map(a -> new FilaAdjunto(a, subidos.get(a))).toList();
         modelo.addAttribute("adjuntos", filas);
+        boolean resuelve = solicitud.estado() == Estado.EN_REVISION && puede("CX");
+        Long yo = usuarioActual.getIfAvailable() == null ? null : usuarioActual.getObject().id().orElse(null);
+        modelo.addAttribute("resuelve", resuelve);
+        modelo.addAttribute("propia",
+                yo != null && (yo.equals(solicitud.creadaPor()) || yo.equals(solicitud.enviadaPor())));
+        modelo.addAttribute("registrable", solicitud.estado() == Estado.APROBADA && puede("C"));
         return comun(modelo, solicitud.rut(), valores, errores);
     }
 

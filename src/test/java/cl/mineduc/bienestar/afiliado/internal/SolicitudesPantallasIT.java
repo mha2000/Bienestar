@@ -261,6 +261,204 @@ class SolicitudesPantallasIT {
         enviar(finanzas, ruta + "/adjuntos/REX_CARGAS/quitar", Map.of("version", "0")).andExpect(status().isForbidden());
     }
 
+    /** Ingresa una solicitud completa y la envía, como Beneficios. */
+    private String enRevision(Map<String, String> campos) throws Exception {
+        String ruta = ingresar(campos);
+        adjuntar(ruta, Adjunto.FORMULARIO_AFILIACION);
+        adjuntar(ruta, Adjunto.LIQUIDACION_SUELDO);
+        adjuntar(ruta, Adjunto.DESIGNACION_BENEFICIARIO);
+        enviar(beneficios, ruta + "/enviar", conVersion(ruta)).andExpect(status().is3xxRedirection());
+        return ruta;
+    }
+
+    private Map<String, String> conVersion(String ruta, String... pares) {
+        Map<String, String> campos = new HashMap<>();
+        campos.put("version", String.valueOf(version(ruta)));
+        for (int i = 0; i < pares.length; i += 2) {
+            campos.put(pares[i], pares[i + 1]);
+        }
+        return campos;
+    }
+
+    private String aprobada(Map<String, String> campos) throws Exception {
+        String ruta = enRevision(campos);
+        enviar(jefatura(), ruta + "/aprobar", conVersion(ruta))
+                .andExpect(flash().attribute("mensaje", "Solicitud aprobada"));
+        return ruta;
+    }
+
+    private Cookie jefatura() throws Exception {
+        return UsuariosDePrueba.ingresarComo(contexto, mvc, "Jefatura de Bienestar");
+    }
+
+    private static String hoy() {
+        return LocalDate.now(ValidadorFicha.ZONA).toString();
+    }
+
+    @Test
+    @DisplayName("S-3: aprobar, devolver y rechazar se ofrece solo a la Jefatura, y solo ella puede")
+    void soloLaJefaturaResuelve() throws Exception {
+        String ruta = enRevision(formulario());
+
+        assertThat(html(jefatura(), ruta)).contains("Resolver la solicitud", "Aprobar", "Devolver", "Rechazar");
+        assertThat(html(beneficios, ruta)).doesNotContain("Resolver la solicitud");
+        for (String accion : new String[] {"/aprobar", "/devolver", "/rechazar"}) {
+            enviar(beneficios, ruta + accion, conVersion(ruta, "motivo", "Motivo")).andExpect(status().isForbidden());
+        }
+        Cookie jefeFinanzas = UsuariosDePrueba.ingresarComo(contexto, mvc, "Jefe de Finanzas");
+        for (String accion : new String[] {"/aprobar", "/devolver", "/rechazar"}) {
+            enviar(jefeFinanzas, ruta + accion, conVersion(ruta, "motivo", "Motivo")).andExpect(status().isForbidden());
+        }
+    }
+
+    @Test
+    @DisplayName("S-2: a quien ingresó la solicitud no se le ofrece aprobarla, y si lo intenta se le explica")
+    void propia() throws Exception {
+        Cookie jefatura = jefatura();
+        beneficios = jefatura;
+        String ruta = enRevision(formulario());
+
+        assertThat(html(jefatura, ruta)).contains("la debe aprobar otra persona").doesNotContain(ruta + "/aprobar");
+        assertThat(cuerpo(enviar(jefatura, ruta + "/aprobar", conVersion(ruta)).andExpect(status().isOk())))
+                .contains("No puede aprobar una solicitud que usted ingresó o envió");
+    }
+
+    @Test
+    @DisplayName("S-1: se devuelve con un motivo, que Beneficios ve al abrirla")
+    void devolver() throws Exception {
+        String ruta = enRevision(formulario());
+        Cookie jefatura = jefatura();
+
+        assertThat(cuerpo(enviar(jefatura, ruta + "/devolver", conVersion(ruta)).andExpect(status().isOk())))
+                .contains("Debe ingresar el motivo");
+        enviar(jefatura, ruta + "/devolver", conVersion(ruta, "motivo", "La liquidación no se lee"))
+                .andExpect(flash().attribute("mensaje", "Solicitud devuelta para corregir"));
+
+        assertThat(html(beneficios, ruta)).contains("La Jefatura devolvió esta solicitud", "La liquidación no se lee");
+    }
+
+    @Test
+    @DisplayName("Se rechaza con un motivo, que queda a la vista")
+    void rechazar() throws Exception {
+        String ruta = enRevision(formulario());
+        Cookie jefatura = jefatura();
+
+        assertThat(cuerpo(enviar(jefatura, ruta + "/rechazar", conVersion(ruta)).andExpect(status().isOk())))
+                .contains("Debe ingresar el motivo");
+        enviar(jefatura, ruta + "/rechazar", conVersion(ruta, "motivo", "No es funcionaria"))
+                .andExpect(flash().attribute("mensaje", "Solicitud rechazada"));
+
+        assertThat(html(beneficios, ruta)).contains("Rechazada", "Motivo del rechazo", "No es funcionaria");
+    }
+
+    @Test
+    @DisplayName("Un antecedente que dejó de ser válido detiene la aprobación y se muestra")
+    void aprobarConAntecedenteMalo() throws Exception {
+        String ruta = enRevision(formulario());
+        jdbc.update("update afiliado.solicitud_incorporacion set datos = jsonb_set(datos, "
+                + "'{antecedentes,correoPersonal}', '\"sin-arroba\"') where rut = ?", rut.valor());
+
+        assertThat(cuerpo(enviar(jefatura(), ruta + "/aprobar", conVersion(ruta)).andExpect(status().isOk())))
+                .contains("El correo personal no es válido");
+    }
+
+    @Test
+    @DisplayName("RN-050, D-E2-P2-3: Beneficios registra la afiliación y nace la ficha, con la fecha de la aprobación")
+    void registrar() throws Exception {
+        String ruta = aprobada(formulario());
+        assertThat(html(beneficios, ruta)).contains("Registrar la afiliación");
+
+        enviar(beneficios, ruta + "/registrar", conVersion(ruta, "fecha_primer_descuento", hoy()))
+                .andExpect(flash().attribute("mensaje", "Afiliación registrada"));
+
+        assertThat(html(beneficios, ruta)).contains("Afiliación registrada", "Ver la ficha");
+        Map<String, Object> ficha = jdbc.queryForMap("select estado_afiliacion, situacion_laboral, fecha_afiliacion "
+                + "from afiliado.afiliado where rut = ?", rut.valor());
+        assertThat(ficha).containsEntry("estado_afiliacion", "VIGENTE").containsEntry("situacion_laboral", "ACTIVO");
+        assertThat(ficha.get("fecha_afiliacion")).hasToString(hoy());
+    }
+
+    @Test
+    @DisplayName("No se registra lo que no está aprobado, ni sin fecha del primer descuento o con una anterior")
+    void registrarProhibido() throws Exception {
+        String ruta = enRevision(formulario());
+        assertThat(cuerpo(enviar(beneficios, ruta + "/registrar", conVersion(ruta, "fecha_primer_descuento", hoy()))
+                .andExpect(status().isOk()))).contains("Solo se registra la afiliación de una solicitud aprobada");
+
+        enviar(jefatura(), ruta + "/aprobar", conVersion(ruta));
+        assertThat(cuerpo(enviar(beneficios, ruta + "/registrar", conVersion(ruta)).andExpect(status().isOk())))
+                .contains("Debe ingresar la fecha del primer descuento");
+        assertThat(cuerpo(enviar(beneficios, ruta + "/registrar", conVersion(ruta, "fecha_primer_descuento", "ayer"))
+                .andExpect(status().isOk()))).contains("La fecha no es válida");
+        assertThat(cuerpo(enviar(beneficios, ruta + "/registrar", conVersion(ruta, "fecha_primer_descuento", "2000-01-01"))
+                .andExpect(status().isOk()))).contains("El primer descuento no puede ser anterior a la aprobación");
+        assertThat(cuerpo(enviar(beneficios, ruta + "/registrar", Map.of("version", "999", "fecha_primer_descuento", hoy()))
+                .andExpect(status().isOk()))).contains(SolicitudesServicio.CAMBIADA);
+
+        Cookie finanzas = UsuariosDePrueba.ingresarComo(contexto, mvc, "Finanzas");
+        enviar(finanzas, ruta + "/registrar", conVersion(ruta, "fecha_primer_descuento", hoy()))
+                .andExpect(status().isForbidden());
+        assertThat(jdbc.queryForObject("select count(*) from afiliado.afiliado where rut = ?", Integer.class,
+                rut.valor())).isZero();
+    }
+
+    @Test
+    @DisplayName("Con una persona que ya estaba, lo que la solicitud trae en blanco no borra lo que tenía")
+    void registrarPersonaExistente() throws Exception {
+        long persona = jdbc.queryForObject("insert into persona.persona (rut, nombres, apellido_paterno, "
+                + "apellido_materno, correo_institucional, correo_personal, creado_en) values (?, 'Ana', 'Anterior', "
+                + "'Conservada', 'anterior@ejemplo.cl', 'personal@ejemplo.cl', now()) returning id", Long.class,
+                rut.valor());
+        jdbc.update("insert into persona.direccion (persona_id, tipo, calle, telefono, creado_en) "
+                + "values (?, 'PARTICULAR', 'Calle Antigua 1', '900000001', now())", persona);
+        jdbc.update("insert into persona.contacto (persona_id, nombre, creado_en) values (?, 'Contacto Inventado', now())",
+                persona);
+        Map<String, String> campos = formulario();
+        campos.remove("apellido_materno");
+        campos.put("particular_telefono", "900000002");
+
+        String ruta = aprobada(campos);
+        enviar(beneficios, ruta + "/registrar", conVersion(ruta, "fecha_primer_descuento", hoy()))
+                .andExpect(flash().attribute("mensaje", "Afiliación registrada"));
+
+        assertThat(jdbc.queryForMap("select apellido_paterno, apellido_materno, correo_institucional, correo_personal "
+                + "from persona.persona where id = ?", persona))
+                .containsEntry("apellido_paterno", "Solicitante").containsEntry("apellido_materno", "Conservada")
+                .containsEntry("correo_institucional", "anterior@ejemplo.cl")
+                .containsEntry("correo_personal", "personal@ejemplo.cl");
+        assertThat(jdbc.queryForMap("select calle, telefono from persona.direccion where persona_id = ? "
+                + "and tipo = 'PARTICULAR' and eliminado_en is null", persona))
+                .containsEntry("calle", "Calle Antigua 1").containsEntry("telefono", "900000002");
+        assertThat(jdbc.queryForObject("select count(*) from persona.contacto where persona_id = ? "
+                + "and eliminado_en is null", Integer.class, persona)).isOne();
+    }
+
+    @Test
+    @DisplayName("Si la persona quedó afiliada por otra vía después de la aprobación, no se registra dos veces")
+    void registrarYaAfiliada() throws Exception {
+        String ruta = aprobada(formulario());
+        long persona = jdbc.queryForObject("insert into persona.persona (rut, nombres, creado_en) "
+                + "values (?, 'Ana', now()) returning id", Long.class, rut.valor());
+        jdbc.update("insert into afiliado.afiliado (persona_id, rut, nombres, estado_afiliacion, creado_en) "
+                + "values (?, ?, 'Ana', 'VIGENTE', now())", persona, rut.valor());
+
+        assertThat(cuerpo(enviar(beneficios, ruta + "/registrar", conVersion(ruta, "fecha_primer_descuento", hoy()))
+                .andExpect(status().isOk()))).contains(AfiliadosServicio.YA_VIGENTE);
+    }
+
+    @Test
+    @DisplayName("Si un dato dejó de ser válido después de la aprobación, el registro lo dice y no crea nada")
+    void registrarConAntecedenteMalo() throws Exception {
+        String ruta = aprobada(formulario());
+        jdbc.update("update afiliado.solicitud_incorporacion set datos = jsonb_set(datos, "
+                + "'{antecedentes,correoPersonal}', '\"sin-arroba\"') where rut = ?", rut.valor());
+
+        assertThat(cuerpo(enviar(beneficios, ruta + "/registrar", conVersion(ruta, "fecha_primer_descuento", hoy()))
+                .andExpect(status().isOk()))).contains("El correo personal no es válido");
+        assertThat(jdbc.queryForObject("select count(*) from persona.persona where rut = ?", Integer.class,
+                rut.valor())).isZero();
+    }
+
     @Test
     @DisplayName("Sin token CSRF no se ingresa nada")
     void sinCsrf() throws Exception {
