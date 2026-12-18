@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Cargas')}"></head>
+<body>
+<header th:replace="~{fragmentos :: encabezado}"></header>
+<nav class="ruta px-4 py-2" aria-label="Ruta">Estás en » <a th:href="@{/}">Inicio</a> » <a th:href="@{/afiliados}">Afiliados</a> »
+  <a th:href="@{/afiliados/{id}(id=${ficha.id})}" th:text="${titulo}">Ficha</a> » <span>Cargas</span>
+</nav>
+
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-md-3 col-lg-2 border-end py-3">
+      <nav th:replace="~{fragmentos :: menu('afiliados')}"></nav>
+    </div>
+    <main class="col-md-9 col-lg-10 py-4 px-4">
+      <div class="mb-3">
+        <h1 class="h3 mb-0" th:text="${titulo}">Persona Inventada</h1>
+        <p class="text-body-secondary mb-0" th:text="${rutFormateado}">11.111.111-1</p>
+      </div>
+      <div th:if="${mensaje}" class="alert alert-success" role="status">
+        <i class="bi bi-check-circle" aria-hidden="true"></i> <span th:text="${mensaje}">Mensaje</span>
+      </div>
+      <div th:if="${!errores.isEmpty()}" class="alert alert-danger" role="alert">
+        <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+        <span th:each="e : ${errores}" th:text="${e.value}">Error</span>
+      </div>
+
+      <section class="mb-4" aria-labelledby="titulo-cargas">
+        <h2 id="titulo-cargas" class="h5">Cargas</h2>
+        <p class="form-text">Una carga es una persona que depende del afiliado. Solo puede usarse en un beneficio cuando
+          está aprobada y hoy cae entre su inicio y su término vigente.</p>
+        <form method="get" class="row g-2 mb-3" th:action="@{/afiliados/{id}/cargas(id=${ficha.id})}">
+          <div class="col-md-3">
+            <label for="estado" class="form-label">Estado</label>
+            <select id="estado" name="estado" class="form-select">
+              <option value="">Todos</option>
+              <option th:each="e : ${estados}" th:value="${e.valor}" th:text="${e.etiqueta}"
+                      th:selected="${e.valor == filtroEstado}">Aprobada</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label for="vigencia" class="form-label">Vigencia</label>
+            <select id="vigencia" name="vigencia" class="form-select">
+              <option value="">Todas</option>
+              <option value="SI" th:selected="${filtroVigencia == 'SI'}">Vigentes</option>
+              <option value="NO" th:selected="${filtroVigencia == 'NO'}">No vigentes</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label for="parentesco_filtro" class="form-label">Parentesco</label>
+            <select id="parentesco_filtro" name="parentesco_id" class="form-select">
+              <option value="">Todos</option>
+              <option th:each="p : ${parentescos}" th:value="${p.valor}" th:text="${p.etiqueta}"
+                      th:selected="${p.valor == filtroParentesco}">Hijo(a)</option>
+            </select>
+          </div>
+          <div class="col-md-3 d-flex align-items-end">
+            <button type="submit" class="btn btn-outline-primary"><i class="bi bi-funnel" aria-hidden="true"></i> Filtrar</button>
+          </div>
+        </form>
+        <p th:if="${#lists.isEmpty(filas)}" class="text-body-secondary">No hay cargas con estos filtros.</p>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(filas)}">
+          <table class="table table-striped table-sm align-middle">
+            <thead>
+              <tr>
+                <th scope="col">Persona</th><th scope="col">Parentesco</th><th scope="col">Estado</th>
+                <th scope="col">Inicio</th><th scope="col">Término vigente</th><th scope="col">Vigencia</th>
+                <th scope="col"><span class="visually-hidden">Acciones</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="f : ${filas}">
+                <td th:text="${f.persona}">Persona Inventada</td>
+                <td th:text="${f.parentesco}">Hijo(a)</td>
+                <td th:text="${f.estado}">Aprobada</td>
+                <td th:text="${#temporals.format(f.inicio, 'dd-MM-yyyy')}">01-01-2026</td>
+                <td th:text="${#temporals.format(f.termino, 'dd-MM-yyyy')}">31-12-2026</td>
+                <td><span class="badge" th:text="${f.vigente} ? 'Vigente' : 'No vigente'"
+                          th:classappend="${f.vigente} ? 'text-bg-success' : 'text-bg-secondary'">Vigente</span></td>
+                <td><a th:href="@{/cargas/{id}(id=${f.id})}" class="btn btn-sm btn-outline-primary">Ver</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section th:if="${puedeRegistrar}" class="border-top pt-3 mb-4" aria-labelledby="titulo-nueva">
+        <h2 id="titulo-nueva" class="h5">Registrar una carga</h2>
+        <p class="form-text">Queda pendiente hasta que la apruebe la Jefatura. Todos los campos y la resolución (REX) son obligatorios.</p>
+        <form method="post" enctype="multipart/form-data" class="row g-3" th:action="@{/afiliados/{id}/cargas(id=${ficha.id})}">
+          <div class="col-md-4">
+            <label for="rut" class="form-label">RUT *</label>
+            <input type="text" id="rut" name="rut" class="form-control" required autocomplete="off" maxlength="12"
+                   th:value="${valores.get('rut')}" th:classappend="${errores.containsKey('rut')} ? 'is-invalid'">
+          </div>
+          <div class="col-md-4">
+            <label for="nombres" class="form-label">Nombres *</label>
+            <input type="text" id="nombres" name="nombres" class="form-control" required maxlength="100"
+                   th:value="${valores.get('nombres')}" th:classappend="${errores.containsKey('nombres')} ? 'is-invalid'">
+          </div>
+          <div class="col-md-4">
+            <label for="apellido_paterno" class="form-label">Apellido paterno *</label>
+            <input type="text" id="apellido_paterno" name="apellido_paterno" class="form-control" required maxlength="60"
+                   th:value="${valores.get('apellido_paterno')}" th:classappend="${errores.containsKey('apellido_paterno')} ? 'is-invalid'">
+          </div>
+          <div class="col-md-4">
+            <label for="apellido_materno" class="form-label">Apellido materno</label>
+            <input type="text" id="apellido_materno" name="apellido_materno" class="form-control" maxlength="60"
+                   th:value="${valores.get('apellido_materno')}">
+          </div>
+          <div class="col-md-2">
+            <label for="sexo" class="form-label">Sexo *</label>
+            <select id="sexo" name="sexo" class="form-select" required th:classappend="${errores.containsKey('sexo')} ? 'is-invalid'">
+              <option value="">Elija</option>
+              <option value="F" th:selected="${valores.get('sexo') == 'F'}">Femenino</option>
+              <option value="M" th:selected="${valores.get('sexo') == 'M'}">Masculino</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label for="fecha_nacimiento" class="form-label">Fecha de nacimiento *</label>
+            <input type="date" id="fecha_nacimiento" name="fecha_nacimiento" class="form-control" required 
+                   th:value="${valores.get('fecha_nacimiento')}" th:classappend="${errores.containsKey('fecha_nacimiento')} ? 'is-invalid'">
+          </div>
+          <div class="col-md-3">
+            <label for="parentesco_id" class="form-label">Parentesco *</label>
+            <select id="parentesco_id" name="parentesco_id" class="form-select" required
+                    th:classappend="${errores.containsKey('parentesco_id')} ? 'is-invalid'">
+              <option value="">Elija el parentesco</option>
+              <option th:each="p : ${parentescos}" th:value="${p.valor}" th:text="${p.etiqueta}"
+                      th:selected="${p.valor == valores.get('parentesco_id')}">Hijo(a)</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label for="rex" class="form-label">N° de REX *</label>
+            <input type="text" id="rex" name="rex" class="form-control" required maxlength="60"
+                   th:value="${valores.get('rex')}" th:classappend="${errores.containsKey('rex')} ? 'is-invalid'">
+          </div>
+          <div class="col-md-3">
+            <label for="fecha_inicio" class="form-label">Inicio *</label>
+            <input type="date" id="fecha_inicio" name="fecha_inicio" class="form-control" required 
+                   th:value="${valores.get('fecha_inicio')}" th:classappend="${errores.containsKey('fecha_inicio')} ? 'is-invalid'">
+          </div>
+          <div class="col-md-3">
+            <label for="fecha_termino" class="form-label">Término *</label>
+            <input type="date" id="fecha_termino" name="fecha_termino" class="form-control" required 
+                   th:value="${valores.get('fecha_termino')}" th:classappend="${errores.containsKey('fecha_termino')} ? 'is-invalid'">
+          </div>
+          <div class="col-md-6">
+            <label for="archivo" class="form-label">Resolución (REX) en PDF, JPEG o PNG, hasta 10 MB *</label>
+            <input type="file" id="archivo" name="archivo" class="form-control" accept=".pdf,.jpg,.jpeg,.png" required
+                   data-max-bytes="10485760" th:classappend="${errores.containsKey('respaldo')} ? 'is-invalid'">
+            <div class="invalid-feedback"></div>
+          </div>
+          <div class="col-12">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-person-plus" aria-hidden="true"></i> Registrar carga</button>
+          </div>
+        </form>
+      </section>
+
+      <div class="d-flex justify-content-end mt-4">
+        <a th:href="@{/afiliados/{id}(id=${ficha.id})}" class="btn btn-outline-secondary">Volver a la ficha</a>
+      </div>
+    </main>
+  </div>
+</div>
+
+<footer th:replace="~{fragmentos :: pie}"></footer>
+<th:block th:replace="~{fragmentos :: scripts}"></th:block>
+<th:block th:replace="~{fragmentos :: confirmacion}"></th:block>
+<th:block th:replace="~{fragmentos :: avisoSesion}"></th:block>
+</body>
+</html>

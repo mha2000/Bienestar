@@ -195,6 +195,11 @@ class CargasServicio {
 
     // ------------------------------------------------------- resolución (RN-033)
 
+    /** Quién puede registrar y corregir cargas. */
+    boolean puedeRegistrar() {
+        return alcances.de(MODULO_MATRIZ, "C").esTotal();
+    }
+
     /** Quién puede aprobar o rechazar: crear y aprobar con un mismo perfil en CAR (la Jefatura de Bienestar). */
     boolean puedeAprobar() {
         return alcances.de(MODULO_MATRIZ, "CX").esTotal();
