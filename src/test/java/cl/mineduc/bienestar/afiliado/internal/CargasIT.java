@@ -7,6 +7,7 @@ import cl.mineduc.bienestar.PruebaIntegracion;
 import cl.mineduc.bienestar.acceso.internal.UsuariosDePrueba;
 import cl.mineduc.bienestar.afiliado.internal.CargasServicio.Carga;
 import cl.mineduc.bienestar.afiliado.internal.CargasServicio.DatosCarga;
+import cl.mineduc.bienestar.afiliado.internal.CargasServicio.Prorroga;
 import cl.mineduc.bienestar.auditoria.Auditoria;
 import cl.mineduc.bienestar.auditoria.EventoAuditoria;
 import cl.mineduc.bienestar.persona.Rut;
@@ -234,5 +235,183 @@ class CargasIT {
         assertThatThrownBy(() -> cargas.listar(afiliado)).isInstanceOf(NoSuchElementException.class);
         assertThatThrownBy(() -> cargas.respaldo(id)).isInstanceOf(NoSuchElementException.class);
         assertThat(List.of(id)).isNotEmpty();
+    }
+
+    private long aprobada() {
+        long id = registrar();
+        como(null, "Jefatura de Bienestar");
+        cargas.aprobar(id, cargas.leer(id).version());
+        return id;
+    }
+
+    private long prorroga(long carga, LocalDate termino) {
+        como(null, "Beneficios");
+        return cargas.registrarProrroga(carga, "REX 77/2026", termino, "prorroga.pdf", PDF);
+    }
+
+    @Test
+    @DisplayName("RN-033: la Jefatura aprueba; quien registró, Beneficios y Finanzas no; queda auditado")
+    void aprueba() {
+        long id = registrar();
+        int version = cargas.leer(id).version();
+
+        for (String perfil : new String[] {"Beneficios", "Finanzas"}) {
+            como(null, perfil);
+            assertThatThrownBy(() -> cargas.aprobar(id, version)).as(perfil).isInstanceOf(AccessDeniedException.class);
+        }
+        como(null, "Jefatura de Bienestar");
+        assertThatThrownBy(() -> cargas.aprobar(id, version + 5)).hasMessage(CargasServicio.CAMBIADA);
+        cargas.aprobar(id, version);
+
+        Carga carga = cargas.leer(id);
+        assertThat(carga.estado()).isEqualTo("APROBADA");
+        assertThat(carga.resueltaEn()).isNotNull();
+        assertThatThrownBy(() -> cargas.aprobar(id, carga.version())).hasMessage("La carga ya fue resuelta");
+        assertThat(auditoria.buscarPorEntidad(CargasServicio.ENTIDAD, id)).extracting(EventoAuditoria::accion)
+                .containsExactly("CREAR", "APROBAR");
+    }
+
+    @Test
+    @DisplayName("RN-033: quien registró la carga no la aprueba, aunque sea la Jefatura")
+    void noAprobaLaPropia() {
+        como(null, "Jefatura de Bienestar");
+        long id = cargas.registrar(afiliado, datos(RutsDePrueba.nuevo().valor()), "rex.pdf", PDF);
+        int version = cargas.leer(id).version();
+        assertThatThrownBy(() -> cargas.aprobar(id, version)).hasMessage("Quien registró la carga no puede aprobarla");
+        assertThat(cargas.leer(id).estado()).isEqualTo("PENDIENTE");
+    }
+
+    @Test
+    @DisplayName("Rechazar exige motivo de hasta 300 caracteres; la carga se corrige y vuelve a pendiente")
+    void rechaza() {
+        long id = registrar();
+        int version = cargas.leer(id).version();
+        como(null, "Jefatura de Bienestar");
+
+        assertThatThrownBy(() -> cargas.rechazar(id, version, " ")).hasMessage("Debe ingresar el motivo");
+        assertThatThrownBy(() -> cargas.rechazar(id, version, "x".repeat(301)))
+                .hasMessage("El motivo admite hasta 300 caracteres");
+        cargas.rechazar(id, version, "REX ilegible");
+
+        Carga rechazada = cargas.leer(id);
+        assertThat(rechazada.estado()).isEqualTo("RECHAZADA");
+        assertThat(rechazada.motivo()).isEqualTo("REX ilegible");
+        assertThat(auditoria.buscarPorEntidad(CargasServicio.ENTIDAD, id)).extracting(EventoAuditoria::accion)
+                .containsExactly("CREAR", "RECHAZAR");
+        DatosCarga nuevos = new DatosCarga(rechazada.rut().valor(), "Niña", "Inventada", "Prueba", "F",
+                rechazada.nacimiento(), parentesco, "REX nueva", rechazada.inicio(), rechazada.termino());
+        cargas.corregir(id, rechazada.version(), nuevos, "nueva.pdf", PDF);
+        assertThat(cargas.leer(id).estado()).isEqualTo("PENDIENTE");
+    }
+
+    @Test
+    @DisplayName("RF-CAR-002: prórroga con REX y respaldo; vale al aprobarla y el término vigente pasa a ser el suyo")
+    void prorroga() {
+        long carga = aprobada();
+        LocalDate original = cargas.leer(carga).termino();
+        LocalDate nuevo = original.plusMonths(6);
+        long id = prorroga(carga, nuevo);
+
+        assertThat(cargas.terminoVigente(carga)).isEqualTo(original);
+        Prorroga pendiente = cargas.prorrogas(carga).getFirst();
+        assertThat(pendiente.estado()).isEqualTo("PENDIENTE");
+        assertThat(cargas.respaldoProrroga(id).contenido()).isEqualTo(PDF);
+        como(null, "Beneficios");
+        assertThatThrownBy(() -> cargas.aprobarProrroga(id, pendiente.version()))
+                .isInstanceOf(AccessDeniedException.class);
+        como(null, "Jefatura de Bienestar");
+        cargas.aprobarProrroga(id, pendiente.version());
+
+        assertThat(cargas.terminoVigente(carga)).isEqualTo(nuevo);
+        assertThat(cargas.leer(carga).termino()).isEqualTo(original);
+        assertThat(auditoria.buscarPorEntidad(CargasServicio.ENTIDAD_PRORROGA, id))
+                .extracting(EventoAuditoria::accion).containsExactly("CREAR", "APROBAR");
+        assertThatThrownBy(() -> cargas.registrarProrroga(carga, "R", nuevo, "p.pdf", PDF))
+                .hasMessage("La nueva fecha de término debe ser posterior al término vigente");
+    }
+
+    @Test
+    @DisplayName("Prórroga: reglas de registro, una sola pendiente y rechazo con motivo")
+    void prorrogaReglas() {
+        long pendiente = registrar();
+        como(null, "Beneficios");
+        assertThatThrownBy(() -> cargas.registrarProrroga(pendiente, "R", hoy().plusYears(3), "p.pdf", PDF))
+                .hasMessage("Solo se prorroga una carga aprobada");
+
+        long carga = aprobada();
+        LocalDate fin = cargas.leer(carga).termino();
+        como(null, "Finanzas");
+        assertThatThrownBy(() -> cargas.registrarProrroga(carga, "R", fin.plusDays(1), "p.pdf", PDF))
+                .isInstanceOf(AccessDeniedException.class);
+        como(null, "Beneficios");
+        assertThatThrownBy(() -> cargas.registrarProrroga(carga, " ", fin.plusDays(1), "p.pdf", PDF))
+                .hasMessage("Debe ingresar el número de la resolución (REX)");
+        assertThatThrownBy(() -> cargas.registrarProrroga(carga, "R", null, "p.pdf", PDF))
+                .hasMessage("Debe ingresar la nueva fecha de término");
+        assertThatThrownBy(() -> cargas.registrarProrroga(carga, "R", fin, "p.pdf", PDF))
+                .hasMessage("La nueva fecha de término debe ser posterior al término vigente");
+        assertThatThrownBy(() -> cargas.registrarProrroga(carga, "R", fin.plusDays(1), "p.pdf", null))
+                .hasMessage("Debe adjuntar la resolución (REX)");
+
+        long id = prorroga(carga, fin.plusDays(10));
+        assertThatThrownBy(() -> cargas.registrarProrroga(carga, "R2", fin.plusDays(20), "p.pdf", PDF))
+                .hasMessage("La carga ya tiene una prórroga pendiente");
+        int version = cargas.prorrogas(carga).getFirst().version();
+        como(null, "Jefatura de Bienestar");
+        assertThatThrownBy(() -> cargas.rechazarProrroga(id, version, " ")).hasMessage("Debe ingresar el motivo");
+        cargas.rechazarProrroga(id, version, "REX no corresponde");
+        assertThat(cargas.prorrogas(carga).getFirst().estado()).isEqualTo("RECHAZADA");
+        assertThat(cargas.terminoVigente(carga)).isEqualTo(fin);
+        assertThat(prorroga(carga, fin.plusDays(30))).isGreaterThan(id);
+    }
+
+    @Test
+    @DisplayName("S-3: vigente solo si está aprobada y hoy cae entre inicio y término vigente")
+    void vigencia() {
+        long pendiente = registrar();
+        assertThat(cargas.disponible(pendiente)).isFalse();
+
+        long carga = aprobada();
+        Carga c = cargas.leer(carga);
+        assertThat(cargas.disponible(carga)).isTrue();
+        assertThat(cargas.disponible(carga, c.inicio().minusDays(1))).isFalse();
+        assertThat(cargas.disponible(carga, c.termino())).isTrue();
+        assertThat(cargas.disponible(carga, c.termino().plusDays(1))).isFalse();
+
+        long id = prorroga(carga, c.termino().plusMonths(1));
+        assertThat(cargas.disponible(carga, c.termino().plusDays(1))).isFalse();
+        como(null, "Jefatura de Bienestar");
+        cargas.aprobarProrroga(id, cargas.prorrogas(carga).getFirst().version());
+        assertThat(cargas.disponible(carga, c.termino().plusDays(1))).isTrue();
+        assertThat(cargas.disponible(carga, c.termino().plusMonths(1).plusDays(1))).isFalse();
+
+        long rechazada = registrar();
+        como(null, "Jefatura de Bienestar");
+        cargas.rechazar(rechazada, cargas.leer(rechazada).version(), "no");
+        assertThat(cargas.disponible(rechazada)).isFalse();
+        assertThat(cargas.disponible(-1)).isFalse();
+    }
+
+    @Test
+    @DisplayName("S-8: los datos personales de una carga aprobada se corrigen con auditoría")
+    void corrigePersona() {
+        long id = aprobada();
+        Carga antes = cargas.leer(id);
+        como(null, "Beneficios");
+        assertThatThrownBy(() -> cargas.corregirPersona(id, antes.version() + 3, "Ana", "Prueba", null, "F",
+                antes.nacimiento())).hasMessage(CargasServicio.CAMBIADA);
+        assertThatThrownBy(() -> cargas.corregirPersona(id, antes.version(), "Ana", "Prueba", null, "Z",
+                antes.nacimiento())).hasMessage("Debe elegir el sexo");
+        cargas.corregirPersona(id, antes.version(), "Ana María", "Prueba", null, "F", antes.nacimiento().minusDays(1));
+
+        Carga despues = cargas.leer(id);
+        assertThat(despues.nombres()).isEqualTo("Ana María");
+        assertThat(despues.nacimiento()).isEqualTo(antes.nacimiento().minusDays(1));
+        assertThat(despues.estado()).isEqualTo("APROBADA");
+        assertThat(despues.rex()).isEqualTo(antes.rex());
+        assertThat(despues.termino()).isEqualTo(antes.termino());
+        assertThat(despues.version()).isEqualTo(antes.version() + 1);
+        assertThat(auditoria.buscarPorEntidad(CargasServicio.ENTIDAD, id)).extracting(EventoAuditoria::accion)
+                .containsExactly("CREAR", "APROBAR", "MODIFICAR_PERSONA");
     }
 }

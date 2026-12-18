@@ -25,6 +25,7 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 import org.springframework.beans.factory.ObjectProvider;
@@ -56,7 +57,9 @@ class CargasServicio {
     static final String PENDIENTE = "PENDIENTE";
     static final String APROBADA = "APROBADA";
     static final String RECHAZADA = "RECHAZADA";
+    static final String ENTIDAD_PRORROGA = "prorroga";
     static final int LARGO_REX = 60;
+    static final int LARGO_MOTIVO = 300;
     static final String CAMBIADA = "Otra persona modificó esta carga. Vuelva a abrirla antes de continuar";
 
     /** Los datos que se ingresan; el RUT se escribe como en la pantalla. */
@@ -143,7 +146,7 @@ class CargasServicio {
         Persona persona = personas.buscarPorRut(rut).orElseGet(() -> personas.registrar(identificacion(rut, limpios)));
         completarAntecedentes(persona.id(), limpios);
         long id = insertar(afiliadoId, persona.id(), limpios);
-        guardarRespaldo(id, nombreArchivo, respaldo);
+        guardarRespaldo(ENTIDAD, id, nombreArchivo, respaldo);
         auditoria.registrar(NuevoEvento.creacion(AfiliadosServicio.MODULO, ENTIDAD, id,
                 valores(afiliadoId, persona.id(), limpios, PENDIENTE)));
         return id;
@@ -183,11 +186,285 @@ class CargasServicio {
             throw new AfiliadoInvalidoException("general", CAMBIADA);
         }
         if (nuevoRespaldo) {
-            guardarRespaldo(id, nombreArchivo, respaldo);
+            guardarRespaldo(ENTIDAD, id, nombreArchivo, respaldo);
         }
         auditoria.registrar(new NuevoEvento(AfiliadosServicio.MODULO, ENTIDAD, id, "MODIFICAR",
                 valores(actual.afiliadoId(), actual.personaId(), actual), valores(actual.afiliadoId(),
                         actual.personaId(), limpios, PENDIENTE)));
+    }
+
+    // ------------------------------------------------------- resolución (RN-033)
+
+    /** Quién puede aprobar o rechazar: crear y aprobar con un mismo perfil en CAR (la Jefatura de Bienestar). */
+    boolean puedeAprobar() {
+        return alcances.de(MODULO_MATRIZ, "CX").esTotal();
+    }
+
+    /** La Jefatura aprueba una carga pendiente; quien la registró no la aprueba. */
+    @Transactional
+    public void aprobar(long id, int version) {
+        Carga carga = resolver(id, version);
+        cerrar("beneficiario", id, version, APROBADA, null);
+        auditoria.registrar(new NuevoEvento(AfiliadosServicio.MODULO, ENTIDAD, id, "APROBAR",
+                Map.of("estado", PENDIENTE), Map.of("estado", APROBADA, "afiliadoId", carga.afiliadoId())));
+    }
+
+    /** La Jefatura rechaza una carga pendiente, con motivo; se corrige y vuelve a pendiente. */
+    @Transactional
+    public void rechazar(long id, int version, String motivo) {
+        String texto = motivo(motivo);
+        Carga carga = resolver(id, version);
+        cerrar("beneficiario", id, version, RECHAZADA, texto);
+        auditoria.registrar(new NuevoEvento(AfiliadosServicio.MODULO, ENTIDAD, id, "RECHAZAR",
+                Map.of("estado", PENDIENTE), Map.of("estado", RECHAZADA, "motivo", texto, "afiliadoId",
+                        carga.afiliadoId())));
+    }
+
+    private Carga resolver(long id, int version) {
+        Carga carga = leer(id);
+        exigirAprobador();
+        if (!PENDIENTE.equals(carga.estado())) {
+            throw new AfiliadoInvalidoException("general", "La carga ya fue resuelta");
+        }
+        if (carga.version() != version) {
+            throw new AfiliadoInvalidoException("general", CAMBIADA);
+        }
+        if (Objects.equals(carga.registradaPor(), usuario())) {
+            throw new AfiliadoInvalidoException("general", "Quien registró la carga no puede aprobarla");
+        }
+        return carga;
+    }
+
+    private void exigirAprobador() {
+        if (!puedeAprobar()) {
+            throw new AccessDeniedException("Sin permiso para aprobar cargas");
+        }
+    }
+
+    private static String motivo(String motivo) {
+        String texto = motivo == null ? "" : motivo.strip();
+        if (texto.isEmpty()) {
+            throw new AfiliadoInvalidoException("motivo", "Debe ingresar el motivo");
+        }
+        if (texto.length() > LARGO_MOTIVO) {
+            throw new AfiliadoInvalidoException("motivo", "El motivo admite hasta " + LARGO_MOTIVO + " caracteres");
+        }
+        return texto;
+    }
+
+    /** Cierra una carga o una prórroga pendiente con la versión comprobada; {@code tabla} es fija, no viene del usuario. */
+    private void cerrar(String tabla, long id, int version, String estado, String motivo) {
+        int filas = jdbc.sql("update afiliado." + (tabla.equals("prorroga") ? "prorroga" : "beneficiario")
+                        + " set estado = :estado, motivo = :motivo, resuelta_por = :usuario, resuelta_en = :ahora, "
+                        + "actualizado_en = :ahora, actualizado_por = :usuario, version = version + 1 "
+                        + "where id = :id and version = :version and estado = 'PENDIENTE'")
+                .param("estado", estado).param("motivo", motivo).param("usuario", usuario()).param("ahora", ahora())
+                .param("id", id).param("version", version).update();
+        if (filas == 0) {
+            throw new AfiliadoInvalidoException("general", CAMBIADA);
+        }
+    }
+
+    // ------------------------------------------------------------- prórrogas
+
+    /** Una prórroga: amplía el término de una carga aprobada cuando la Jefatura la aprueba (D-E2-P5-3). */
+    public record Prorroga(long id, int version, long cargaId, String rex, LocalDate termino, String estado,
+            String motivo, Long resueltaPor, OffsetDateTime resueltaEn, Long registradaPor,
+            OffsetDateTime registradaEn) {
+    }
+
+    /** Las prórrogas de la carga, las más recientes primero. */
+    @Transactional(readOnly = true)
+    public List<Prorroga> prorrogas(long cargaId) {
+        leer(cargaId);
+        return jdbc.sql("select * from afiliado.prorroga where beneficiario_id = :id order by id desc")
+                .param("id", cargaId).query((rs, n) -> prorroga(rs)).list();
+    }
+
+    /**
+     * Registra una prórroga de una carga aprobada; queda pendiente hasta que la Jefatura la apruebe.
+     *
+     * @return el id de la prórroga
+     */
+    @Transactional
+    public long registrarProrroga(long cargaId, String rex, LocalDate termino, String nombreArchivo, byte[] respaldo) {
+        Carga carga = leer(cargaId);
+        exigir("C");
+        if (!APROBADA.equals(carga.estado())) {
+            throw new AfiliadoInvalidoException("general", "Solo se prorroga una carga aprobada");
+        }
+        String numero = rex == null ? "" : rex.strip();
+        if (numero.isEmpty()) {
+            throw new AfiliadoInvalidoException("rex", "Debe ingresar el número de la resolución (REX)");
+        }
+        if (numero.length() > LARGO_REX) {
+            throw new AfiliadoInvalidoException("rex", "La REX admite hasta " + LARGO_REX + " caracteres");
+        }
+        if (termino == null) {
+            throw new AfiliadoInvalidoException("fecha_termino", "Debe ingresar la nueva fecha de término");
+        }
+        if (!termino.isAfter(terminoVigente(cargaId))) {
+            throw new AfiliadoInvalidoException("fecha_termino",
+                    "La nueva fecha de término debe ser posterior al término vigente");
+        }
+        exigirRespaldo(respaldo);
+        long id;
+        try {
+            id = jdbc.sql("insert into afiliado.prorroga (beneficiario_id, rex, fecha_termino, estado, creado_en, "
+                            + "creado_por) values (:carga, :rex, :termino, 'PENDIENTE', :ahora, :usuario) returning id")
+                    .param("carga", cargaId).param("rex", numero).param("termino", termino).param("ahora", ahora())
+                    .param("usuario", usuario()).query(Long.class).single();
+        } catch (DuplicateKeyException e) {
+            throw new AfiliadoInvalidoException("general", "La carga ya tiene una prórroga pendiente");
+        }
+        guardarRespaldo(ENTIDAD_PRORROGA, id, nombreArchivo, respaldo);
+        auditoria.registrar(NuevoEvento.creacion(AfiliadosServicio.MODULO, ENTIDAD_PRORROGA, id,
+                prorrogaValores(cargaId, numero, termino, PENDIENTE)));
+        return id;
+    }
+
+    @Transactional
+    public void aprobarProrroga(long id, int version) {
+        Prorroga p = resolverProrroga(id, version);
+        if (!p.termino().isAfter(terminoVigente(p.cargaId()))) {
+            throw new AfiliadoInvalidoException("general", "El término de la prórroga ya no supera el vigente");
+        }
+        cerrar("prorroga", id, version, APROBADA, null);
+        auditoria.registrar(new NuevoEvento(AfiliadosServicio.MODULO, ENTIDAD_PRORROGA, id, "APROBAR",
+                Map.of("estado", PENDIENTE), Map.of("estado", APROBADA, "fechaTermino", p.termino().toString())));
+    }
+
+    @Transactional
+    public void rechazarProrroga(long id, int version, String motivo) {
+        String texto = motivo(motivo);
+        resolverProrroga(id, version);
+        cerrar("prorroga", id, version, RECHAZADA, texto);
+        auditoria.registrar(new NuevoEvento(AfiliadosServicio.MODULO, ENTIDAD_PRORROGA, id, "RECHAZAR",
+                Map.of("estado", PENDIENTE), Map.of("estado", RECHAZADA, "motivo", texto)));
+    }
+
+    /** El respaldo de la prórroga; la descarga queda auditada por el módulo de documentos. */
+    @Transactional
+    public AdjuntosServicio.Descarga respaldoProrroga(long id) {
+        Prorroga p = jdbc.sql("select * from afiliado.prorroga where id = :id").param("id", id)
+                .query((rs, n) -> prorroga(rs)).optional()
+                .orElseThrow(() -> new NoSuchElementException("No existe la prórroga " + id));
+        leer(p.cargaId());
+        DocumentoGuardado documento = documentos.listarPorEntidad(ENTIDAD_PRORROGA, id).stream()
+                .filter(d -> TIPO_RESPALDO.equals(d.tipo())).max(Comparator.comparingLong(DocumentoGuardado::id))
+                .orElseThrow(() -> new NoSuchElementException("La prórroga " + id + " no tiene respaldo"));
+        return new AdjuntosServicio.Descarga(documento, documentos.leerContenido(documento.id()));
+    }
+
+    private Prorroga resolverProrroga(long id, int version) {
+        Prorroga p = jdbc.sql("select * from afiliado.prorroga where id = :id").param("id", id)
+                .query((rs, n) -> prorroga(rs)).optional()
+                .orElseThrow(() -> new NoSuchElementException("No existe la prórroga " + id));
+        leer(p.cargaId());
+        exigirAprobador();
+        if (!PENDIENTE.equals(p.estado())) {
+            throw new AfiliadoInvalidoException("general", "La prórroga ya fue resuelta");
+        }
+        if (p.version() != version) {
+            throw new AfiliadoInvalidoException("general", CAMBIADA);
+        }
+        if (Objects.equals(p.registradaPor(), usuario())) {
+            throw new AfiliadoInvalidoException("general", "Quien registró la prórroga no puede aprobarla");
+        }
+        return p;
+    }
+
+    private static Prorroga prorroga(java.sql.ResultSet rs) throws java.sql.SQLException {
+        return new Prorroga(rs.getLong("id"), rs.getInt("version"), rs.getLong("beneficiario_id"), rs.getString("rex"),
+                rs.getObject("fecha_termino", LocalDate.class), rs.getString("estado"), rs.getString("motivo"),
+                rs.getObject("resuelta_por", Long.class), rs.getObject("resuelta_en", OffsetDateTime.class),
+                rs.getObject("creado_por", Long.class), rs.getObject("creado_en", OffsetDateTime.class));
+    }
+
+    private static Map<String, Object> prorrogaValores(long cargaId, String rex, LocalDate termino, String estado) {
+        Map<String, Object> v = new LinkedHashMap<>();
+        v.put("cargaId", cargaId);
+        v.put("rex", rex);
+        v.put("fechaTermino", termino.toString());
+        v.put("estado", estado);
+        return v;
+    }
+
+    // --------------------------------------------------------------- vigencia (S-3)
+
+    /** El término vigente: el de la última prórroga aprobada o, sin ella, el de la carga. */
+    @Transactional(readOnly = true)
+    public LocalDate terminoVigente(long cargaId) {
+        Fila f = sinCompletar(cargaId);
+        return jdbc.sql("select fecha_termino from afiliado.prorroga where beneficiario_id = :id "
+                        + "and estado = 'APROBADA' order by id desc limit 1").param("id", cargaId)
+                .query(LocalDate.class).optional().orElse(f.termino());
+    }
+
+    /** Vigente y disponible para un beneficio: aprobada y hoy entre su inicio y su término vigente. */
+    @Transactional(readOnly = true)
+    public boolean disponible(long cargaId) {
+        return disponible(cargaId, LocalDate.now(ValidadorFicha.ZONA));
+    }
+
+    @Transactional(readOnly = true)
+    public boolean disponible(long cargaId, LocalDate fecha) {
+        Optional<Fila> fila = jdbc.sql(SELECT + " where b.id = :id").param("id", cargaId)
+                .query((rs, n) -> fila(rs)).optional();
+        if (fila.isEmpty() || !APROBADA.equals(fila.get().estado())) {
+            return false;
+        }
+        return !fecha.isBefore(fila.get().inicio()) && !fecha.isAfter(terminoVigente(cargaId));
+    }
+
+    // ------------------------------------------- datos personales de una carga (S-8)
+
+    /** Corrige los datos personales de la carga en cualquier estado, con auditoría; no toca parentesco, REX ni fechas. */
+    @Transactional
+    public void corregirPersona(long id, int version, String nombres, String apellidoPaterno, String apellidoMaterno,
+            String sexo, LocalDate nacimiento) {
+        Carga actual = leer(id);
+        exigir("M");
+        if (actual.version() != version) {
+            throw new AfiliadoInvalidoException("general", CAMBIADA);
+        }
+        String n = texto(nombres, "nombres", "Debe ingresar los nombres", 100);
+        String p = texto(apellidoPaterno, "apellido_paterno", "Debe ingresar el apellido paterno", 60);
+        String m = apellidoMaterno == null || apellidoMaterno.isBlank() ? null
+                : texto(apellidoMaterno, "apellido_materno", "", 60);
+        String s = sexo == null ? "" : sexo.strip().toUpperCase();
+        if (!s.equals("F") && !s.equals("M")) {
+            throw new AfiliadoInvalidoException("sexo", "Debe elegir el sexo");
+        }
+        if (nacimiento == null || nacimiento.isAfter(LocalDate.now(ValidadorFicha.ZONA))) {
+            throw new AfiliadoInvalidoException("fecha_nacimiento", "Debe ingresar una fecha de nacimiento válida");
+        }
+        int filas = jdbc.sql("update afiliado.beneficiario set actualizado_en = :ahora, actualizado_por = :usuario, "
+                        + "version = version + 1 where id = :id and version = :version")
+                .param("ahora", ahora()).param("usuario", usuario()).param("id", id).param("version", version)
+                .update();
+        if (filas == 0) {
+            throw new AfiliadoInvalidoException("general", CAMBIADA);
+        }
+        String correo = personas.buscar(actual.personaId()).orElseThrow().datos().correoInstitucional();
+        personas.actualizar(actual.personaId(), new DatosPersona(actual.rut(), n, p, m, correo));
+        Antecedentes a = personas.antecedentes(actual.personaId());
+        personas.guardarAntecedentes(actual.personaId(), new Antecedentes(nacimiento, s, a.correoPersonal(),
+                a.particular(), a.laboral(), a.contactos()));
+        auditoria.registrar(new NuevoEvento(AfiliadosServicio.MODULO, ENTIDAD, id, "MODIFICAR_PERSONA",
+                personal(actual.nombres(), actual.apellidoPaterno(), actual.apellidoMaterno(), actual.sexo(),
+                        actual.nacimiento()), personal(n, p, m, s, nacimiento)));
+    }
+
+    private static Map<String, Object> personal(String nombres, String paterno, String materno, String sexo,
+            LocalDate nacimiento) {
+        Map<String, Object> v = new LinkedHashMap<>();
+        v.put("nombres", nombres);
+        v.put("apellidoPaterno", paterno);
+        v.put("apellidoMaterno", materno);
+        v.put("sexo", sexo);
+        v.put("fechaNacimiento", nacimiento == null ? null : nacimiento.toString());
+        return v;
     }
 
     // ------------------------------------------------------------------ apoyo
@@ -326,10 +603,10 @@ class CargasServicio {
         }
     }
 
-    private void guardarRespaldo(long id, String nombreArchivo, byte[] respaldo) {
+    private void guardarRespaldo(String entidad, long id, String nombreArchivo, byte[] respaldo) {
         try {
             documentos.guardar(new NuevoDocumento(TIPO_RESPALDO,
-                    nombreArchivo == null || nombreArchivo.isBlank() ? "rex" : nombreArchivo.strip(), ENTIDAD, id),
+                    nombreArchivo == null || nombreArchivo.isBlank() ? "rex" : nombreArchivo.strip(), entidad, id),
                     respaldo);
         } catch (ArchivoNoValidoException e) {
             throw new AfiliadoInvalidoException("respaldo", e.getMessage());
