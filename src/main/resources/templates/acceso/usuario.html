@@ -57,11 +57,11 @@
               <div th:id="'error-' + ${campo}" class="invalid-feedback" th:if="${e.containsKey(campo)}" th:text="${e.get(campo)}">Error</div>
             </div>
             <div class="col-md-6">
-              <label for="correoInstitucional" class="form-label">Correo institucional</label>
+              <label for="correoInstitucional" class="form-label">Correo para recibir la contraseña</label>
               <input type="email" id="correoInstitucional" name="correoInstitucional" maxlength="150" required
                      class="form-control" th:value="${datos['correoInstitucional']}" aria-describedby="ayuda-correo error-correoInstitucional"
                      th:classappend="${e.containsKey('correoInstitucional')} ? 'is-invalid'">
-              <div id="ayuda-correo" class="form-text">La contraseña temporal se envía a este correo.</div>
+              <div id="ayuda-correo" class="form-text">Las contraseñas temporales se envían solo a este correo. Verifique que sea el de la persona.</div>
               <div id="error-correoInstitucional" class="invalid-feedback" th:if="${e.containsKey('correoInstitucional')}"
                    th:text="${e['correoInstitucional']}">Error</div>
             </div>
@@ -124,7 +124,7 @@
           </form>
           <form sec:authorize="hasAuthority('PERMISO_ACC_M')" th:if="${estado != 'Inactivo'}" method="post"
                 th:action="@{/usuarios/{id}/clave-temporal(id=${id})}"
-                data-confirmar="Se enviará una nueva contraseña temporal a su correo institucional. El usuario deberá cambiarla en su próximo ingreso.">
+                th:attr="data-confirmar=${correoAcceso != null} ? ('Se enviará una nueva contraseña temporal a ' + ${correoAcceso} + '. Verifique que sea el correo de la persona. El usuario deberá cambiarla en su próximo ingreso.') : 'Este usuario no tiene un correo registrado para recibir la contraseña.'">
             <button type="submit" class="btn btn-outline-primary"><i class="bi bi-key" aria-hidden="true"></i> Nueva contraseña temporal</button>
           </form>
           <form sec:authorize="hasAuthority('PERMISO_ACC_N')" th:if="${estado != 'Inactivo'}" method="post"

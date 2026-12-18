@@ -108,8 +108,8 @@ class UsuariosControlador {
             datos.put("nombres", persona.datos().nombres());
             datos.put("apellidoPaterno", persona.datos().apellidoPaterno());
             datos.put("apellidoMaterno", persona.datos().apellidoMaterno());
-            datos.put("correoInstitucional", persona.datos().correoInstitucional());
         });
+        datos.put("correoInstitucional", usuario.getCorreoAcceso());
         Set<Long> asignados = new HashSet<>();
         usuario.getPerfiles().forEach(p -> asignados.add(p.getId()));
         describir(modelo, usuario);
@@ -124,7 +124,7 @@ class UsuariosControlador {
         try {
             UsuarioEntidad usuario = servicio.crear(formulario);
             redireccion.addFlashAttribute("mensaje",
-                    "Usuario creado. La contraseña temporal se envió a su correo institucional. Queda por aprobar");
+                    "Usuario creado. La contraseña temporal se envió al correo indicado. Queda por aprobar");
             return "redirect:/usuarios/" + usuario.getId();
         } catch (UsuarioInvalidoException | CorreoNoEnviadoException e) {
             modelo.addAttribute("errores", errores(e));
@@ -167,7 +167,7 @@ class UsuariosControlador {
     @PreAuthorize("hasAuthority('PERMISO_ACC_M')")
     public String claveTemporal(@PathVariable long id, RedirectAttributes redireccion) {
         return accion(id, servicio::nuevaClaveTemporal,
-                "Se envió una nueva contraseña temporal a su correo institucional", redireccion);
+                "Se envió la nueva contraseña temporal", redireccion);
     }
 
     @PostMapping("/usuarios/{id}/desactivar")
@@ -202,7 +202,6 @@ class UsuariosControlador {
             respuesta.put("nombres", datos.nombres());
             respuesta.put("apellidoPaterno", datos.apellidoPaterno());
             respuesta.put("apellidoMaterno", datos.apellidoMaterno());
-            respuesta.put("correoInstitucional", datos.correoInstitucional());
         });
         respuesta.put("existe", respuesta.containsKey("nombres"));
         return ResponseEntity.ok(respuesta);
@@ -230,6 +229,7 @@ class UsuariosControlador {
     private static void describir(Model modelo, UsuarioEntidad usuario) {
         modelo.addAttribute("nombreUsuario", usuario.getNombre());
         modelo.addAttribute("rutFijo", usuario.getRun() != null);
+        modelo.addAttribute("correoAcceso", usuario.getCorreoAcceso());
         modelo.addAttribute("estado", usuario.estado(Instant.now()));
     }
 

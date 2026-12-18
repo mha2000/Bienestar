@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Campos de la ficha de afiliado: valor desde «v» y mensaje de error desde «errores», por el nombre del campo -->
+<th:block th:fragment="texto(campo, etiqueta, largo, tipo)">
+  <label class="form-label" th:for="${campo}" th:text="${etiqueta}">Etiqueta</label>
+  <input class="form-control" th:type="${tipo}" th:id="${campo}" th:name="${campo}" th:value="${v.get(campo)}"
+         th:attr="maxlength=${largo}, aria-invalid=${errores.containsKey(campo)}, aria-describedby='error-' + ${campo}"
+         th:classappend="${errores.containsKey(campo)} ? 'is-invalid'">
+  <div class="invalid-feedback" th:if="${errores.containsKey(campo)}" th:id="'error-' + ${campo}"
+       th:text="${errores.get(campo)}">Error</div>
+</th:block>
+
+<th:block th:fragment="lista(campo, etiqueta, opciones)">
+  <label class="form-label" th:for="${campo}" th:text="${etiqueta}">Etiqueta</label>
+  <select class="form-select" th:id="${campo}" th:name="${campo}"
+          th:attr="aria-invalid=${errores.containsKey(campo)}, aria-describedby='error-' + ${campo}"
+          th:classappend="${errores.containsKey(campo)} ? 'is-invalid'">
+    <option value="">Sin dato</option>
+    <option th:each="o : ${opciones}" th:value="${o.valor}" th:text="${o.etiqueta}"
+            th:selected="${#strings.equals(o.valor, v.get(campo))}">Opción</option>
+  </select>
+  <div class="invalid-feedback" th:if="${errores.containsKey(campo)}" th:id="'error-' + ${campo}"
+       th:text="${errores.get(campo)}">Error</div>
+</th:block>
+
+</body>
+</html>

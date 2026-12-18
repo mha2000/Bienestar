@@ -34,6 +34,7 @@ class UsuarioEntidad {
     private String nombre;
     private String cargo;
     private Long regionId;
+    private String correoAcceso;
     private boolean activo;
     private Instant aprobadoEn;
     private Long aprobadoPor;
@@ -110,6 +111,18 @@ class UsuarioEntidad {
     /** D-P4-3: región del usuario; nula si sus perfiles no la exigen. */
     void asignarRegion(Long region) {
         regionId = region;
+    }
+
+    /**
+     * D-E2-P1-3: correo al que se envían las contraseñas temporales. Es del usuario y solo se escribe desde Usuarios;
+     * no es el correo institucional de la persona, que se edita en otras pantallas.
+     */
+    void asignarCorreoAcceso(String correo) {
+        correoAcceso = correo;
+    }
+
+    String getCorreoAcceso() {
+        return correoAcceso;
     }
 
     Long getRegionId() {

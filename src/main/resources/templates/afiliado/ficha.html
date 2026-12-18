@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza(${titulo})}"></head>
+<body>
+<header th:replace="~{fragmentos :: encabezado}"></header>
+<nav class="ruta px-4 py-2" aria-label="Ruta">Estás en » <a th:href="@{/}">Inicio</a> » <a th:href="@{/afiliados}">Afiliados</a> »
+  <span th:text="${titulo}">Ficha</span></nav>
+
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-md-3 col-lg-2 border-end py-3">
+      <nav th:replace="~{fragmentos :: menu('afiliados')}"></nav>
+    </div>
+    <main class="col-md-9 col-lg-10 py-4 px-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+          <h1 class="h3 mb-0" th:text="${titulo}">Persona Inventada</h1>
+          <p class="text-body-secondary mb-0" th:text="${rutFormateado}">11.111.111-1</p>
+        </div>
+        <div th:unless="${nuevo}" class="d-flex gap-2">
+          <span class="badge fs-6" th:text="${estado}"
+                th:classappend="${ficha.estado == 'VIGENTE'} ? 'text-bg-success' : 'text-bg-secondary'">Vigente</span>
+          <span class="badge fs-6" th:text="${ficha.habilitado} ? 'Habilitado' : 'No habilitado'"
+                th:classappend="${ficha.habilitado} ? 'text-bg-success' : 'text-bg-warning'">Habilitado</span>
+        </div>
+      </div>
+
+      <div th:if="${mensaje}" class="alert alert-success alert-dismissible" role="status">
+        <i class="bi bi-check-circle" aria-hidden="true"></i> <span th:text="${mensaje}">Mensaje</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+      </div>
+      <div th:if="${error}" class="alert alert-danger" role="alert">
+        <i class="bi bi-exclamation-circle" aria-hidden="true"></i> <span th:text="${error}">Error</span>
+      </div>
+      <div th:if="${!errores.isEmpty()}" class="alert alert-danger" role="alert">
+        <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+        <span th:each="e : ${errores}" th:text="${e.value}">Error</span>
+      </div>
+      <div th:unless="${editable}" class="alert alert-info" role="status">
+        <i class="bi bi-info-circle" aria-hidden="true"></i> Puede ver esta ficha, pero no modificarla.
+      </div>
+      <div th:if="${sinRegion}" class="alert alert-warning" role="status">
+        <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+        Esta persona no tiene una unidad con comuna: ninguna Coordinación regional la verá.
+      </div>
+
+      <form method="post" novalidate th:action="${nuevo} ? @{/afiliados} : @{/afiliados/{id}(id=${ficha.id})}">
+        <input th:if="${nuevo}" type="hidden" name="rut" th:value="${rutNormalizado}">
+        <input th:unless="${nuevo}" type="hidden" name="version" th:value="${v.get('version')}">
+
+        <!-- Pestañas sin JavaScript: botones de opción que muestran su sección (bienestar.css) -->
+        <div class="pestanas">
+          <input type="radio" class="pestana-opcion" name="_pestana" id="pestana-personal" value="personal"
+                 th:checked="${pestana == 'personal'}">
+          <label class="pestana-titulo" for="pestana-personal">Personal</label>
+          <input type="radio" class="pestana-opcion" name="_pestana" id="pestana-laboral" value="laboral"
+                 th:checked="${pestana == 'laboral'}">
+          <label class="pestana-titulo" for="pestana-laboral">Laboral</label>
+          <input type="radio" class="pestana-opcion" name="_pestana" id="pestana-prevision" value="prevision"
+                 th:checked="${pestana == 'prevision'}">
+          <label class="pestana-titulo" for="pestana-prevision">Previsión y salud</label>
+
+          <fieldset class="pestana-panel" data-pestana="personal" th:disabled="${!editable}">
+            <legend class="visually-hidden">Datos personales</legend>
+            <div class="row g-3">
+              <div class="col-md-4" th:insert="~{afiliado/campos :: texto('nombres', 'Nombres *', 100, 'text')}"></div>
+              <div class="col-md-4" th:insert="~{afiliado/campos :: texto('apellido_paterno', 'Apellido paterno *', 60, 'text')}"></div>
+              <div class="col-md-4" th:insert="~{afiliado/campos :: texto('apellido_materno', 'Apellido materno', 60, 'text')}"></div>
+              <div class="col-md-4" th:insert="~{afiliado/campos :: texto('fecha_nacimiento', 'Fecha de nacimiento *', 10, 'date')}"></div>
+              <div class="col-md-4" th:insert="~{afiliado/campos :: lista('sexo', 'Sexo *', ${sexos})}"></div>
+              <div class="col-md-4" th:insert="~{afiliado/campos :: lista('estado_civil', 'Estado civil', ${estadosCiviles})}"></div>
+              <div class="col-md-6" th:insert="~{afiliado/campos :: texto('correo_institucional', 'Correo institucional', 150, 'email')}"></div>
+              <div class="col-md-6" th:insert="~{afiliado/campos :: texto('correo_personal', 'Correo personal', 150, 'email')}"></div>
+            </div>
+            <h2 class="h6 mt-4">Dirección particular</h2>
+            <div class="row g-3">
+              <div class="col-md-6" th:insert="~{afiliado/campos :: texto('particular_calle', 'Calle y número particular', 254, 'text')}"></div>
+              <div class="col-md-3" th:insert="~{afiliado/campos :: lista('particular_comuna', 'Comuna particular', ${comunasParticular})}"></div>
+              <div class="col-md-3" th:insert="~{afiliado/campos :: texto('particular_telefono', 'Teléfono particular', 140, 'text')}"></div>
+            </div>
+            <h2 class="h6 mt-4">Dirección laboral</h2>
+            <div class="row g-3">
+              <div class="col-md-6" th:insert="~{afiliado/campos :: texto('laboral_calle', 'Calle y número laboral', 254, 'text')}"></div>
+              <div class="col-md-3" th:insert="~{afiliado/campos :: lista('laboral_comuna', 'Comuna laboral', ${comunasLaboral})}"></div>
+              <div class="col-md-3" th:insert="~{afiliado/campos :: texto('laboral_telefono', 'Teléfono laboral', 140, 'text')}"></div>
+            </div>
+            <h2 class="h6 mt-4">Contactos</h2>
+            <p th:if="${#lists.isEmpty(contactos)}" class="text-body-secondary">Sin contactos registrados.</p>
+            <div class="row g-2 mb-2" th:each="c : ${contactos}">
+              <div class="col-md-4" th:insert="~{afiliado/campos :: texto(${'contacto_' + c.indice + '_nombre'}, 'Nombre del contacto', 150, 'text')}"></div>
+              <div class="col-md-4" th:insert="~{afiliado/campos :: texto(${'contacto_' + c.indice + '_correo'}, 'Correo del contacto', 150, 'email')}"></div>
+              <div class="col-md-4" th:insert="~{afiliado/campos :: texto(${'contacto_' + c.indice + '_telefono'}, 'Teléfono del contacto', 20, 'text')}"></div>
+            </div>
+            <p th:if="${editable}" class="form-text">Para quitar un contacto, borre los datos de su fila.</p>
+          </fieldset>
+
+          <fieldset class="pestana-panel" data-pestana="laboral" th:disabled="${!editable}">
+            <legend class="visually-hidden">Datos laborales</legend>
+            <div class="row g-3">
+              <div class="col-md-4" th:insert="~{afiliado/campos :: lista('situacion_laboral', 'Situación laboral *', ${situaciones})}"></div>
+              <div class="col-md-4" th:insert="~{afiliado/campos :: lista('calidad_juridica', 'Calidad jurídica (obligatoria si está activo)', ${calidades})}"></div>
+              <div class="col-md-4" th:insert="~{afiliado/campos :: lista('afiliado_antes_de_jubilar', 'Si es jubilado: ¿era afiliado antes de jubilar?', ${siNo})}"></div>
+              <div class="col-md-6" th:insert="~{afiliado/campos :: lista('institucion_id', 'Institución *', ${instituciones})}"></div>
+              <div class="col-md-6" th:insert="~{afiliado/campos :: lista('unidad_id', 'Unidad', ${unidades})}"></div>
+              <div class="col-md-6" th:insert="~{afiliado/campos :: lista('programa_id', 'Programa', ${programas})}"></div>
+              <div class="col-md-6" th:insert="~{afiliado/campos :: texto('destacado_en', 'Destacado en', 254, 'text')}"></div>
+              <div class="col-md-4" th:insert="~{afiliado/campos :: lista('escalafon', 'Escalafón', ${escalafones})}"></div>
+              <div class="col-md-4" th:insert="~{afiliado/campos :: texto('grado', 'Grado', 2, 'text')}"></div>
+              <div class="col-md-4" th:insert="~{afiliado/campos :: lista('asignacion_profesional', 'Asignación profesional', ${siNo})}"></div>
+              <div class="col-md-6" th:insert="~{afiliado/campos :: texto('rol_mineduc', 'Rol', 15, 'text')}"></div>
+              <div class="col-md-6" th:insert="~{afiliado/campos :: texto('sub_rol', 'Subrol', 10, 'text')}"></div>
+              <div class="col-md-4" th:insert="~{afiliado/campos :: texto('fecha_ingreso_institucion', 'Ingreso a la institución', 10, 'date')}"></div>
+              <div class="col-md-4" th:insert="~{afiliado/campos :: texto('fecha_afiliacion', 'Fecha de afiliación *', 10, 'date')}"></div>
+              <div class="col-md-4" th:insert="~{afiliado/campos :: texto('fecha_continuidad', 'Fecha de continuidad', 10, 'date')}"></div>
+            </div>
+          </fieldset>
+
+          <fieldset class="pestana-panel" data-pestana="prevision" th:disabled="${!editable}">
+            <legend class="visually-hidden">Previsión y salud</legend>
+            <div class="row g-3">
+              <div class="col-md-6" th:insert="~{afiliado/campos :: lista('institucion_previsional_id', 'AFP o IPS', ${previsiones})}"></div>
+              <div class="col-md-6" th:insert="~{afiliado/campos :: lista('institucion_salud_id', 'Fonasa o Isapre', ${saludes})}"></div>
+            </div>
+          </fieldset>
+        </div>
+
+        <p th:if="${editable}" class="form-text mt-3">* Campo obligatorio.</p>
+        <div class="d-flex justify-content-end gap-2 mt-3">
+          <a th:href="@{/afiliados}" class="btn btn-outline-secondary">Cerrar</a>
+          <button th:if="${editable}" type="submit" class="btn btn-primary">
+            <i class="bi bi-check-lg" aria-hidden="true"></i> <span th:text="${nuevo} ? 'Registrar afiliado' : 'Guardar'">Guardar</span></button>
+        </div>
+      </form>
+
+      <section th:if="${anulable}" class="border-top mt-4 pt-3" aria-labelledby="titulo-anular">
+        <h2 id="titulo-anular" class="h5">Anular este registro</h2>
+        <p>Solo para una ficha registrada por error. Deja de verse, se conserva en la auditoría y la persona se puede
+          registrar de nuevo.</p>
+        <form method="post" th:action="@{/afiliados/{id}/anular(id=${ficha.id})}" class="row g-2 align-items-end"
+              data-confirmar="La ficha dejará de verse en el sistema. Esta acción no se deshace desde la pantalla.">
+          <div class="col-md-8">
+            <label for="motivo" class="form-label">Motivo de la anulación *</label>
+            <input type="text" id="motivo" name="motivo" class="form-control" maxlength="300" required>
+          </div>
+          <div class="col-md-4">
+            <button type="submit" class="btn btn-outline-danger"><i class="bi bi-slash-circle" aria-hidden="true"></i> Anular</button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+</div>
+
+<footer th:replace="~{fragmentos :: pie}"></footer>
+<th:block th:replace="~{fragmentos :: scripts}"></th:block>
+<th:block th:replace="~{fragmentos :: confirmacion}"></th:block>
+<th:block th:replace="~{fragmentos :: avisoSesion}"></th:block>
+</body>
+</html>

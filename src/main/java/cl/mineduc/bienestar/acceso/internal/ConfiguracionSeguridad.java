@@ -55,6 +55,9 @@ class ConfiguracionSeguridad {
                         // P-02: los catálogos exigen VER en CAT; cada acción se valida además en su método
                         .requestMatchers("/catalogos", "/catalogos/**")
                         .hasAuthority(Permiso.VER.autorizacion("CAT"))
+                        // P-04: los afiliados exigen VER en AFI; cada acción y el alcance por región se validan además
+                        .requestMatchers("/afiliados", "/afiliados/**")
+                        .hasAuthority(Permiso.VER.autorizacion("AFI"))
                         .anyRequest().authenticated())
                 .formLogin(ingreso -> ingreso
                         .loginPage(RUTA_INGRESO)

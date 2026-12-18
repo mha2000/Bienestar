@@ -39,6 +39,7 @@ class PersonaEntidad {
 
     private String correoPersonal;
     private String correoInstitucional;
+    private String primerCorreo;
     private Instant creadoEn;
     private Long creadoPor;
     private Instant actualizadoEn;
@@ -69,11 +70,46 @@ class PersonaEntidad {
         actualizadoPor = usuario;
     }
 
+    /** Antecedentes que se guardan en esta fila; direcciones y contactos están en sus tablas. */
+    void actualizarAntecedentes(LocalDate nacimiento, String nuevoSexo, String nuevoCorreoPersonal, Instant ahora,
+            Long usuario) {
+        fechaNacimiento = nacimiento;
+        sexo = nuevoSexo;
+        correoPersonal = nuevoCorreoPersonal;
+        actualizadoEn = ahora;
+        actualizadoPor = usuario;
+        recordarPrimerCorreo();
+    }
+
+    /** D-E2-P1-4: se fija con el primer correo que tenga la persona y no vuelve a cambiar. */
+    private void recordarPrimerCorreo() {
+        if (primerCorreo == null) {
+            primerCorreo = correoInstitucional != null ? correoInstitucional : correoPersonal;
+        }
+    }
+
+    String getPrimerCorreo() {
+        return primerCorreo;
+    }
+
+    LocalDate getFechaNacimiento() {
+        return fechaNacimiento;
+    }
+
+    String getSexo() {
+        return sexo;
+    }
+
+    String getCorreoPersonal() {
+        return correoPersonal;
+    }
+
     private void aplicar(DatosPersona datos) {
         nombres = datos.nombres();
         apellidoPaterno = datos.apellidoPaterno();
         apellidoMaterno = datos.apellidoMaterno();
         correoInstitucional = datos.correoInstitucional();
+        recordarPrimerCorreo();
     }
 
     Long getId() {

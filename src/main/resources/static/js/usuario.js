@@ -38,7 +38,6 @@
           completar('nombres', datos.nombres);
           completar('apellidoPaterno', datos.apellidoPaterno);
           completar('apellidoMaterno', datos.apellidoMaterno);
-          completar('correoInstitucional', datos.correoInstitucional);
         }
       })
       .catch(function () { /* sin conexión: el servidor valida al guardar */ });

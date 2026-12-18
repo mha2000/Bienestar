@@ -6,6 +6,10 @@ import java.time.temporal.ChronoUnit;
 import java.util.concurrent.ThreadLocalRandom;
 import org.springframework.context.ApplicationContext;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -95,6 +99,27 @@ public final class UsuariosDePrueba {
                 contexto.getBean(PerfilRepositorio.class), contexto.getBean(PasswordEncoder.class),
                 contexto.getBean(TransactionTemplate.class), contexto.getBean(JdbcTemplate.class));
         return usuarios.crear(perfil).getLogin();
+    }
+
+    /**
+     * Crea un usuario con los perfiles y la región indicados, y lo deja como usuario de la sesión actual, con sus
+     * permisos y su alcance. Lo usan las pruebas de servicios de otros módulos; la prueba limpia la sesión al terminar.
+     */
+    public static void comenzarSesion(ApplicationContext contexto, Long regionId, String... perfiles) {
+        String login = crearLogin(contexto, perfiles[0]);
+        JdbcTemplate jdbc = contexto.getBean(JdbcTemplate.class);
+        for (int i = 1; i < perfiles.length; i++) {
+            jdbc.update("insert into acceso.usuario_perfil (usuario_id, perfil_id) select u.id, p.id "
+                    + "from acceso.usuario u, acceso.perfil p where u.login = ? and p.nombre = ?", login, perfiles[i]);
+        }
+        if (regionId != null) {
+            jdbc.update("update acceso.usuario set region_id = ? where login = ?", regionId, login);
+        }
+        UserDetails cuenta = contexto.getBean(CuentasDeUsuario.class).loadUserByUsername(login);
+        SecurityContext sesion = SecurityContextHolder.createEmptyContext();
+        sesion.setAuthentication(
+                UsernamePasswordAuthenticationToken.authenticated(cuenta, null, cuenta.getAuthorities()));
+        SecurityContextHolder.setContext(sesion);
     }
 
     /** Ingresa y devuelve la cookie de la sesión nueva. */

@@ -3,6 +3,7 @@ package cl.mineduc.bienestar;
 import cl.mineduc.bienestar.acceso.internal.CorreoCapturado;
 import cl.mineduc.bienestar.acceso.internal.RecaptchaControlable;
 import cl.mineduc.bienestar.consejo.EnlacesDePrueba;
+import cl.mineduc.bienestar.persona.internal.AvisosCapturados;
 import cl.mineduc.bienestar.web.ControladorErroresPrueba;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
@@ -38,6 +39,13 @@ public class ConfiguracionPruebas {
     @Primary
     CorreoCapturado correoCapturado() {
         return new CorreoCapturado();
+    }
+
+    /** Avisos de cambio de datos personales, simulados (D-E2-P1-4). */
+    @Bean
+    @Primary
+    AvisosCapturados avisosCapturados() {
+        return new AvisosCapturados();
     }
 
     /** Controlador que lanza cada clase de error, para probar la página de error común (plan E1-ERR). */

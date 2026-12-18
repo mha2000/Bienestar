@@ -27,6 +27,11 @@ spring:
     port: ${MAIL_PORT:25}
     username: ${MAIL_USERNAME:}
     password: ${MAIL_PASSWORD:}
+    properties:
+      # Un servidor de correo que no responde no debe dejar esperando indefinidamente a quien guarda
+      "[mail.smtp.connectiontimeout]": 5000
+      "[mail.smtp.timeout]": 5000
+      "[mail.smtp.writetimeout]": 5000
   servlet:
     multipart:
       # Igual al máximo de adjuntos (D-P2-2)
