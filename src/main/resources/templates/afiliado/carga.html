@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Cargas')}"></head>
+<body>
+<header th:replace="~{fragmentos :: encabezado}"></header>
+<nav class="ruta px-4 py-2" aria-label="Ruta">Estás en » <a th:href="@{/}">Inicio</a> » <a th:href="@{/afiliados}">Afiliados</a> »
+  <a th:href="@{/afiliados/{id}(id=${ficha.id})}" th:text="${titulo}">Ficha</a> » <a th:href="@{/afiliados/{id}/cargas(id=${ficha.id})}">Cargas</a> » <span th:text="${nombreCarga}">Carga</span>
+</nav>
+
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-md-3 col-lg-2 border-end py-3">
+      <nav th:replace="~{fragmentos :: menu('afiliados')}"></nav>
+    </div>
+    <main class="col-md-9 col-lg-10 py-4 px-4">
+      <div class="mb-3">
+        <h1 class="h3 mb-0" th:text="${titulo}">Persona Inventada</h1>
+        <p class="text-body-secondary mb-0" th:text="${rutFormateado}">11.111.111-1</p>
+      </div>
+      <div th:if="${mensaje}" class="alert alert-success" role="status">
+        <i class="bi bi-check-circle" aria-hidden="true"></i> <span th:text="${mensaje}">Mensaje</span>
+      </div>
+      <div th:if="${!errores.isEmpty()}" class="alert alert-danger" role="alert">
+        <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+        <span th:each="e : ${errores}" th:text="${e.value}">Error</span>
+      </div>
+
+      <section class="mb-4" aria-labelledby="titulo-carga">
+        <h2 id="titulo-carga" class="h5">Carga: <span th:text="${nombreCarga}">Persona Inventada</span></h2>
+        <dl class="row">
+          <dt class="col-sm-3">RUT</dt><dd class="col-sm-9" th:text="${carga.rut.formateado()}">1-9</dd>
+          <dt class="col-sm-3">Parentesco</dt><dd class="col-sm-9" th:text="${carga.parentesco}">Hijo(a)</dd>
+          <dt class="col-sm-3">Fecha de nacimiento</dt><dd class="col-sm-9" th:text="${#temporals.format(carga.nacimiento, 'dd-MM-yyyy')}">01-01-2018</dd>
+          <dt class="col-sm-3">Estado</dt>
+          <dd class="col-sm-9"><span th:text="${estadoCarga}">Aprobada</span>
+            <span class="badge ms-2" th:text="${vigente} ? 'Vigente' : 'No vigente'"
+                  th:classappend="${vigente} ? 'text-bg-success' : 'text-bg-secondary'">Vigente</span>
+            <div th:if="${carga.motivo}" class="small text-body-secondary" th:text="${carga.motivo}">Motivo</div></dd>
+          <dt class="col-sm-3">REX</dt><dd class="col-sm-9"><span th:text="${carga.rex}">REX 1/2026</span>
+            · <a th:href="@{/cargas/{id}/respaldo(id=${carga.id})}"><i class="bi bi-download" aria-hidden="true"></i> Descargar respaldo</a></dd>
+          <dt class="col-sm-3">Inicio</dt><dd class="col-sm-9" th:text="${#temporals.format(carga.inicio, 'dd-MM-yyyy')}">01-01-2026</dd>
+          <dt class="col-sm-3">Término</dt><dd class="col-sm-9"><span th:text="${#temporals.format(carga.termino, 'dd-MM-yyyy')}">31-12-2026</span>
+            <span th:if="${terminoVigente != carga.termino}">· vigente hasta <strong th:text="${#temporals.format(terminoVigente, 'dd-MM-yyyy')}">31-12-2027</strong></span></dd>
+        </dl>
+        <div th:if="${puedeAprobar and carga.estado == 'PENDIENTE'}" class="d-flex flex-wrap gap-2">
+          <form method="post" data-confirmar="La carga quedará aprobada y podrá usarse en beneficios."
+                th:action="@{/cargas/{id}/aprobar(id=${carga.id})}">
+            <input type="hidden" name="version" th:value="${carga.version}">
+            <button type="submit" class="btn btn-outline-success"><i class="bi bi-check2-circle" aria-hidden="true"></i> Aprobar</button>
+          </form>
+          <form method="post" class="d-inline-flex gap-1" th:action="@{/cargas/{id}/rechazar(id=${carga.id})}">
+            <input type="hidden" name="version" th:value="${carga.version}">
+            <label class="visually-hidden" for="motivo">Motivo del rechazo</label>
+            <input type="text" id="motivo" name="motivo" class="form-control" maxlength="300" placeholder="Motivo del rechazo" required>
+            <button type="submit" class="btn btn-outline-danger"><i class="bi bi-x-circle" aria-hidden="true"></i> Rechazar</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="mb-4" aria-labelledby="titulo-prorrogas">
+        <h2 id="titulo-prorrogas" class="h5">Prórrogas</h2>
+        <p th:if="${#lists.isEmpty(prorrogas)}" class="text-body-secondary">Sin prórrogas.</p>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(prorrogas)}">
+          <table class="table table-striped table-sm align-middle">
+            <thead>
+              <tr><th scope="col">REX</th><th scope="col">Nuevo término</th><th scope="col">Estado</th>
+                <th scope="col">Respaldo</th><th scope="col" th:if="${puedeAprobar}"><span class="visually-hidden">Acciones</span></th></tr>
+            </thead>
+            <tbody>
+              <tr th:each="p : ${prorrogas}">
+                <td th:text="${p.prorroga.rex}">REX 2/2026</td>
+                <td th:text="${#temporals.format(p.prorroga.termino, 'dd-MM-yyyy')}">31-12-2027</td>
+                <td><span th:text="${p.estado}">Pendiente</span>
+                  <div th:if="${p.prorroga.motivo}" class="small text-body-secondary" th:text="${p.prorroga.motivo}">Motivo</div></td>
+                <td><a th:href="@{/cargas/{id}/prorrogas/{p}/respaldo(id=${carga.id},p=${p.prorroga.id})}">
+                  <i class="bi bi-download" aria-hidden="true"></i> Descargar</a></td>
+                <td th:if="${puedeAprobar}" class="text-nowrap">
+                  <th:block th:if="${p.prorroga.estado == 'PENDIENTE'}">
+                    <form method="post" class="d-inline" data-confirmar="El término de la carga se ampliará."
+                          th:action="@{/cargas/{id}/prorrogas/{p}/aprobar(id=${carga.id},p=${p.prorroga.id})}">
+                      <input type="hidden" name="version" th:value="${p.prorroga.version}">
+                      <button type="submit" class="btn btn-sm btn-outline-success"><i class="bi bi-check2-circle" aria-hidden="true"></i> Aprobar</button>
+                    </form>
+                    <form method="post" class="d-inline-flex gap-1"
+                          th:action="@{/cargas/{id}/prorrogas/{p}/rechazar(id=${carga.id},p=${p.prorroga.id})}">
+                      <input type="hidden" name="version" th:value="${p.prorroga.version}">
+                      <label class="visually-hidden" th:for="${'motivo-' + p.prorroga.id}">Motivo del rechazo</label>
+                      <input type="text" th:id="${'motivo-' + p.prorroga.id}" name="motivo" class="form-control form-control-sm"
+                             maxlength="300" placeholder="Motivo del rechazo" required>
+                      <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-x-circle" aria-hidden="true"></i> Rechazar</button>
+                    </form>
+                  </th:block>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section th:if="${puedeProrrogar}" class="border-top pt-3 mb-4" aria-labelledby="titulo-nueva">
+        <h2 id="titulo-nueva" class="h5">Registrar una prórroga</h2>
+        <p class="form-text">Queda pendiente hasta que la apruebe la Jefatura. El nuevo término debe ser posterior al vigente.</p>
+        <form method="post" enctype="multipart/form-data" class="row g-3" th:action="@{/cargas/{id}/prorrogas(id=${carga.id})}">
+          <div class="col-md-3">
+            <label for="rex" class="form-label">N° de REX *</label>
+            <input type="text" id="rex" name="rex" class="form-control" required maxlength="60"
+                   th:value="${valores.get('rex')}" th:classappend="${errores.containsKey('rex')} ? 'is-invalid'">
+          </div>
+          <div class="col-md-3">
+            <label for="fecha_termino" class="form-label">Nuevo término *</label>
+            <input type="date" id="fecha_termino" name="fecha_termino" class="form-control" required 
+                   th:value="${valores.get('fecha_termino')}" th:classappend="${errores.containsKey('fecha_termino')} ? 'is-invalid'">
+          </div>
+          <div class="col-md-6">
+            <label for="archivo" class="form-label">Resolución (REX) en PDF, JPEG o PNG, hasta 10 MB *</label>
+            <input type="file" id="archivo" name="archivo" class="form-control" accept=".pdf,.jpg,.jpeg,.png" required
+                   data-max-bytes="10485760">
+            <div class="invalid-feedback"></div>
+          </div>
+          <div class="col-12">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-calendar-plus" aria-hidden="true"></i> Registrar prórroga</button>
+          </div>
+        </form>
+      </section>
+
+      <div class="d-flex justify-content-end mt-4">
+        <a th:href="@{/afiliados/{id}/cargas(id=${ficha.id})}" class="btn btn-outline-secondary">Volver a las cargas</a>
+      </div>
+    </main>
+  </div>
+</div>
+
+<footer th:replace="~{fragmentos :: pie}"></footer>
+<th:block th:replace="~{fragmentos :: scripts}"></th:block>
+<th:block th:replace="~{fragmentos :: confirmacion}"></th:block>
+<th:block th:replace="~{fragmentos :: avisoSesion}"></th:block>
+</body>
+</html>

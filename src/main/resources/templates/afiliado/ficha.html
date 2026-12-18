@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{fragmentos :: cabeza(${titulo})}"></head>
 <body>
 <header th:replace="~{fragmentos :: encabezado}"></header>
@@ -22,6 +22,8 @@
             <i class="bi bi-clock-history" aria-hidden="true"></i> Estado e historial</a>
           <a th:href="@{/afiliados/{id}/cuenta(id=${ficha.id})}" class="btn btn-sm btn-outline-primary">
             <i class="bi bi-bank" aria-hidden="true"></i> Cuenta bancaria</a>
+          <a sec:authorize="hasAuthority('PERMISO_CAR_V')" th:href="@{/afiliados/{id}/cargas(id=${ficha.id})}" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-people" aria-hidden="true"></i> Cargas</a>
           <span class="badge fs-6" th:text="${estado}"
                 th:classappend="${ficha.estado == 'VIGENTE'} ? 'text-bg-success' : 'text-bg-secondary'">Vigente</span>
           <span class="badge fs-6" th:text="${ficha.habilitado} ? 'Habilitado' : 'No habilitado'"
