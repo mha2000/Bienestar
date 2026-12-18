@@ -1,6 +1,6 @@
 # Plan del paso E2-P5 · Cargas: registro con respaldo, prórrogas y aprobación
 
-Estado: **propuesto, pendiente de aprobación** · Fecha: 18-12-2026 · Aprueba: Mauricio (etapa MVP)
+Estado: **aprobado por Mauricio el 18-12-2026, con D-E2-P5-1 a D-E2-P5-4 y S-1 a S-9** · Fecha: 18-12-2026 · Aprueba: Mauricio (etapa MVP)
 
 Parte de docs/plan-E2.md (paso E2-P5) y depende de E2-P1. Cubre RF-CAR-001 y RF-CAR-002, RN-012, RN-033 y RN-032 (sin borrado físico), y la pantalla PT-08. El aviso de vencimiento (RF-CAR-003) es E2-P6. Una «carga» es una persona que depende de un afiliado y puede recibir beneficios: en el diccionario, `afiliado.beneficiario` y `afiliado.prorroga`.
 
