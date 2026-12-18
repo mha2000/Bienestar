@@ -4,6 +4,16 @@ Estado: aprobado por Mauricio el 18-12-2026
 
 Parte de docs/plan-E2.md (paso E2-P4) y depende de E2-P1. Cubre RF-AFI-006, RN-040, RN-046 y RN-055, la fila C-07 de la matriz y AUD-19 (aviso del cambio). Usa D-E2-4 (catálogo de bancos de la CMF) y D-E2-P1-3 y D-E2-P1-4 (a quién se avisa).
 
+Avance (18-12-2026): P4.1 a P4.4 hechos y verificados con `mvn clean verify` (75 unitarias y 328 de integración).
+
+Ajustes al implementar:
+
+- P4.1: la CMF no publica un archivo; se leyó la página «Bancos» y se guardó copia de la página con su huella. El código es el SBIF, con tres cifras (62 y 63 se guardan como 062 y 063).
+- P4.2: Finanzas solo tiene V en AFI en la matriz; registrar se permite por su perfil, o con M y X de AFI (la Jefatura). Aprobar y rechazar es solo del perfil Jefe de Finanzas: la Jefatura tiene X en AFI, pero RN-046 reserva la aprobación de cuentas al Jefe de Finanzas.
+- P4.3: el aviso sale al registrar la cuenta y al aprobarla; al rechazar no se avisa.
+- P4.4: revisión de seguridad de todo E2-P4, sin hallazgos. Se comprobó: permiso en cada ruta y el mismo control en el servicio; alcance por región (404 fuera de la región); una cuenta de otro afiliado en la dirección da 404; quien registra no aprueba; versión comprobada en cada cambio; el número viaja en el cuerpo del POST, no se devuelve a la pantalla ni se escribe en la auditoría ni en el aviso; solo Finanzas y el Jefe de Finanzas lo ven completo; consultas con parámetros; formularios con token CSRF y textos escapados.
+- Falta probar a mano (Mauricio): sección 1 de este plan.
+
 ## 1. Decisiones ya tomadas
 
 - D-E2-4: el banco sale de un catálogo sembrado desde la lista oficial de la CMF, con copia y huella en docs/fuentes.

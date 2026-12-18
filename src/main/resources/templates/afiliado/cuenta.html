@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Cuenta bancaria')}"></head>
+<body>
+<header th:replace="~{fragmentos :: encabezado}"></header>
+<nav class="ruta px-4 py-2" aria-label="Ruta">Estás en » <a th:href="@{/}">Inicio</a> » <a th:href="@{/afiliados}">Afiliados</a> »
+  <a th:href="@{/afiliados/{id}(id=${ficha.id})}" th:text="${titulo}">Ficha</a> » <span>Cuenta bancaria</span></nav>
+
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-md-3 col-lg-2 border-end py-3">
+      <nav th:replace="~{fragmentos :: menu('afiliados')}"></nav>
+    </div>
+    <main class="col-md-9 col-lg-10 py-4 px-4">
+      <div class="mb-3">
+        <h1 class="h3 mb-0" th:text="${titulo}">Persona Inventada</h1>
+        <p class="text-body-secondary mb-0" th:text="${rutFormateado}">11.111.111-1</p>
+      </div>
+
+      <div th:if="${mensaje}" class="alert alert-success" role="status">
+        <i class="bi bi-check-circle" aria-hidden="true"></i> <span th:text="${mensaje}">Mensaje</span>
+      </div>
+      <div th:if="${!errores.isEmpty()}" class="alert alert-danger" role="alert">
+        <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+        <span th:each="e : ${errores}" th:text="${e.value}">Error</span>
+      </div>
+
+      <section class="mb-4" aria-labelledby="titulo-cuentas">
+        <h2 id="titulo-cuentas" class="h5">Cuenta de transferencia</h2>
+        <p class="form-text">Es la cuenta donde se depositan los pagos. Una cuenta nueva no se usa en un pago hasta que la
+          apruebe el Jefe de Finanzas. Mientras tanto sigue en uso la cuenta aprobada anterior.</p>
+        <p th:unless="${numeroCompleto}" class="form-text">Por seguridad, el número se muestra con los últimos cuatro dígitos.</p>
+        <p th:if="${#lists.isEmpty(cuentas)}" class="text-body-secondary">Todavía no hay cuentas registradas.</p>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(cuentas)}">
+          <table class="table table-striped table-sm align-middle">
+            <thead>
+              <tr>
+                <th scope="col">Banco</th>
+                <th scope="col">Tipo</th>
+                <th scope="col">Número</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Registrada</th>
+                <th scope="col">Resuelta</th>
+                <th scope="col" th:if="${puedeAprobar}"><span class="visually-hidden">Acciones</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="c : ${cuentas}" th:classappend="${c.enUso} ? 'table-success'">
+                <td th:text="${c.banco}">Banco de Chile</td>
+                <td th:text="${c.tipo}">Corriente</td>
+                <td class="text-nowrap" th:text="${c.numero}">••••••••9012</td>
+                <td><span th:text="${c.estado}">Pendiente de aprobación</span>
+                  <div th:if="${c.motivo}" class="small text-body-secondary" th:text="${c.motivo}">Motivo</div></td>
+                <td th:text="${c.registrada}">18-12-2026 14:02 · Persona Inventada</td>
+                <td th:text="${c.resuelta}">—</td>
+                <td th:if="${puedeAprobar}" class="text-nowrap">
+                  <th:block th:if="${c.pendiente}">
+                    <form method="post" class="d-inline" data-confirmar="La cuenta quedará en uso para los pagos y la anterior pasará al historial."
+                          th:action="@{/afiliados/{id}/cuenta/{c}/aprobar(id=${ficha.id},c=${c.id})}">
+                      <input type="hidden" name="version" th:value="${c.version}">
+                      <button type="submit" class="btn btn-sm btn-outline-success"><i class="bi bi-check2-circle" aria-hidden="true"></i> Aprobar</button>
+                    </form>
+                    <form method="post" class="d-inline-flex gap-1"
+                          th:action="@{/afiliados/{id}/cuenta/{c}/rechazar(id=${ficha.id},c=${c.id})}">
+                      <input type="hidden" name="version" th:value="${c.version}">
+                      <label class="visually-hidden" th:for="${'motivo-' + c.id}">Motivo del rechazo</label>
+                      <input type="text" th:id="${'motivo-' + c.id}" name="motivo" class="form-control form-control-sm"
+                             maxlength="300" placeholder="Motivo del rechazo" required>
+                      <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-x-circle" aria-hidden="true"></i> Rechazar</button>
+                    </form>
+                  </th:block>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <p th:if="${hayPendiente}" class="alert alert-info">Hay una cuenta pendiente de aprobación. No se puede registrar otra hasta que se resuelva.</p>
+
+      <section th:if="${puedeRegistrar}" class="border-top pt-3 mb-4" aria-labelledby="titulo-nueva">
+        <h2 id="titulo-nueva" class="h5">Registrar una cuenta nueva</h2>
+        <form method="post" class="row g-3" th:action="@{/afiliados/{id}/cuenta(id=${ficha.id})}"
+              data-confirmar="Se avisará a la persona por correo y la cuenta quedará pendiente de aprobación.">
+          <div class="col-md-4">
+            <label for="banco" class="form-label">Banco *</label>
+            <select id="banco" name="banco_id" class="form-select" required
+                    th:classappend="${errores.containsKey('banco_id')} ? 'is-invalid'">
+              <option value="">Elija el banco</option>
+              <option th:each="b : ${bancos}" th:value="${b.valor}" th:text="${b.etiqueta}"
+                      th:selected="${b.valor == valores.get('banco_id')}">Banco de Chile</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label for="tipo" class="form-label">Tipo de cuenta *</label>
+            <select id="tipo" name="tipo" class="form-select" required
+                    th:classappend="${errores.containsKey('tipo')} ? 'is-invalid'">
+              <option value="">Elija el tipo</option>
+              <option th:each="t : ${tipos}" th:value="${t.valor}" th:text="${t.etiqueta}"
+                      th:selected="${t.valor == valores.get('tipo')}">Corriente</option>
+            </select>
+          </div>
+          <div class="col-md-5">
+            <label for="numero" class="form-label">Número de cuenta *</label>
+            <input type="text" id="numero" name="numero" class="form-control" inputmode="numeric" autocomplete="off"
+                   maxlength="30" required aria-describedby="ayuda-numero"
+                   th:classappend="${errores.containsKey('numero')} ? 'is-invalid'">
+            <div id="ayuda-numero" class="form-text">Solo dígitos, de 6 a 20.</div>
+          </div>
+          <div class="col-12">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-bank" aria-hidden="true"></i> Registrar cuenta</button>
+          </div>
+        </form>
+      </section>
+
+      <div class="d-flex justify-content-end mt-4">
+        <a th:href="@{/afiliados/{id}(id=${ficha.id})}" class="btn btn-outline-secondary">Volver a la ficha</a>
+      </div>
+    </main>
+  </div>
+</div>
+
+<footer th:replace="~{fragmentos :: pie}"></footer>
+<th:block th:replace="~{fragmentos :: scripts}"></th:block>
+<th:block th:replace="~{fragmentos :: confirmacion}"></th:block>
+<th:block th:replace="~{fragmentos :: avisoSesion}"></th:block>
+</body>
+</html>
