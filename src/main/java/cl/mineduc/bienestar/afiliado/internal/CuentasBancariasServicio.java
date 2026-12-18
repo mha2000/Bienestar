@@ -7,6 +7,7 @@ import cl.mineduc.bienestar.catalogo.Catalogo;
 import cl.mineduc.bienestar.catalogo.Catalogos;
 import cl.mineduc.bienestar.catalogo.ValorCatalogo;
 import cl.mineduc.bienestar.comun.AlcanceActual;
+import cl.mineduc.bienestar.persona.Personas;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
@@ -15,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Objects;
+import java.util.Set;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -50,6 +52,8 @@ class CuentasBancariasServicio {
     static final Map<String, String> TIPOS = Map.of("CORRIENTE", "Corriente", "VISTA", "Vista", "AHORRO", "Ahorro",
             "CUENTA_RUT", "Cuenta RUT");
     static final int LARGO_MOTIVO = 300;
+    static final String AVISO_REGISTRO = "cuenta bancaria de transferencia: se registró una cuenta nueva, pendiente de aprobación";
+    static final String AVISO_APROBACION = "cuenta bancaria de transferencia: se aprobó la cuenta para los pagos";
     static final String CAMBIADA = "Otra persona modificó esta cuenta. Vuelva a abrir la pantalla antes de continuar";
 
     /** Una cuenta; el número viene completo o enmascarado según quien consulta. Pública porque la usan las plantillas. */
@@ -62,16 +66,19 @@ class CuentasBancariasServicio {
     private final AfiliadosServicio afiliados;
     private final Catalogos catalogos;
     private final AlcanceActual alcances;
+    private final Personas personas;
     private final Auditoria auditoria;
     private final ObjectProvider<UsuarioActual> usuarioActual;
 
     @SuppressWarnings("java:S107")
     CuentasBancariasServicio(JdbcClient jdbc, AfiliadosServicio afiliados, Catalogos catalogos,
-            AlcanceActual alcances, Auditoria auditoria, ObjectProvider<UsuarioActual> usuarioActual) {
+            AlcanceActual alcances, Personas personas, Auditoria auditoria,
+            ObjectProvider<UsuarioActual> usuarioActual) {
         this.jdbc = jdbc;
         this.afiliados = afiliados;
         this.catalogos = catalogos;
         this.alcances = alcances;
+        this.personas = personas;
         this.auditoria = auditoria;
         this.usuarioActual = usuarioActual;
     }
@@ -114,7 +121,7 @@ class CuentasBancariasServicio {
      */
     @Transactional
     public long registrar(long afiliadoId, Long bancoId, String tipo, String numero) {
-        afiliados.ficha(afiliadoId);
+        Ficha ficha = afiliados.ficha(afiliadoId);
         if (!puedeRegistrar()) {
             throw new AccessDeniedException("Sin permiso para registrar cuentas bancarias");
         }
@@ -150,6 +157,7 @@ class CuentasBancariasServicio {
         }
         auditoria.registrar(NuevoEvento.creacion(AfiliadosServicio.MODULO, ENTIDAD, id,
                 valores(afiliadoId, banco.nombre(), tipo, digitos, PENDIENTE)));
+        personas.avisarCambio(ficha.personaId(), Set.of(AVISO_REGISTRO));
         return id;
     }
 
@@ -164,6 +172,7 @@ class CuentasBancariasServicio {
         cerrar(id, version, APROBADA, null);
         auditoria.registrar(new NuevoEvento(AfiliadosServicio.MODULO, ENTIDAD, id, "APROBAR",
                 Map.of("estado", PENDIENTE), Map.of("estado", APROBADA)));
+        personas.avisarCambio(afiliados.ficha(cuenta.afiliadoId()).personaId(), Set.of(AVISO_APROBACION));
     }
 
     /** El Jefe de Finanzas rechaza la cuenta, con motivo; sigue en uso la anterior. */
