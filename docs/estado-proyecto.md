@@ -1,6 +1,6 @@
 # Estado del proyecto · Sistema de Bienestar
 
-Resumen de traspaso al 18-12-2026, para retomar en una sesión nueva. Las fuentes de verdad son CLAUDE.md (decisiones, pendientes y reglas), docs/plan-E1.md y docs/plan-E2.md (planes de etapa) y el plan de cada paso en docs/plan-E*-*.md.
+Resumen de traspaso al 18-12-2026, para retomar en una sesión nueva. Las fuentes de verdad son CLAUDE.md (reglas y pendientes), docs/decisiones.md (decisiones), docs/plan-E1.md y docs/plan-E2.md (planes de etapa) y el plan de cada paso en docs/plan-E*-*.md.
 
 ## En qué quedamos
 
@@ -39,7 +39,7 @@ Módulos (Spring Modulith): auditoria, documento, persona, acceso, consejo, cata
 
 ## Forma de trabajo acordada
 
-- **Plan primero:** cada paso se planifica (skill planificar) en docs/plan-E1-<paso>.md, con preguntas al responsable y propuestas S-n. No se toca código hasta que Mauricio aprueba. Las decisiones quedan como D-<paso>-n en CLAUDE.md.
+- **Plan primero:** cada paso se planifica (skill planificar) en docs/plan-E1-<paso>.md, con preguntas al responsable y propuestas S-n. No se toca código hasta que Mauricio aprueba. Las decisiones quedan como D-<paso>-n en docs/decisiones.md.
 - **Un commit por paso** del plan, cada uno con `mvn clean verify` en verde, en una rama `feature/E1-<paso>-<nombre>` desde `main`. Nunca commits directos a `main`.
 - **Pull request:** sin la CLI `gh`, y el formulario de GitHub del conector no se envía. Se sube la rama y se entrega un enlace de comparación con título y descripción ya completos. Mauricio crea e integra el pull request en GitHub. Después avisa «listo pull hacia main, verificar», y se comprueba que `main` tenga los commits y no haya diferencias con la rama.
 - **Lo que escribe Claude lo aprueba Mauricio;** lo que modifica Mauricio requiere otro revisor (CLAUDE.md).
