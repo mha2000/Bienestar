@@ -147,4 +147,6 @@ El registro está en docs/decisiones.md, una línea por decisión con fecha, nú
 - Si los jubilados usan otro formulario de afiliación (RN-049), cómo llegan las solicitudes por correo y si se avisa el resultado a quien postuló (E2-P2).
 - Aviso a la persona cuando se registra su baja o su morosidad, y qué hacer con sus préstamos y descuentos vigentes al desafiliarla (E2-P3; depende de E4 y E5).
 - Si una baja registrada por error se corrige solo anulando el registro o necesita un procedimiento propio, y quién lo autoriza (S-3 de E2-P3).
+- Aviso a Finanzas cuando el propio afiliado cambie su cuenta (RN-055): en el MVP el afiliado no la edita; definirlo cuando exista el portal del afiliado (E2-P4).
+- Código de banco que pida el listado de transferencias, si no es el código SBIF del catálogo (PA-11, E2-P4).
 - API PDF (INT-14), detalle en .claude/skills/arquitectura/api-pdf.md: URL de producción (existe, falta entregarla), autenticación (la documentación no declara ninguna), sintaxis de las plantillas y de los parámetros, quién registra y versiona las plantillas, límites y tiempos de respuesta, y qué hacer si no responde.

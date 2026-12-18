@@ -4,7 +4,7 @@ Resumen de traspaso al 18-12-2026, para retomar en una sesión nueva. Las fuente
 
 ## En qué quedamos
 
-`main` está en `90a8def` y ya contiene E2-P1, E2-P2 y E2-P3 completos, el plan de E2-P4 y sus pasos P4.1 y P4.2 (entraron con los pull requests #15 y #16, sin pull request propio: revisó Mauricio el 18-12-2026). La rama `feature/E2-P4-cuenta-bancaria` está al día con `main`; falta P4.3 y P4.4.
+`main` está en `90a8def` y ya contiene E2-P1, E2-P2 y E2-P3 completos, el plan de E2-P4 y sus pasos P4.1 y P4.2 (entraron con los pull requests #15 y #16, sin pull request propio: revisó Mauricio el 18-12-2026). La rama `feature/E2-P4-cuenta-bancaria` tiene E2-P4 completo (P4.1 a P4.4) y espera su pull request.
 
 | Paso | Contenido | Plan | Pull request |
 |---|---|---|---|
@@ -20,21 +20,21 @@ Resumen de traspaso al 18-12-2026, para retomar en una sesión nueva. Las fuente
 | E2-P1 | Afiliados: ficha, búsqueda y exportación con alcance por región; correo de acceso separado y aviso de cambio de datos | docs/plan-E2-P1.md | #14 |
 | E2-P2 | Solicitud de incorporación: folio, adjuntos, aprobación de la Jefatura y registro de la afiliación | docs/plan-E2-P2.md | en main |
 | E2-P3 | Estados, morosidad manual, habilitación y desafiliación con la resolución del Consejo | docs/plan-E2-P3.md | en main |
-| E2-P4 | Cuenta bancaria y catálogo de bancos de la CMF | docs/plan-E2-P4.md | en curso: P4.1 y P4.2 hechos |
+| E2-P4 | Cuenta bancaria y catálogo de bancos de la CMF | docs/plan-E2-P4.md | pendiente |
 
-Última verificación (main): `mvn clean verify` en verde, con 75 pruebas unitarias y 323 de integración, y cobertura sobre 80 %. Migraciones Flyway: V1 a V20.
+Última verificación (rama de E2-P4): `mvn clean verify` en verde, con 75 pruebas unitarias y 328 de integración, y cobertura sobre 80 %. Migraciones Flyway: V1 a V20.
 
 Módulos (Spring Modulith): auditoria, documento, persona, acceso, consejo, catalogo, afiliado, comun y web.
 
 ## Lo que sigue
 
-1. **E2-P4.3 y P4.4** (docs/plan-E2-P4.md): pantalla «Cuenta bancaria» con botón en la ficha y aviso por correo del cambio sin el número (S-6, S-8); luego revisión de seguridad y documentación. Después, E2-P5 (cargas).
+1. **E2-P5:** cargas (PT-08): registro con respaldo, prórrogas y aprobación de la Jefatura (docs/plan-E2.md), por planificar.
 2. **E1-P6C:** prestaciones, coberturas e importación (RF-CAT-003). Espera el formato y una muestra del archivo (PA-11).
 3. **E1-P7:** pipeline de Jenkins con Sonar, Dependency-Check y Trivy. Depende de los pendientes de CLAUDE.md sobre Jenkins, Sonar y el registro de imágenes.
 
 ## Pendientes de esta etapa
 
-- **Pruebas manuales** de P4, P5, E1-ERR, P6A, P6B, E2-P1, E2-P2 y E2-P3 (sección 1 de cada plan). Las hace Mauricio en su PC, con su `.env` y el servidor de correo local.
+- **Pruebas manuales** de P4, P5, E1-ERR, P6A, P6B, E2-P1 a E2-P4 (sección 1 de cada plan). Las hace Mauricio en su PC, con su `.env` y el servidor de correo local.
 - **Skills del proyecto:** actualizadas desde el arquetipo `skill_final` el 15-12-2026 (sus pull requests #6 a #8), con el procedimiento «Actualizar desde el arquetipo» de CLAUDE.md. Quedan pendientes la forma de aprobación del código en GitHub y la configuración del repositorio (CLAUDE.md, «Pendientes»).
 - **Pendientes de CLAUDE.md:** entre ellos, el remitente y el SMTP de QA, Actuator y Prometheus, el ingress, la URL de producción de la API PDF y el responsable de revisar las fuentes oficiales.
 
