@@ -20,7 +20,6 @@ Resumen de traspaso al 18-12-2026, para retomar en una sesión nueva. Las fuente
 | E2-P1 | Afiliados: ficha, búsqueda y exportación con alcance por región; correo de acceso separado y aviso de cambio de datos | docs/plan-E2-P1.md | #14 |
 | E2-P2 | Solicitud de incorporación: folio, adjuntos, aprobación de la Jefatura y registro de la afiliación | docs/plan-E2-P2.md | en main |
 | E2-P3 | Estados, morosidad manual, habilitación y desafiliación con la resolución del Consejo | docs/plan-E2-P3.md | en main |
-
 | E2-P4 | Cuenta bancaria y catálogo de bancos de la CMF | docs/plan-E2-P4.md | en curso: P4.1 y P4.2 hechos |
 
 Última verificación (main): `mvn clean verify` en verde, con 75 pruebas unitarias y 323 de integración, y cobertura sobre 80 %. Migraciones Flyway: V1 a V20.
