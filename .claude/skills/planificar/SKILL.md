@@ -34,7 +34,7 @@ Si cambia el alcance, detente y actualiza el plan.
 
 - Guarda cada plan en docs/plan-<etapa>-<paso>.md (por ejemplo, docs/plan-E1-P5.md). La primera línea indica el estado: «propuesto, pendiente de aprobación» o «aprobado por <nombre> el <fecha>».
 - Las respuestas del responsable a tus preguntas quedan como decisiones numeradas (D-<paso>-n). Lo que propones sin que te lo hayan pedido queda como propuesta por confirmar (S-n), con [SUGERIDO].
-- Al aprobarse el plan, registra las decisiones en «Decisiones del proyecto» de CLAUDE.md, con fecha, número y quien aprueba.
+- Al aprobarse el plan, registra las decisiones en docs/decisiones.md, con fecha, número y quien aprueba.
 - Si un paso abarca demasiado para revisarlo de una vez (por ejemplo, más de diez tablas o varias pantallas nuevas), propón dividirlo en dos pull requests, cada uno con su plan.
 
 ## Durante y después de implementar

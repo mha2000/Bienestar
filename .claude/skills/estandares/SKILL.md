@@ -13,7 +13,7 @@ Versiones y herramientas: ver CLAUDE.md.
 - Una rama por paso del plan, desde la rama principal actualizada, sin commits directos a la rama principal:
   - feature/<etapa>-<paso>-<nombre> para funciones, por ejemplo feature/E1-P5-consejo.
   - fix/<etapa>-<descripción> para correcciones, por ejemplo fix/E1-sesion-numero.
-  - Cada proyecto puede cambiar estos nombres y lo registra en «Decisiones del proyecto».
+  - Cada proyecto puede cambiar estos nombres y lo registra en docs/decisiones.md.
 - Commits pequeños, que compilen y pasen las pruebas; uno por paso del plan.
 - Mensaje del commit:
   - Primera línea: «<etapa>-<paso>: qué hace (requisitos)», por ejemplo «E1-P6A.3: pantallas PT-05 Catálogos (RF-CAT-001)».

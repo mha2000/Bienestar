@@ -54,6 +54,7 @@ El arquetipo mejora con lo que aprende cada proyecto. Para traer esas mejoras si
 - Nada de secretos en el código, los commits ni los logs.
 - Nadie integra su propio cambio sin la aprobación de otra persona.
 - No desplegar en producción sin aprobación de DevOps.
+- Consumo de tokens: un chat por paso y las reglas de .claude/skills/planificar/ahorro-de-tokens.md.
 - Nunca subir al repositorio planillas, volcados ni archivos con datos reales. Las pruebas usan datos anonimizados. Excepción: copias de fuentes oficiales públicas, sin datos personales, en docs/fuentes/ (ver datos-de-referencia.md en la skill arquitectura).
 
 ## Aprobaciones por etapa

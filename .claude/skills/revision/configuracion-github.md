@@ -4,7 +4,7 @@ Se aplica al crear el repositorio y se revisa antes de cada etapa. La configura 
 
 ## Visibilidad
 
-- Un proyecto del Ministerio es privado, o interno de la organización. Público solo si el responsable del proyecto lo aprueba y lo registra en «Decisiones del proyecto»: el DRS, los planes y las reglas de negocio quedan a la vista de cualquiera.
+- Un proyecto del Ministerio es privado, o interno de la organización. Público solo si el responsable del proyecto lo aprueba y lo registra en docs/decisiones.md: el DRS, los planes y las reglas de negocio quedan a la vista de cualquiera.
 - El arquetipo y otros repositorios genéricos, sin datos ni reglas del Ministerio, pueden ser públicos.
 - El repositorio pertenece a una organización del equipo, no a una cuenta personal, para que el acceso no dependa de una sola persona.
 
