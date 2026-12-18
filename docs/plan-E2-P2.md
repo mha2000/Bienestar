@@ -2,7 +2,7 @@
 
 Estado: **aprobado por Mauricio el 17-12-2026, con D-E2-P2-1 a D-E2-P2-4 y S-1 a S-5** · Fecha: 17-12-2026 · Aprueba: Mauricio (etapa MVP)
 
-Avance (17-12-2026): P2.1 a P2.4 hechos y verificados con `mvn clean verify` (75 pruebas unitarias y 282 de integración en verde, regla de cobertura cumplida).
+Avance (18-12-2026): P2.1 a P2.5 hechos y verificados con `mvn clean verify` (75 pruebas unitarias y 282 de integración en verde, regla de cobertura cumplida).
 
 Ajustes al implementar:
 
@@ -16,6 +16,7 @@ Ajustes al implementar:
 - P2.4: registrar la afiliación exige crear (C) con alcance total: lo hace Beneficios, y la Jefatura también, porque ya puede registrar afiliados existentes. La fecha del primer descuento es obligatoria y no puede ser anterior a la aprobación.
 - P2.4: si la persona ya estaba en el sistema, lo que la solicitud trae en blanco no borra lo que tenía (apellido materno, correos, nacimiento, sexo, cada dato de las direcciones) y sus contactos se conservan. Los nombres y el apellido paterno sí se actualizan.
 - P2.4: queda pendiente qué hacer con una solicitud aprobada que ya no se puede registrar porque la persona se afilió por otra vía o un catálogo se desactivó: hoy solo se avisa, y la solicitud sigue aprobada y bloquea una nueva.
+- P2.5: revisión de seguridad de todo E2-P2, sin hallazgos. Se comprobó: permiso y alcance en cada ruta (la Coordinación regional recibe 404); descarga solo por solicitud y clase, siempre como archivo adjunto y con `nosniff`; consultas con parámetros; el RUT y la búsqueda viajan por POST; nadie aprueba lo que ingresó o envió; versión comprobada en cada cambio; el ingreso no muestra datos de una persona ya registrada.
 
 Parte de docs/plan-E2.md (paso E2-P2) y depende de E2-P1. Usa RF-AFI-001, RN-002, RN-004, RN-033, RN-049, RN-050 y el formulario «Solicitud de afiliación funcionario/a activo/a 2026» del Servicio de Bienestar, entregado por Mauricio el 17-12-2026.
 

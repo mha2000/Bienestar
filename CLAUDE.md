@@ -175,6 +175,7 @@ Aprobación del código en GitHub:
 - 17-12-2026 · D-E2-P2-3: la fecha de afiliación es el día en que la Jefatura aprueba la solicitud; la del primer descuento se registra aparte · Mauricio
 - 17-12-2026 · D-E2-P2-4: la cuenta bancaria del formulario se ingresa en E2-P4; en E2-P2 queda solo en el formulario adjunto · Mauricio
 - 17-12-2026 · Plan de E2-P2 aprobado con S-1 a S-5 (docs/plan-E2-P2.md): la Jefatura puede devolver una solicitud; quien la ingresó no la aprueba; aprobar exige crear y aprobar con un mismo perfil; una solicitud abierta por persona; la Coordinación regional no ve solicitudes · Mauricio
+- 18-12-2026 · D-E2-P2-5: al registrar la afiliación de una persona que ya estaba en el sistema, lo que la solicitud trae en blanco no borra lo que tenía y sus contactos se conservan; la registra Beneficios o la Jefatura, con la fecha del primer descuento, que no puede ser anterior a la aprobación · Mauricio
 
 ## Fuera de alcance
 
@@ -216,4 +217,6 @@ Aprobación del código en GitHub:
 - Regla de alerta en Grafana (desde Loki) para evento=AVISO_CAMBIO_NO_ENVIADO: el cambio de datos se guardó, pero el aviso a la persona no salió.
 - Qué hacer con el aviso de cambio de datos cuando la persona no tiene ningún correo, o cuando su primer correo ya no le pertenece: quién puede corregir esa dirección y con qué verificación (D-E2-P1-4).
 - Si debe auditarse quién consulta la ficha de un afiliado, además de quién la modifica o la exporta (Ley 21.719).
+- Solicitud de incorporación aprobada que ya no se puede registrar (la persona se afilió por otra vía o un catálogo se desactivó): hoy solo se avisa y la solicitud sigue abierta; definir quién la cierra y cómo (E2-P2).
+- Si los jubilados usan otro formulario de afiliación (RN-049), cómo llegan las solicitudes por correo y si se avisa el resultado a quien postuló (E2-P2).
 - API PDF (INT-14), detalle en .claude/skills/arquitectura/api-pdf.md: URL de producción (existe, falta entregarla), autenticación (la documentación no declara ninguna), sintaxis de las plantillas y de los parámetros, quién registra y versiona las plantillas, límites y tiempos de respuesta, y qué hacer si no responde.

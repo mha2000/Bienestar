@@ -1,10 +1,10 @@
 # Estado del proyecto · Sistema de Bienestar
 
-Resumen de traspaso al 16-12-2026, para retomar en una sesión nueva. Las fuentes de verdad son CLAUDE.md (decisiones, pendientes y reglas), docs/plan-E1.md y docs/plan-E2.md (planes de etapa) y el plan de cada paso en docs/plan-E*-*.md.
+Resumen de traspaso al 18-12-2026, para retomar en una sesión nueva. Las fuentes de verdad son CLAUDE.md (decisiones, pendientes y reglas), docs/plan-E1.md y docs/plan-E2.md (planes de etapa) y el plan de cada paso en docs/plan-E*-*.md.
 
 ## En qué quedamos
 
-`main` está en `c0c6a5e` (pull request #13, P6B). La rama `feature/E2-P1-afiliados` tiene E2-P1 completo y espera su pull request.
+`main` está en `c0c6a5e` (pull request #13, P6B). La rama `feature/E2-P1-afiliados` tiene E2-P1 completo y espera su pull request. La rama `feature/E2-P2-incorporacion`, que parte de ella, tiene E2-P2 completo; su pull request se abre después de integrar el de E2-P1.
 
 | Paso | Contenido | Plan | Pull request |
 |---|---|---|---|
@@ -18,20 +18,21 @@ Resumen de traspaso al 16-12-2026, para retomar en una sesión nueva. Las fuente
 | Arquetipo | Skills, CLAUDE.md y .github actualizados desde skill_final | — | #12 |
 | P6B | Nemónicos, beneficios y códigos contables; reglas y topes con versiones; parámetros; proceso anual y folios | docs/plan-E1-P6B.md | #13 |
 | E2-P1 | Afiliados: ficha, búsqueda y exportación con alcance por región; correo de acceso separado y aviso de cambio de datos | docs/plan-E2-P1.md | pendiente |
+| E2-P2 | Solicitud de incorporación: folio, adjuntos, aprobación de la Jefatura y registro de la afiliación | docs/plan-E2-P2.md | pendiente |
 
-Última verificación (rama de E2-P1): `mvn clean verify` en verde, con 75 pruebas unitarias y 228 de integración, y cobertura sobre 80 %. Migraciones Flyway: V1 a V16.
+Última verificación (rama de E2-P2): `mvn clean verify` en verde, con 75 pruebas unitarias y 282 de integración, y cobertura sobre 80 %. Migraciones Flyway: V1 a V17.
 
 Módulos (Spring Modulith): auditoria, documento, persona, acceso, consejo, catalogo, afiliado, comun y web.
 
 ## Lo que sigue
 
-1. **E2-P2:** solicitud de incorporación con aprobación de la Jefatura (docs/plan-E2.md). Antes de planificarlo se necesitan los campos del formulario de afiliación.
+1. **E2-P3:** siguiente paso de E2 (docs/plan-E2.md), por planificar.
 2. **E1-P6C:** prestaciones, coberturas e importación (RF-CAT-003). Espera el formato y una muestra del archivo (PA-11).
 3. **E1-P7:** pipeline de Jenkins con Sonar, Dependency-Check y Trivy. Depende de los pendientes de CLAUDE.md sobre Jenkins, Sonar y el registro de imágenes.
 
 ## Pendientes de esta etapa
 
-- **Pruebas manuales** de P4, P5, E1-ERR, P6A, P6B y E2-P1 (sección 1 de cada plan). Las hace Mauricio en su PC, con su `.env` y el servidor de correo local.
+- **Pruebas manuales** de P4, P5, E1-ERR, P6A, P6B, E2-P1 y E2-P2 (sección 1 de cada plan). Las hace Mauricio en su PC, con su `.env` y el servidor de correo local.
 - **Skills del proyecto:** actualizadas desde el arquetipo `skill_final` el 15-12-2026 (sus pull requests #6 a #8), con el procedimiento «Actualizar desde el arquetipo» de CLAUDE.md. Quedan pendientes la forma de aprobación del código en GitHub y la configuración del repositorio (CLAUDE.md, «Pendientes»).
 - **Pendientes de CLAUDE.md:** entre ellos, el remitente y el SMTP de QA, Actuator y Prometheus, el ingress, la URL de producción de la API PDF y el responsable de revisar las fuentes oficiales.
 
