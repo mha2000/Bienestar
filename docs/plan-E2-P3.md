@@ -2,11 +2,14 @@
 
 Estado: **aprobado por Mauricio el 18-12-2026, con S-1 a S-5 (S-4 cambia: sin aviso)** · Fecha: 18-12-2026
 
-Avance (18-12-2026): P3.1 hecho y verificado con `mvn clean verify`.
+Avance (18-12-2026): P3.1 y P3.2 hechos y verificado con `mvn clean verify`.
 
 Ajustes al implementar:
 
 - P3.1: el historial guarda quién hizo el cambio por su id (`cambiado_por`); `afiliado` no depende de `acceso` y no puede mostrar su nombre. La pantalla de P3.3 resuelve cómo mostrarlo.
+- P3.2: una renuncia resuelta con «acepta» fija la fecha de baja y el estado Renunciado en la misma transacción; con «rechaza» no cambia nada y se puede presentar otra solicitud. Si el afiliado deja de estar vigente mientras espera al Consejo, ya no se acepta la baja.
+- P3.2: el acuerdo debe ser de una sesión de fecha igual o posterior a la solicitud (RN-034: el Consejo resuelve en su sesión siguiente).
+- P3.2: el respaldo de la solicitud de renuncia se guarda como documento de tipo SOLICITUD_RENUNCIA; es obligatorio.
 - P3.1: una desafiliación puede tener a lo más una renuncia pendiente de resolución por afiliado (índice único parcial en V18). · Aprueba: Mauricio (etapa MVP)
 
 Parte de docs/plan-E2.md (paso E2-P3) y depende de E2-P1. Usa RF-AFI-003 y RF-AFI-004, RN-003, RN-005, RN-007, RN-032, RN-034, RN-035 y RN-037, D-E2-2 y el módulo Consejo (P5). Responde a lo ya decidido: sin habilitación manual excepcional en E2 (S-2 del plan de E2) y solo la renuncia exige acuerdo del Consejo (S-3).
