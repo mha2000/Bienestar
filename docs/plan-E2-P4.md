@@ -11,16 +11,18 @@ Parte de docs/plan-E2.md (paso E2-P4) y depende de E2-P1. Cubre RF-AFI-006, RN-0
 - RN-040 y RN-046: una cuenta sin aprobar no entra en una nómina; la aprueba el Jefe de Finanzas.
 - RN-055 y C-07: Finanzas actualiza la cuenta; todo cambio se avisa al afiliado y, si lo hizo el propio afiliado, también a Finanzas.
 
-## 2. Propuestas por confirmar [SUGERIDO]
+## 2. Respuestas a las propuestas (18-12-2026)
 
-- S-1 [SUGERIDO]: una cuenta por afiliado en uso (vigente); las anteriores quedan como historial, no se borran (RN-032).
-- S-2 [SUGERIDO]: quién registra o cambia la cuenta: Finanzas (M) y la Jefatura de Bienestar (VCMXE); Beneficios no.
-- S-3 [SUGERIDO]: una cuenta nueva queda «Pendiente»; solo el Jefe de Finanzas (X) la aprueba o la rechaza con motivo; quien la registró no la aprueba. Mientras no se apruebe, sigue siendo la vigente la anterior aprobada.
-- S-4 [SUGERIDO]: tipos de cuenta: Corriente, Vista, Ahorro y RUT (Cuenta RUT).
-- S-5 [SUGERIDO]: el número de cuenta se muestra enmascarado (solo los últimos 4 dígitos) salvo a Finanzas y al Jefe de Finanzas; todo cambio queda auditado con valores enmascarados.
-- S-6 [SUGERIDO]: aviso del cambio por correo a la persona, a su primer correo registrado (D-E2-P1-4), sin el número; si falla, log evento=AVISO_CAMBIO_NO_ENVIADO.
+Mauricio confirmó S-1 a S-6 y S-8 tal como se proponen; S-7 queda por confirmar con el plan.
+
+- S-1: una cuenta por afiliado en uso (vigente); las anteriores quedan como historial, no se borran (RN-032).
+- S-2: quién registra o cambia la cuenta: Finanzas (M) y la Jefatura de Bienestar (VCMXE); Beneficios no.
+- S-3: una cuenta nueva queda «Pendiente»; solo el Jefe de Finanzas (X) la aprueba o la rechaza con motivo; quien la registró no la aprueba. Mientras no se apruebe, sigue siendo la vigente la anterior aprobada.
+- S-4: tipos de cuenta: Corriente, Vista, Ahorro y RUT (Cuenta RUT).
+- S-5: el número de cuenta se muestra enmascarado (solo los últimos 4 dígitos) salvo a Finanzas y al Jefe de Finanzas; todo cambio queda auditado con valores enmascarados.
+- S-6: aviso del cambio por correo a la persona, a su primer correo registrado (D-E2-P1-4), sin el número; si falla, log evento=AVISO_CAMBIO_NO_ENVIADO.
 - S-7 [SUGERIDO]: la cuenta no se valida contra el banco; se valida el formato (solo dígitos, 6 a 20) y que el banco esté activo.
-- S-8 [SUGERIDO]: la cuenta se ingresa desde la ficha (pestaña o pantalla propia «Cuenta bancaria»), y la importación de E2-P7 la carga como pendiente de aprobación.
+- S-8: la cuenta se ingresa en una pantalla propia «Cuenta bancaria», con un botón en la ficha, y la importación de E2-P7 la carga como pendiente de aprobación.
 
 ## 3. Pasos
 
